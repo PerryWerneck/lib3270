@@ -51,6 +51,7 @@
 #include <lib3270/log.h>
 #include <lib3270/toggle.h>
 #include <lib3270/memory.h>
+#include <lib3270/contents.h>
 #include <private/session.h>
 
 #if defined(_WIN32)
@@ -61,6 +62,7 @@
 #include <stdarg.h>
 #endif
 
+#define LINE_BUFFER_LEN 4096
 
 #define get_color_pair(fg,bg) (((bg&0x0F) << 4) | (fg&0x0F))
 #define DEFCOLOR_MAP(f) ((((f) & FA_PROTECT) >> 4) | (((f) & FA_INT_HIGH_SEL) >> 3))
@@ -114,22 +116,6 @@ LIB3270_EXPORT int lib3270_is_selected(H3270 *hSession, unsigned int baddr) {
 
 	return (hSession->text[baddr].attr & LIB3270_ATTR_SELECTED) != 0;
 }
-
-/*
-LIB3270_EXPORT int lib3270_get_element(H3270 *hSession, unsigned int baddr, unsigned char *c, unsigned short *attr) {
-	FAIL_IF_NOT_ONLINE(hSession);
-
-	if(!hSession->text || baddr > (hSession->view.rows * hSession->view.cols)) {
-		errno = EOVERFLOW;
-		return -1;
-	}
-
-	*c		= hSession->text[baddr].chr;
-	*attr	= hSession->text[baddr].attr;
-
-	return 0;
-}
-*/
 
 /**
  * Initialize the screen.
@@ -274,24 +260,97 @@ void update_model_info(H3270 *hSession, unsigned int model, unsigned int cols, u
 	hSession->cbk.update_model(hSession, hSession->model_name,hSession->model_num,rows,cols);
 }
 
-/*
-LIB3270_EXPORT int lib3270_get_contents(H3270 *h, int first, int last, unsigned char *chr, unsigned short *attr) {
-	int baddr;
-	int len;
+static void add_to_buffer(LIB3270_SCREEN_CONTENTS *out, const char *value) {
 
-	len = h->view.rows * h->view.cols;
+	size_t len = strlen(value);
 
-	if(first > len || last > len || first < 0 || last < 0)
-		return EFAULT;
+	// TODO: Check for buffer overflow
+	
+	// Add to buffer
+	memcpy(out->contents+out->length,value,len);
+	out->length += len;
 
-	for(baddr = first; baddr <= last; baddr++) {
-		*(chr++)  = h->text[baddr].chr ? h->text[baddr].chr : ' ';
-		*(attr++) = h->text[baddr].attr;
-	}
-
-	return 0;
 }
-*/
+
+static void send_buffer(H3270 *hSession, LIB3270_SCREEN_CONTENTS *out,void(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *)) {
+	if(out->length) {
+		callback(hSession,out);
+	}
+	out->length = 0;
+	memset((char *) out->contents,0,LINE_BUFFER_LEN);
+}
+
+/// @brief Enumerate buffer contents.
+/// @param session The session handle.
+/// @param bstart The starting buffer address.
+/// @param bend The ending buffer address.
+/// @param callback The callback to receive the contents
+void lib3270_enumerate_contents(H3270 *hSession, int bstart, int bend, void(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *)) {
+
+	int				baddr;
+	unsigned short	a;
+	int				attr = COLOR_GREEN;
+	unsigned char	fa;
+	int				fa_addr;
+	int				first	= -1;
+	int				last	= -1;
+	char 			buffer[LINE_BUFFER_LEN];
+
+	LIB3270_SCREEN_CONTENTS out;
+	out.contents = buffer;
+
+	fa		= get_field_attribute(hSession,bstart);
+	a  		= color_from_fa(hSession,fa);
+	fa_addr = lib3270_field_addr(hSession,bstart); // may be -1, that's okay
+
+	for(baddr = bstart; baddr < bend; baddr++) {
+
+		if(hSession->ea_buf[baddr].fa) {
+
+			send_buffer(hSession,&out,callback);
+			
+			out.baddr = baddr;
+			add_to_buffer(&out,hSession->charset.field_mark);
+
+			// Field attribute.
+			fa_addr = baddr;
+			fa = hSession->ea_buf[baddr].fa;
+			out.attr = calc_attrs(hSession, baddr, baddr, fa);
+
+		} else if (FA_IS_ZERO(fa)) {
+			// Blank.
+			add_to_buffer(&out," ");
+
+		} else {
+			// Normal text.
+			// if (!(session->ea_buf[baddr].gr || session->ea_buf[baddr].fg || session->ea_buf[baddr].bg)) {
+			// 	attr = a;
+			// } else {
+			// 	attr = calc_attrs(session, baddr, fa_addr, fa);
+			// }
+
+			if (hSession->ea_buf[baddr].cs == CS_LINEDRAW) {
+
+				add_to_buffer(&out,ebc2ld(hSession,hSession->ea_buf[baddr].cc));
+
+			} else if (hSession->ea_buf[baddr].cs == CS_APL || (hSession->ea_buf[baddr].cs & CS_GE)) {
+
+				add_to_buffer(&out,ebc2cg(hSession,hSession->ea_buf[baddr].cc));
+
+			} else {
+
+				if(lib3270_get_toggle(hSession,LIB3270_TOGGLE_MONOCASE))
+					add_to_buffer(&out,ebc2uc(hSession,hSession->ea_buf[baddr].cc));
+				else
+					add_to_buffer(&out,ebc2asc(hSession,hSession->ea_buf[baddr].cc));
+
+			}
+		}
+	}
+	send_buffer(hSession,&out,callback);
+
+}
+
 
 /// @brief Display what's in the buffer.
 /// @param session The session handle.

@@ -31,29 +31,29 @@
 
 /*---[ Implement ]------------------------------------------------------------------------------------------------------------*/
 
-LIB3270_EXPORT const char * lib3270_asc2ebc(H3270 *hSession, unsigned char *buffer, int sz) {
-	int f;
-	if(sz < 0)
-		sz = strlen((const char *) buffer);
+// LIB3270_EXPORT const char * lib3270_asc2ebc(H3270 *hSession, unsigned char *buffer, int sz) {
+// 	int f;
+// 	if(sz < 0)
+// 		sz = strlen((const char *) buffer);
 
-	if(sz > 0) {
-		for(f=0; f<sz; f++)
-			buffer[f] = asc2ebc(hSession,(char *) buffer+f);
-	}
+// 	if(sz > 0) {
+// 		for(f=0; f<sz; f++)
+// 			buffer[f] = asc2ebc(hSession,(char *) buffer+f);
+// 	}
 
-	return (const char *) buffer;
-}
+// 	return (const char *) buffer;
+// }
 
-LIB3270_EXPORT const char * lib3270_ebc2asc(H3270 *hSession, unsigned char *buffer, int sz) {
-	int f;
-	if(sz < 0)
-		sz = strlen((const char *) buffer);
+// LIB3270_EXPORT const char * lib3270_ebc2asc(H3270 *hSession, unsigned char *buffer, int sz) {
+// 	int f;
+// 	if(sz < 0)
+// 		sz = strlen((const char *) buffer);
 
-	if(sz > 0) {
-		for(f=0; f<sz; f++)
-			buffer[f] = ebc2asc(hSession,buffer[f])[0];
-	}
+// 	if(sz > 0) {
+// 		for(f=0; f<sz; f++)
+// 			buffer[f] = ebc2asc(hSession,buffer[f])[0];
+// 	}
 
-	return (const char *) buffer;
-}
+// 	return (const char *) buffer;
+// }
 

@@ -30,6 +30,7 @@
  #include <lib3270.h>
  #include <lib3270/toggle.h>
  #include <lib3270/session.h>
+ #include <lib3270/contents.h>
  #include <lib3270/trace.h>
  #include <lib3270/log.h>
  #include <sys/time.h>
@@ -75,6 +76,7 @@
 	char			* host;				///< @brief Host charset name
 	char			* display;			///< @brief Display charset name
 	unsigned long	  cgcsgid;			///< @brief CGCSGID code
+	const char		* field_mark;		///< @brief Character for field mark;
 	unsigned short	  msgtype;
 
  	LIB3270_CHARSET_CONTEXT * context;	///< @brief Charset context.
@@ -82,6 +84,9 @@
 	const unsigned char (*asc2ebc)(const LIB3270_CHARSET_CONTEXT *context, const char *asc);
 	const char * (*ebc2asc)(const LIB3270_CHARSET_CONTEXT *context, unsigned short ebc);
 	const char * (*ebc2cg)(const LIB3270_CHARSET_CONTEXT *context, unsigned short ebc);
+
+	// Convert linedraw chars
+	const char * (*ebc2ld)(const LIB3270_CHARSET_CONTEXT *context, unsigned short ebc);
 
 	// FIXME: Is this really necessary?
 	const char * (*ebc2uc)(const LIB3270_CHARSET_CONTEXT *context, unsigned short ebc);
@@ -520,6 +525,14 @@
  /// @return Pointer to the ASCII string.
  __attribute__((always_inline)) inline const char * ebc2cg(H3270 *session, unsigned short ebc) {
 	return session->charset.ebc2cg(session->charset.context, ebc);
+ }
+
+ /// @brief Convert EBCDIC character code to line-draw string.
+ /// @param session The session handle
+ /// @param ebc The EBCDIC character code.
+ /// @return Pointer to the ASCII string.
+ __attribute__((always_inline)) inline const char * ebc2ld(H3270 *session, unsigned short ebc) {
+	return session->charset.ebc2ld(session->charset.context, ebc);
  }
 
  /// @brief Notify the screen that the character at given address has changed.

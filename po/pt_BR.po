@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pw3270 5.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-09 21:36-0300\n"
+"POT-Creation-Date: 2026-11-12 21:25-0300\n"
 "PO-Revision-Date: 2023-04-21 08:40-0300\n"
 "Last-Translator: Perry Werneck <perry.werneck@gmail.com>\n"
 "Language-Team: Brazilian Portuguese <perry.werneck@gmail.com>\n"
@@ -851,8 +851,8 @@ msgstr "Não foi possível mudar o socket para o modo blocante."
 #: src/library/os/windows/mainloop.c:436 src/library/os/windows/mainloop.c:454
 #: src/library/os/windows/resolv.c:246 src/library/os/windows/resolv.c:345
 #: src/library/connect.c:193 src/library/connect.c:260
-#: src/library/connect.c:274 src/library/session.c:188
-#: src/library/session.c:207 src/library/tls/openssl/connected.c:123
+#: src/library/connect.c:274 src/library/session.c:189
+#: src/library/session.c:208 src/library/tls/openssl/connected.c:123
 #: src/library/tls/openssl/connected.c:148
 #: src/library/tls/openssl/connected.c:169
 #: src/library/tls/openssl/connected.c:207
@@ -2096,34 +2096,34 @@ msgstr "Termo RPQ ADDRESS incompleto devido ao limite de espaço"
 msgid "RPQ ADDRESS term incomplete: getsockname failed"
 msgstr "Termo RPQ ADDRESS incompleto devido ao limite de espaço"
 
-#: src/library/session.c:173
+#: src/library/session.c:174
 msgid "Can't print"
 msgstr "Não é possível imprimir"
 
-#: src/library/session.c:173
+#: src/library/session.c:174
 msgid "Unable to print"
 msgstr "Incapaz de imprimir"
 
-#: src/library/session.c:181
+#: src/library/session.c:182
 #, fuzzy, c-format
 msgid "Cant save '%s'"
 msgstr "Não foi possível salvar arquivo %s"
 
-#: src/library/session.c:185 src/library/session.c:204
+#: src/library/session.c:186 src/library/session.c:205
 #, fuzzy
 msgid "Unsupported call"
 msgstr "Unsupported RPQ term"
 
-#: src/library/session.c:187
+#: src/library/session.c:188
 msgid "The save operation is not supported by this session."
 msgstr ""
 
-#: src/library/session.c:200
+#: src/library/session.c:201
 #, fuzzy, c-format
 msgid "Cant load '%s'"
 msgstr "Não foi possível carregar %s"
 
-#: src/library/session.c:206
+#: src/library/session.c:207
 msgid "The load operation is not supported by this session."
 msgstr ""
 
@@ -2267,24 +2267,24 @@ msgstr ""
 msgid "BIO_new failed"
 msgstr "Transferência falhou"
 
-#: src/library/tls/openssl/messages.c:38
+#: src/library/tls/openssl/messages.c:39
 #, fuzzy
 msgid "The connection is secure"
 msgstr "A conexão não é segura"
 
-#: src/library/tls/openssl/messages.c:41
+#: src/library/tls/openssl/messages.c:42
 msgid "Secure connection was successful."
 msgstr "Conexão segura efetuada com sucesso."
 
-#: src/library/tls/openssl/messages.c:42
+#: src/library/tls/openssl/messages.c:43
 msgid "The connection is secure and the host identity was confirmed."
 msgstr "A conexão é segura e a identidade do servidor foi confirmada."
 
-#: src/library/tls/openssl/messages.c:52
+#: src/library/tls/openssl/messages.c:53
 msgid "Unable to get issuer certificate"
 msgstr "Não foi possível obter emissor do certificado"
 
-#: src/library/tls/openssl/messages.c:53
+#: src/library/tls/openssl/messages.c:54
 msgid ""
 "The issuer certificate of a looked up certificate could not be found. This "
 "normally means the list of trusted certificates is not complete."
@@ -2292,22 +2292,22 @@ msgstr ""
 "The issuer certificate of a looked up certificate could not be found. This "
 "normally means the list of trusted certificates is not complete."
 
-#: src/library/tls/openssl/messages.c:63
+#: src/library/tls/openssl/messages.c:64
 msgid "Unable to get certificate CRL."
 msgstr "Incapaz de obter o CRL de um certificado."
 
-#: src/library/tls/openssl/messages.c:64
+#: src/library/tls/openssl/messages.c:65
 msgid ""
 "The Certificate revocation list (CRL) of a certificate could not be found."
 msgstr ""
 "A lista de revogação de certificados (CRL) de um certificado não pôde ser "
 "encontrada."
 
-#: src/library/tls/openssl/messages.c:74
+#: src/library/tls/openssl/messages.c:75
 msgid "Unable to decrypt certificate's signature"
 msgstr "Incapaz de decifrar a assinatura do certificado"
 
-#: src/library/tls/openssl/messages.c:75
+#: src/library/tls/openssl/messages.c:76
 msgid ""
 "The certificate signature could not be decrypted. This means that the actual "
 "signature value could not be determined rather than it not matching the "
@@ -2317,12 +2317,12 @@ msgstr ""
 "signature value could not be determined rather than it not matching the "
 "expected value, this is only meaningful for RSA keys."
 
-#: src/library/tls/openssl/messages.c:85
+#: src/library/tls/openssl/messages.c:86
 msgid "Unable to decrypt CRL's signature"
 msgstr ""
 "Não foi possível decriptar assinatura da lista de certificados revogados"
 
-#: src/library/tls/openssl/messages.c:86
+#: src/library/tls/openssl/messages.c:87
 msgid ""
 "The CRL signature could not be decrypted: this means that the actual "
 "signature value could not be determined rather than it not matching the "
@@ -2332,34 +2332,34 @@ msgstr ""
 "signature value could not be determined rather than it not matching the "
 "expected value. Unused."
 
-#: src/library/tls/openssl/messages.c:96
+#: src/library/tls/openssl/messages.c:97
 msgid "Unable to decode issuer public key"
 msgstr "Não é possível decodificar chave pública do emissor"
 
-#: src/library/tls/openssl/messages.c:97
+#: src/library/tls/openssl/messages.c:98
 msgid ""
 "The public key in the certificate SubjectPublicKeyInfo could not be read."
 msgstr ""
 "The public key in the certificate SubjectPublicKeyInfo could not be read."
 
-#: src/library/tls/openssl/messages.c:107
+#: src/library/tls/openssl/messages.c:108
 msgid "Certificate signature failure"
 msgstr "Falha na assinatura do certificado"
 
-#: src/library/tls/openssl/messages.c:108
-#: src/library/tls/openssl/messages.c:119
+#: src/library/tls/openssl/messages.c:109
+#: src/library/tls/openssl/messages.c:120
 msgid "The signature of the certificate is invalid."
 msgstr "A assinatura do certificado não é válida."
 
-#: src/library/tls/openssl/messages.c:118
+#: src/library/tls/openssl/messages.c:119
 msgid "CRL signature failure"
 msgstr "Erro na assinatura CRL"
 
-#: src/library/tls/openssl/messages.c:129
+#: src/library/tls/openssl/messages.c:130
 msgid "Certificate is not yet valid"
 msgstr "O certificado ainda não é válido"
 
-#: src/library/tls/openssl/messages.c:130
+#: src/library/tls/openssl/messages.c:131
 msgid ""
 "The certificate is not yet valid: the notBefore date is after the current "
 "time."
@@ -2367,11 +2367,11 @@ msgstr ""
 "The certificate is not yet valid: the notBefore date is after the current "
 "time."
 
-#: src/library/tls/openssl/messages.c:140
+#: src/library/tls/openssl/messages.c:141
 msgid "Certificate has expired"
 msgstr "O certificado expirou"
 
-#: src/library/tls/openssl/messages.c:141
+#: src/library/tls/openssl/messages.c:142
 msgid ""
 "The certificate has expired: that is the notAfter date is before the current "
 "time."
@@ -2379,68 +2379,68 @@ msgstr ""
 "The certificate has expired: that is the notAfter date is before the current "
 "time."
 
-#: src/library/tls/openssl/messages.c:151
+#: src/library/tls/openssl/messages.c:152
 msgid "The CRL is not yet valid."
 msgstr "A lista de certificados revogados ainda não é válida."
 
-#: src/library/tls/openssl/messages.c:152
+#: src/library/tls/openssl/messages.c:153
 msgid "The Certificate revocation list (CRL) is not yet valid."
 msgstr "A lista de revogação de certificados (CRL) ainda não é válida."
 
-#: src/library/tls/openssl/messages.c:162
+#: src/library/tls/openssl/messages.c:163
 msgid "The CRL has expired."
 msgstr "A lista de certificados revogados expirou."
 
-#: src/library/tls/openssl/messages.c:163
+#: src/library/tls/openssl/messages.c:164
 msgid "The Certificate revocation list (CRL) has expired."
 msgstr "A lista de revogação de certificados (CRL) está expirada."
 
-#: src/library/tls/openssl/messages.c:173
+#: src/library/tls/openssl/messages.c:174
 msgid "Format error in certificate's notBefore field"
 msgstr "Erro de formato no campo \"notBefore\" do certificado"
 
-#: src/library/tls/openssl/messages.c:174
+#: src/library/tls/openssl/messages.c:175
 msgid "The certificate notBefore field contains an invalid time."
 msgstr "The certificate notBefore field contains an invalid time."
 
-#: src/library/tls/openssl/messages.c:184
+#: src/library/tls/openssl/messages.c:185
 msgid "Format error in certificate's notAfter field"
 msgstr "Erro de formato no campo \"notAfter\" do certificado"
 
-#: src/library/tls/openssl/messages.c:185
+#: src/library/tls/openssl/messages.c:186
 msgid "The certificate notAfter field contains an invalid time."
 msgstr "The certificate notAfter field contains an invalid time."
 
-#: src/library/tls/openssl/messages.c:195
+#: src/library/tls/openssl/messages.c:196
 msgid "Format error in CRL's lastUpdate field"
 msgstr "Erro de formato no campo \"lastUpdate\" do CRL"
 
-#: src/library/tls/openssl/messages.c:196
+#: src/library/tls/openssl/messages.c:197
 msgid "The CRL lastUpdate field contains an invalid time."
 msgstr "Campo \"lastUpdate\" do CRL contem horário inválido."
 
-#: src/library/tls/openssl/messages.c:206
+#: src/library/tls/openssl/messages.c:207
 msgid "Format error in CRL's nextUpdate field"
 msgstr "Erro de formato no campo \"nextUpdate\" do CRL"
 
-#: src/library/tls/openssl/messages.c:207
+#: src/library/tls/openssl/messages.c:208
 msgid "The CRL nextUpdate field contains an invalid time."
 msgstr "Campo \"nextUpdate\" contem horário inválido."
 
-#: src/library/tls/openssl/messages.c:217
+#: src/library/tls/openssl/messages.c:218
 msgid "Out of memory"
 msgstr "Memória insuficiente"
 
-#: src/library/tls/openssl/messages.c:218
+#: src/library/tls/openssl/messages.c:219
 msgid "An error occurred trying to allocate memory. This should never happen."
 msgstr ""
 "Ocorreu um erro ao tentar alocar memória. Isso nunca deveria acontecer."
 
-#: src/library/tls/openssl/messages.c:228
+#: src/library/tls/openssl/messages.c:229
 msgid "Self signed certificate"
 msgstr "Certificado auto assinado"
 
-#: src/library/tls/openssl/messages.c:229
+#: src/library/tls/openssl/messages.c:230
 msgid ""
 "The passed certificate is self signed and the same certificate cannot be "
 "found in the list of trusted certificates."
@@ -2448,11 +2448,11 @@ msgstr ""
 "The passed certificate is self signed and the same certificate cannot be "
 "found in the list of trusted certificates."
 
-#: src/library/tls/openssl/messages.c:239
+#: src/library/tls/openssl/messages.c:240
 msgid "Self signed certificate in certificate chain"
 msgstr "Certificado auto assinado na cadeia de certificados"
 
-#: src/library/tls/openssl/messages.c:240
+#: src/library/tls/openssl/messages.c:241
 msgid ""
 "The certificate chain could be built up using the untrusted certificates but "
 "the root could not be found locally."
@@ -2460,11 +2460,11 @@ msgstr ""
 "The certificate chain could be built up using the untrusted certificates but "
 "the root could not be found locally."
 
-#: src/library/tls/openssl/messages.c:250
+#: src/library/tls/openssl/messages.c:251
 msgid "Unable to get local issuer certificate"
 msgstr "Unable to get local issuer certificate"
 
-#: src/library/tls/openssl/messages.c:251
+#: src/library/tls/openssl/messages.c:252
 msgid ""
 "The issuer certificate could not be found: this occurs if the issuer "
 "certificate of an untrusted certificate cannot be found."
@@ -2472,11 +2472,11 @@ msgstr ""
 "The issuer certificate could not be found: this occurs if the issuer "
 "certificate of an untrusted certificate cannot be found."
 
-#: src/library/tls/openssl/messages.c:261
+#: src/library/tls/openssl/messages.c:262
 msgid "Unable to verify the first certificate"
 msgstr "Não foi possível verificar o primeiro certificado"
 
-#: src/library/tls/openssl/messages.c:262
+#: src/library/tls/openssl/messages.c:263
 msgid ""
 "No signatures could be verified because the chain contains only one "
 "certificate and it is not self signed."
@@ -2484,19 +2484,19 @@ msgstr ""
 "Nenhuma assinatura pode ser verificada, porque a cadeia contém apenas um "
 "certificado e não é auto assinado."
 
-#: src/library/tls/openssl/messages.c:272
+#: src/library/tls/openssl/messages.c:273
 msgid "Certificate revoked"
 msgstr "Certificado revogado"
 
-#: src/library/tls/openssl/messages.c:273
+#: src/library/tls/openssl/messages.c:274
 msgid "The certificate has been revoked."
 msgstr "O certificado foi revogado."
 
-#: src/library/tls/openssl/messages.c:283
+#: src/library/tls/openssl/messages.c:284
 msgid "Invalid CA certificate"
 msgstr "Certificado CA inválido"
 
-#: src/library/tls/openssl/messages.c:284
+#: src/library/tls/openssl/messages.c:285
 msgid ""
 "A CA certificate is invalid. Either it is not a CA or its extensions are not "
 "consistent with the supplied purpose."
@@ -2504,48 +2504,48 @@ msgstr ""
 "A CA certificate is invalid. Either it is not a CA or its extensions are not "
 "consistent with the supplied purpose."
 
-#: src/library/tls/openssl/messages.c:294
+#: src/library/tls/openssl/messages.c:295
 msgid "Path length constraint exceeded"
 msgstr "Path length constraint exceeded"
 
-#: src/library/tls/openssl/messages.c:295
+#: src/library/tls/openssl/messages.c:296
 msgid "The basicConstraints pathlength parameter has been exceeded."
 msgstr "The basicConstraints pathlength parameter has been exceeded."
 
-#: src/library/tls/openssl/messages.c:305
+#: src/library/tls/openssl/messages.c:306
 msgid "Unsupported certificate purpose"
 msgstr "Finalidade do certificado não é suportada"
 
-#: src/library/tls/openssl/messages.c:306
+#: src/library/tls/openssl/messages.c:307
 msgid "The supplied certificate cannot be used for the specified purpose."
 msgstr ""
 "O certificado fornecido não pode ser utilizado para a finalidade "
 "especificada."
 
-#: src/library/tls/openssl/messages.c:316
+#: src/library/tls/openssl/messages.c:317
 msgid "Certificate not trusted"
 msgstr "O certificado não é confiável"
 
-#: src/library/tls/openssl/messages.c:317
+#: src/library/tls/openssl/messages.c:318
 msgid "The root CA is not marked as trusted for the specified purpose."
 msgstr ""
 "O Certificado raiz não está marcado como confiável para os fins "
 "especificados."
 
-#: src/library/tls/openssl/messages.c:327
+#: src/library/tls/openssl/messages.c:328
 msgid "Certificate rejected"
 msgstr "Certificado rejeitado"
 
-#: src/library/tls/openssl/messages.c:328
+#: src/library/tls/openssl/messages.c:329
 msgid "The root CA is marked to reject the specified purpose."
 msgstr ""
 "O certificado raiz está marcado para rejeitar a finalidade especificada."
 
-#: src/library/tls/openssl/messages.c:338
+#: src/library/tls/openssl/messages.c:339
 msgid "Subject issuer mismatch"
 msgstr "Divergência na identidade do emissor"
 
-#: src/library/tls/openssl/messages.c:339
+#: src/library/tls/openssl/messages.c:340
 msgid ""
 "The current candidate issuer certificate was rejected because its subject "
 "name did not match the issuer name of the current certificate. Only "
@@ -2555,11 +2555,11 @@ msgstr ""
 "name did not match the issuer name of the current certificate. Only "
 "displayed when the -issuer_checks option is set."
 
-#: src/library/tls/openssl/messages.c:349
+#: src/library/tls/openssl/messages.c:350
 msgid "Authority and subject key identifier mismatch"
 msgstr "Authority and subject key identifier mismatch"
 
-#: src/library/tls/openssl/messages.c:350
+#: src/library/tls/openssl/messages.c:351
 msgid ""
 "The current candidate issuer certificate was rejected because its subject "
 "key identifier was present and did not match the authority key identifier "
@@ -2569,11 +2569,11 @@ msgstr ""
 "key identifier was present and did not match the authority key identifier "
 "current certificate. Only displayed when the -issuer_checks option is set."
 
-#: src/library/tls/openssl/messages.c:360
+#: src/library/tls/openssl/messages.c:361
 msgid "Authority and issuer serial number mismatch"
 msgstr "Divergência nos números de série da autoridade e emissor "
 
-#: src/library/tls/openssl/messages.c:361
+#: src/library/tls/openssl/messages.c:362
 msgid ""
 "The current candidate issuer certificate was rejected because its issuer "
 "name and serial number was present and did not match the authority key "
@@ -2585,11 +2585,11 @@ msgstr ""
 "identifier of the current certificate. Only displayed when the "
 "-issuer_checks option is set."
 
-#: src/library/tls/openssl/messages.c:371
+#: src/library/tls/openssl/messages.c:372
 msgid "Key usage does not include certificate signing"
 msgstr "Uso da chave não permite assinatura de certificados"
 
-#: src/library/tls/openssl/messages.c:372
+#: src/library/tls/openssl/messages.c:373
 msgid ""
 "The current candidate issuer certificate was rejected because its keyUsage "
 "extension does not permit certificate signing."
@@ -2597,83 +2597,83 @@ msgstr ""
 "The current candidate issuer certificate was rejected because its keyUsage "
 "extension does not permit certificate signing."
 
-#: src/library/tls/openssl/messages.c:382
+#: src/library/tls/openssl/messages.c:383
 msgid "Fully Qualified Domain Name (FQDN) mismatch"
 msgstr ""
 
-#: src/library/tls/openssl/messages.c:383
+#: src/library/tls/openssl/messages.c:384
 msgid ""
 "The domain name in the SSL/TLS certificate does not match the host name "
 "requested."
 msgstr ""
 
-#: src/library/tls/openssl/messages.c:393
+#: src/library/tls/openssl/messages.c:394
 #, fuzzy
 msgid "No peer certificate"
 msgstr "Certificado apresentado"
 
-#: src/library/tls/openssl/messages.c:394
+#: src/library/tls/openssl/messages.c:395
 #, fuzzy
 msgid "Unable to get peer certificate for SSL/TLS connection."
 msgstr "Incapaz de obter o CRL de um certificado."
 
-#: src/library/tls/openssl/messages.c:404
+#: src/library/tls/openssl/messages.c:405
 msgid "Hostname from TLS/SSL certificate does not match"
 msgstr ""
 
-#: src/library/tls/openssl/messages.c:405
+#: src/library/tls/openssl/messages.c:406
 msgid ""
 "The subjectAltName field in the TLS/SSL certificate does not match the "
 "requested hostname."
 msgstr ""
 
-#: src/library/tls/openssl/messages.c:416
+#: src/library/tls/openssl/messages.c:417
 #, fuzzy
 msgid "The TLS/SSL certificate name is ilegal"
 msgstr "O nome do arquivo remoto não é válido."
 
-#: src/library/tls/openssl/messages.c:417
+#: src/library/tls/openssl/messages.c:418
 msgid ""
 "There was a terminating zero before the end of TLS/SSL certificate name, "
 "this cannot match."
 msgstr ""
 
-#: src/library/tls/openssl/messages.c:427
+#: src/library/tls/openssl/messages.c:428
 #, fuzzy
 msgid "Unable to obtain common name from peer certificate"
 msgstr "Unable to get local issuer certificate"
 
-#: src/library/tls/openssl/messages.c:428
+#: src/library/tls/openssl/messages.c:429
 #, fuzzy
 msgid "The SSL/TLS certificate does not contains a common name."
 msgstr "The certificate notAfter field contains an invalid time."
 
-#: src/library/tls/openssl/messages.c:439
+#: src/library/tls/openssl/messages.c:440
 msgid "FQDN hostname mismatch in server certificate"
 msgstr ""
 
-#: src/library/tls/openssl/messages.c:440
+#: src/library/tls/openssl/messages.c:441
 msgid ""
 "The common name from SSL/TLS certificate does not match the target hostname."
 msgstr ""
 
-#: src/library/tls/openssl/messages.c:457
+#: src/library/tls/openssl/messages.c:458
 #, fuzzy
 msgid "The SSL error code was invalid"
 msgstr "O erro do sistema operacional foi %d"
 
-#: src/library/tls/openssl/messages.c:458
+#: src/library/tls/openssl/messages.c:459
 msgid ""
 "Trying to get SSL message from invalid code '-1', this is an internal logic "
 "error"
 msgstr ""
 
-#: src/library/tls/openssl/messages.c:491
+#: src/library/tls/openssl/messages.c:492
 #, fuzzy
 msgid "The SSL error name was invalid"
 msgstr "A mensagem de erro SSL foi \"%s\""
 
-#: src/library/tls/openssl/messages.c:492
+#: src/library/tls/openssl/messages.c:493
 msgid ""
 "Trying to get SSL message using an invalid name, this is an internal logic "
 "error"
@@ -2822,7 +2822,7 @@ msgstr ""
 msgid "Unexpected callback table, the release %s of %s is invalid"
 msgstr ""
 
-#: src/gobject/object.c:111
+#: src/gobject/object.c:112
 msgid "Timer is enabled, usually activates when session is busy"
 msgstr ""
 

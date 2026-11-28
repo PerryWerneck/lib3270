@@ -18,6 +18,9 @@
  */
 
 // ISO-8859-1 Character Set tables
+// References: 
+//		https://www.fileformat.info/info/charset/ISO-8859-1/list.htm
+//		https://www.ibm.com/docs/en/informix-servers/15.0.x?topic=SSGU8G_15.0.x/com.ibm.excal.doc/ids_excal_144.html
 
 #include <config.h>
 #include <string.h>
@@ -137,14 +140,6 @@ static const unsigned char iso2uc[UT_SIZE] = {
 };
 */
 
-/*
-static inline void copy_charset(const unsigned char *from, unsigned char *to) {
-	int f;
-	for(f=0; f < UT_SIZE; f++)
-		to[f+UT_OFFSET] = from[f];
-}
-*/
-
 static void finalize(H3270 *session, LIB3270_CHARSET_CONTEXT * context) {
 	if(context->buffer) {
 		lib3270_free(context->buffer);
@@ -179,8 +174,6 @@ static const char * to_uc(const LIB3270_CHARSET_CONTEXT *context, unsigned short
 }
 
 static const char * to_cg(const LIB3270_CHARSET_CONTEXT *context, unsigned short ebc) {
-
-	// https://www.charset.org/charsets/iso-8859-1
 
 	static const struct {
 		unsigned short ebc;
@@ -230,6 +223,24 @@ static const char * to_cg(const LIB3270_CHARSET_CONTEXT *context, unsigned short
 	}
 
 	return " ";
+}
+
+static const char * to_ld(const LIB3270_CHARSET_CONTEXT *context, unsigned short ebc) {
+
+	// TODO: Translate line-draw.
+	static const struct {
+		unsigned short ebc;
+		const char *chr;
+	} chars[] = {
+	};
+
+	for(size_t ix = 0; ix < sizeof(chars)/sizeof(chars[0]); ix++) {
+		if(chars[ix].ebc == ebc) {
+			return chars[ix].chr;
+		}
+	}
+
+	return "?";
 }
 
 static size_t append(struct _lib3270_charset_context *context, const char *str) {
@@ -283,11 +294,13 @@ LIB3270_INTERNAL int set_iso_8859_1_charset(H3270 *hSession) {
 	
 	hSession->charset.context = lib3270_new(struct _lib3270_charset_context);
 	hSession->charset.context->buflen = 0;
+	hSession->charset.field_mark = "\xb7";
 
 	hSession->charset.asc2ebc = to_ebc;
 	hSession->charset.ebc2uc = to_uc;
 	hSession->charset.ebc2asc = to_asc;
 	hSession->charset.ebc2cg = to_cg;
+	hSession->charset.ebc2ld = to_ld;
 	hSession->charset.remap = do_remap;
 	hSession->charset.finalize = finalize;
 

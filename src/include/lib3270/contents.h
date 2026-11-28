@@ -21,6 +21,15 @@
 
  #include <lib3270/defs.h>
 
+ typedef struct _lib3270_screen_contents {
+	size_t baddr;
+	size_t length;
+	unsigned short attr;
+	unsigned short row;
+	unsigned short col;
+	const char *contents;
+ } LIB3270_SCREEN_CONTENTS;
+
  /// @brief Get text inside the terminal.
  /// @param h		Session Handle.
  /// @param offset	Start position (-1 to current cursor position).

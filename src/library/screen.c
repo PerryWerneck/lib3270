@@ -75,24 +75,24 @@ static unsigned short color_from_fa(H3270 *hSession, unsigned char fa);
 
 /*--[ Implement ]------------------------------------------------------------------------------------*/
 
-static void addch(H3270 *session, int baddr, unsigned short ebc, const char *asc, unsigned short attr, int *first, int *last) {
-	// If set to keep selection adjust corresponding flag based on the current state
-	if(lib3270_get_toggle(session,LIB3270_TOGGLE_KEEP_SELECTED))
-		attr |= (session->text[baddr].attr & LIB3270_ATTR_SELECTED);
+// static void addch(H3270 *session, int baddr, unsigned short ebc, const char *asc, unsigned short attr, int *first, int *last) {
+// 	// If set to keep selection adjust corresponding flag based on the current state
+// 	if(lib3270_get_toggle(session,LIB3270_TOGGLE_KEEP_SELECTED))
+// 		attr |= (session->text[baddr].attr & LIB3270_ATTR_SELECTED);
 
-	// If the same character and attribute is already present, do nothing
-	if(session->text[baddr].attr == attr && session->text[baddr].chr == asc)
-		return;
+// 	// If the same character and attribute is already present, do nothing
+// 	if(session->text[baddr].attr == attr && session->text[baddr].chr == asc)
+// 		return;
 
-	if(*first < 0)
-		*first = baddr;
-	*last = baddr;
+// 	if(*first < 0)
+// 		*first = baddr;
+// 	*last = baddr;
 
-	session->text[baddr].chr  = asc;
-	session->text[baddr].attr = attr;
+// 	session->text[baddr].chr  = asc;
+// 	session->text[baddr].attr = attr;
 
-	screen_update_addr(session,baddr);
-}
+// 	screen_update_addr(session,baddr);
+// }
 
 LIB3270_EXPORT LIB3270_ATTR lib3270_get_attribute_at_address(H3270 *hSession, unsigned int baddr) {
 	if(check_online_session(hSession))
@@ -260,7 +260,7 @@ void update_model_info(H3270 *hSession, unsigned int model, unsigned int cols, u
 	hSession->cbk.update_model(hSession, hSession->model_name,hSession->model_num,rows,cols);
 }
 
-static void add_to_buffer(LIB3270_SCREEN_CONTENTS *out, const char *value) {
+static void add_to_buffer(H3270 *hSession, LIB3270_SCREEN_CONTENTS *out, int baddr, const char *value) {
 
 	size_t len = strlen(value);
 
@@ -269,6 +269,10 @@ static void add_to_buffer(LIB3270_SCREEN_CONTENTS *out, const char *value) {
 	// Add to buffer
 	memcpy((void *) (out->contents+out->length),(void *) value,len);
 	out->length += len;
+
+	hSession->text[baddr].chr  = value;
+//	hSession->text[baddr].attr = attr;
+
 
 }
 
@@ -289,11 +293,16 @@ static void send_buffer(H3270 *hSession, LIB3270_SCREEN_CONTENTS *out,void(*call
 /// @param callback The callback to receive the contents
 /// @return 0 if ok, error code if not
 /// @retval EINVAL Invalid arguments.
+/// @retval ENODATA No charset context.
 int lib3270_enumerate_contents(H3270 *hSession, int bstart, int bend, void(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *)) {
 
 	int				baddr;
 	char 			buffer[LINE_BUFFER_LEN];
 	int				fa_addr;
+
+	if(!hSession->charset.context) {
+		return ENODATA;
+	}
 
 	if(bstart < 0) {
 		bstart = 0;
@@ -328,7 +337,7 @@ int lib3270_enumerate_contents(H3270 *hSession, int bstart, int bend, void(*call
 			send_buffer(hSession,&out,callback);
 			
 			out.baddr = baddr;
-			add_to_buffer(&out,hSession->charset.field_mark);
+			add_to_buffer(hSession,&out,baddr,hSession->charset.field_mark);
 
 			// Field attribute.
 			fa_addr = baddr;
@@ -337,7 +346,7 @@ int lib3270_enumerate_contents(H3270 *hSession, int bstart, int bend, void(*call
 
 		} else if (FA_IS_ZERO(out.fa)) {
 			// Blank.
-			add_to_buffer(&out,hSession->charset.blank);
+			add_to_buffer(hSession,&out,baddr,hSession->charset.blank);
 
 		} else {
 			// Normal text.
@@ -353,18 +362,18 @@ int lib3270_enumerate_contents(H3270 *hSession, int bstart, int bend, void(*call
 
 			if (hSession->ea_buf[baddr].cs == CS_LINEDRAW) {
 
-				add_to_buffer(&out,ebc2ld(hSession,hSession->ea_buf[baddr].cc));
+				add_to_buffer(hSession,&out,baddr,ebc2ld(hSession,hSession->ea_buf[baddr].cc));
 
 			} else if (hSession->ea_buf[baddr].cs == CS_APL || (hSession->ea_buf[baddr].cs & CS_GE)) {
 
-				add_to_buffer(&out,ebc2cg(hSession,hSession->ea_buf[baddr].cc));
+				add_to_buffer(hSession,&out,baddr,ebc2cg(hSession,hSession->ea_buf[baddr].cc));
 
 			} else {
 
 				if(lib3270_get_toggle(hSession,LIB3270_TOGGLE_MONOCASE))
-					add_to_buffer(&out,ebc2uc(hSession,hSession->ea_buf[baddr].cc));
+					add_to_buffer(hSession,&out,baddr,ebc2uc(hSession,hSession->ea_buf[baddr].cc));
 				else
-					add_to_buffer(&out,ebc2asc(hSession,hSession->ea_buf[baddr].cc));
+					add_to_buffer(hSession,&out,baddr,ebc2asc(hSession,hSession->ea_buf[baddr].cc));
 
 			}
 		}
@@ -374,88 +383,101 @@ int lib3270_enumerate_contents(H3270 *hSession, int bstart, int bend, void(*call
 	return 0;
 }
 
+static void do_screen_update(H3270 *, const LIB3270_SCREEN_CONTENTS *out) {
+	debug("row=%d col=%d",(int) out->row, (int) out->col);
+}
 
 /// @brief Display what's in the buffer.
 /// @param session The session handle.
 /// @param bstart The starting buffer address.
 /// @param bend The ending buffer address.
-void screen_update(H3270 *session, int bstart, int bend) {
-	int				baddr;
-	unsigned short	a;
-	int				attr = COLOR_GREEN;
-	unsigned char	fa;
-	int				fa_addr;
-	int				first	= -1;
-	int				last	= -1;
+void screen_update(H3270 *hSession, int bstart, int bend) {
 
-	fa		= get_field_attribute(session,bstart);
-	a  		= color_from_fa(session,fa);
-	fa_addr = lib3270_field_addr(session,bstart); // may be -1, that's okay
+	lib3270_enumerate_contents(
+		hSession, 
+		bstart, 
+		bend, 
+		do_screen_update
+	);
 
-	for(baddr = bstart; baddr < bend; baddr++) {
-		if(session->ea_buf[baddr].fa) {
-			// Field attribute.
-			fa_addr = baddr;
-			fa = session->ea_buf[baddr].fa;
-			a = calc_attrs(session, baddr, baddr, fa);
-			addch(session,baddr,0x00," ",(attr = COLOR_GREEN)|LIB3270_ATTR_MARKER,&first,&last);
-		} else if (FA_IS_ZERO(fa)) {
-			// Blank.
-			addch(session,baddr,0x00," ",attr=a,&first,&last);
-		} else {
-			// Normal text.
-			if (!(session->ea_buf[baddr].gr || session->ea_buf[baddr].fg || session->ea_buf[baddr].bg)) {
-				attr = a;
-			} else {
-				attr = calc_attrs(session, baddr, fa_addr, fa);
-			}
+// FIX-ME: Use enumerator
 
-			if (session->ea_buf[baddr].cs == CS_LINEDRAW) {
+// 	int				baddr;
+// 	unsigned short	a;
+// 	int				attr = COLOR_GREEN;
+// 	unsigned char	fa;
+// 	int				fa_addr;
+// 	int				first	= -1;
+// 	int				last	= -1;
 
-				addch(session,baddr,session->ea_buf[baddr].cc," ",attr|LIB3270_ATTR_LINEDRAW,&first,&last);
+// 	fa		= get_field_attribute(session,bstart);
+// 	a  		= color_from_fa(session,fa);
+// 	fa_addr = lib3270_field_addr(session,bstart); // may be -1, that's okay
 
-			} else if (session->ea_buf[baddr].cs == CS_APL || (session->ea_buf[baddr].cs & CS_GE)) {
+// 	for(baddr = bstart; baddr < bend; baddr++) {
+// 		if(session->ea_buf[baddr].fa) {
+// 			// Field attribute.
+// 			fa_addr = baddr;
+// 			fa = session->ea_buf[baddr].fa;
+// 			a = calc_attrs(session, baddr, baddr, fa);
+// 			addch(session,baddr,0x00," ",(attr = COLOR_GREEN)|LIB3270_ATTR_MARKER,&first,&last);
+// 		} else if (FA_IS_ZERO(fa)) {
+// 			// Blank.
+// 			addch(session,baddr,0x00," ",attr=a,&first,&last);
+// 		} else {
+// 			// Normal text.
+// 			if (!(session->ea_buf[baddr].gr || session->ea_buf[baddr].fg || session->ea_buf[baddr].bg)) {
+// 				attr = a;
+// 			} else {
+// 				attr = calc_attrs(session, baddr, fa_addr, fa);
+// 			}
 
-				addch(session,baddr,session->ea_buf[baddr].cc,ebc2cg(session,session->ea_buf[baddr].cc),attr|LIB3270_ATTR_CG,&first,&last);
+// 			if (session->ea_buf[baddr].cs == CS_LINEDRAW) {
 
-			} else {
-				if(lib3270_get_toggle(session,LIB3270_TOGGLE_MONOCASE))
-					addch(session,baddr,session->ea_buf[baddr].cc,ebc2uc(session,session->ea_buf[baddr].cc),attr,&first,&last);
-				else
-					addch(session,baddr,session->ea_buf[baddr].cc,ebc2asc(session,session->ea_buf[baddr].cc),attr,&first,&last);
-			}
-		}
-	}
+// 				addch(session,baddr,session->ea_buf[baddr].cc," ",attr|LIB3270_ATTR_LINEDRAW,&first,&last);
 
-	if(first >= 0) {
-		int len = (last - first)+1;
-		int f;
+// 			} else if (session->ea_buf[baddr].cs == CS_APL || (session->ea_buf[baddr].cs & CS_GE)) {
 
-		for(f=first; f<last; f++) {
-			if(f%session->view.cols == 0)
-				len++;
-		}
+// 				addch(session,baddr,session->ea_buf[baddr].cc,ebc2cg(session,session->ea_buf[baddr].cc),attr|LIB3270_ATTR_CG,&first,&last);
 
-		session->cbk.changed(session,first,len);
-	}
+// 			} else {
+// 				if(lib3270_get_toggle(session,LIB3270_TOGGLE_MONOCASE))
+// 					addch(session,baddr,session->ea_buf[baddr].cc,ebc2uc(session,session->ea_buf[baddr].cc),attr,&first,&last);
+// 				else
+// 					addch(session,baddr,session->ea_buf[baddr].cc,ebc2asc(session,session->ea_buf[baddr].cc),attr,&first,&last);
+// 			}
+// 		}
+// 	}
 
-	if(session->starting && session->formatted && !session->kybdlock && lib3270_in_3270(session)) {
-		session->starting = 0;
+// 	if(first >= 0) {
+// 		int len = (last - first)+1;
+// 		int f;
 
-		trace_event(session,"First screen\n");
-		trace_screen(session);
+// 		for(f=first; f<last; f++) {
+// 			if(f%session->view.cols == 0)
+// 				len++;
+// 		}
 
-#ifdef DEBUG
-		{
-			char *text = lib3270_get_string_at_address(session,0,-1,"\n");
-			debug("First screen:\n%s\n",text);
-			lib3270_free(text);
-		}
-#endif
+// 		session->cbk.changed(session,first,len);
+// 	}
 
-		session->cbk.autostart(session);
+// 	if(session->starting && session->formatted && !session->kybdlock && lib3270_in_3270(session)) {
+// 		session->starting = 0;
 
-	}
+// 		trace_event(session,"First screen\n");
+// 		trace_screen(session);
+
+// #ifdef DEBUG
+// 		{
+// 			char *text = lib3270_get_string_at_address(session,0,-1,"\n");
+// 			debug("First screen:\n%s\n",text);
+// 			lib3270_free(text);
+// 		}
+// #endif
+
+// 		session->cbk.autostart(session);
+
+// 	}
 
 }
 

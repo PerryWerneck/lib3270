@@ -20,10 +20,12 @@
  #pragma once
 
  #include <lib3270/defs.h>
+ #include <stddef.h>
 
  typedef struct _lib3270_screen_contents {
 	size_t baddr;
 	size_t length;
+	unsigned char fa;
 	unsigned short attr;
 	unsigned short row;
 	unsigned short col;

@@ -267,13 +267,15 @@ static void add_to_buffer(LIB3270_SCREEN_CONTENTS *out, const char *value) {
 	// TODO: Check for buffer overflow
 	
 	// Add to buffer
-	memcpy(out->contents+out->length,value,len);
+	memcpy((void *) (out->contents+out->length),(void *) value,len);
 	out->length += len;
 
 }
 
 static void send_buffer(H3270 *hSession, LIB3270_SCREEN_CONTENTS *out,void(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *)) {
 	if(out->length) {
+		out->row = (out->baddr / ((unsigned short) hSession->view.cols))+1;
+		out->col = (out->baddr % ((unsigned short) hSession->view.cols))+1;
 		callback(hSession,out);
 	}
 	out->length = 0;
@@ -285,25 +287,41 @@ static void send_buffer(H3270 *hSession, LIB3270_SCREEN_CONTENTS *out,void(*call
 /// @param bstart The starting buffer address.
 /// @param bend The ending buffer address.
 /// @param callback The callback to receive the contents
-void lib3270_enumerate_contents(H3270 *hSession, int bstart, int bend, void(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *)) {
+/// @return 0 if ok, error code if not
+/// @retval EINVAL Invalid arguments.
+int lib3270_enumerate_contents(H3270 *hSession, int bstart, int bend, void(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *)) {
 
 	int				baddr;
-	unsigned short	a;
-	int				attr = COLOR_GREEN;
-	unsigned char	fa;
-	int				fa_addr;
-	int				first	= -1;
-	int				last	= -1;
 	char 			buffer[LINE_BUFFER_LEN];
+	int				fa_addr;
+
+	if(bstart < 0) {
+		bstart = 0;
+	}
+
+	if(bend < 0) {
+		bend = lib3270_get_length(hSession);
+	}
+
+	if(bstart >= bend) {
+		return EINVAL;
+	}
 
 	LIB3270_SCREEN_CONTENTS out;
+	memset(&out,0,sizeof(out));
+
 	out.contents = buffer;
 
-	fa		= get_field_attribute(hSession,bstart);
-	a  		= color_from_fa(hSession,fa);
+	out.fa = get_field_attribute(hSession,bstart);
+	out.attr = calc_attrs(hSession, bstart, bstart, out.fa);
 	fa_addr = lib3270_field_addr(hSession,bstart); // may be -1, that's okay
 
 	for(baddr = bstart; baddr < bend; baddr++) {
+
+		if(out.length && (baddr % ((unsigned short) hSession->view.cols)) == 0 ) {
+			send_buffer(hSession,&out,callback);
+			out.baddr = baddr;
+		}
 
 		if(hSession->ea_buf[baddr].fa) {
 
@@ -314,20 +332,24 @@ void lib3270_enumerate_contents(H3270 *hSession, int bstart, int bend, void(*cal
 
 			// Field attribute.
 			fa_addr = baddr;
-			fa = hSession->ea_buf[baddr].fa;
-			out.attr = calc_attrs(hSession, baddr, baddr, fa);
+			out.fa = hSession->ea_buf[baddr].fa;
+			out.attr = calc_attrs(hSession, baddr, baddr, out.fa);
 
-		} else if (FA_IS_ZERO(fa)) {
+		} else if (FA_IS_ZERO(out.fa)) {
 			// Blank.
-			add_to_buffer(&out," ");
+			add_to_buffer(&out,hSession->charset.blank);
 
 		} else {
 			// Normal text.
-			// if (!(session->ea_buf[baddr].gr || session->ea_buf[baddr].fg || session->ea_buf[baddr].bg)) {
-			// 	attr = a;
-			// } else {
-			// 	attr = calc_attrs(session, baddr, fa_addr, fa);
-			// }
+			if (hSession->ea_buf[baddr].gr || hSession->ea_buf[baddr].fg || hSession->ea_buf[baddr].bg) {
+				unsigned short attr = calc_attrs(hSession, baddr, fa_addr, out.fa);
+				if(attr != out.attr) {
+					// attr has changed, send buffer and start a new one.
+					send_buffer(hSession,&out,callback);
+					out.baddr = baddr;
+					out.attr = attr;
+				}
+			}
 
 			if (hSession->ea_buf[baddr].cs == CS_LINEDRAW) {
 
@@ -349,6 +371,7 @@ void lib3270_enumerate_contents(H3270 *hSession, int bstart, int bend, void(*cal
 	}
 	send_buffer(hSession,&out,callback);
 
+	return 0;
 }
 
 
@@ -493,17 +516,11 @@ LIB3270_EXPORT int lib3270_set_cursor_position(H3270 *hSession, unsigned int row
 	return lib3270_set_cursor_address(hSession,baddr);
 }
 
-/**
- * @brief Move cursor to a new position.
- *
- * @see lib3270_set_cursor_address
- *
- * @param hSession	TN3270 session.
- * @param baddr		New cursor position.
- *
- * @return Old cursor position.
- *
- */
+/// @brief Move cursor to a new position.
+/// @see lib3270_set_cursor_address
+/// @param hSession	TN3270 session.
+/// @param baddr New cursor position.
+/// @return Old cursor position.
 int cursor_move(H3270 *hSession, int baddr) {
 	int ret = hSession->cursor_addr;
 

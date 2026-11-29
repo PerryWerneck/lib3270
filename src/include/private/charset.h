@@ -43,7 +43,13 @@
  /// @retval EINVAL Unable to set iso-8859-1 charset.
  LIB3270_INTERNAL int set_iso_8859_1_charset(H3270 *hSession);
 
+ /// @brief Set the UTF-8 character set for the given session.
+ /// @param hSession The session handle.
+ /// @return 0 on success, error code on failure (sets errno).
+ /// @retval EINVAL Unable to set iso-8859-1 charset.
+ LIB3270_INTERNAL int set_utf_8_charset(H3270 *hSession);
+
  /// @brief Reload charset tables.
  /// @param hSession The session handle.
- LIB3270_INTERNAL int reload_charset_tables(H3270 *hSession);
+ LIB3270_INTERNAL int reload_charset_tables(H3270 *hSession, const char *name);
 

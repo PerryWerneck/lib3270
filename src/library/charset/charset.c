@@ -71,7 +71,7 @@ const remap internal_remaps[] = {
 
 };
 
- LIB3270_INTERNAL int reload_charset_tables(H3270 *hSession) {
+ LIB3270_INTERNAL int reload_charset_tables(H3270 *hSession, const char *name) {
 
 	// Finalize previous charset
 	if(hSession->charset.context && hSession->charset.finalize) {
@@ -81,47 +81,75 @@ const remap internal_remaps[] = {
 
 	debug("%s -----------------------------------------> %s",__FUNCTION__,hSession->charset.host);
 
-	// Set ISO-8859-1 charset
-	// TODO: support other charsets
-	int rc = set_iso_8859_1_charset(hSession);
-	debug("%s: set_iso_8859_1_charset returned %d",__FUNCTION__,rc);
+	static const struct {
+		const char *name;
+		int (*set)(H3270 *);
+	} charsets[] = {
+		{ "iso-8859-1",	set_iso_8859_1_charset	},
+		{ "latin-1",	set_iso_8859_1_charset	},
+		{ "utf-8",		set_utf_8_charset		}
+	};
 
-	if(rc) {
-		return rc;
-	}
+	size_t ix;
 
-	// Apply remap if any
-	for(size_t f=0; internal_remaps[f].name != NULL; f++) {
+	for(ix = 0; ix < (sizeof(charsets)/sizeof(charsets[0])); ix++) {
 
-		if(!strcasecmp(hSession->charset.host,internal_remaps[f].name)) {
-
-			// Found remap
-			if(!hSession->charset.remap) {
-				return errno = EINVAL;
-			}
-
-			int c;
-
-			debug("%s: %s -> %s",__FUNCTION__,hSession->charset.host,internal_remaps[f].name);
-
-			hSession->charset.cgcsgid = internal_remaps[f].cgcsgid;
-
-			for(c=0; internal_remaps[f].chr[c]; c+=2) {
-				char iso[2] = { (char) internal_remaps[f].chr[c+1], 0x0 };
-				hSession->charset.remap(hSession,internal_remaps[f].chr[c], iso, BOTH, 0);
+		if(!strcasecmp(name,charsets[ix].name)) {
+			
+			int rc = charsets[ix].set(hSession);
+			if(rc) {
+				return rc;
 			}
 
 			trace_ds(hSession,
-				"Host charset=%s display charset=%s remap=%s", 
+				"Host charset=%s display charset=%s", 
 					hSession->charset.host, 
-					hSession->charset.display,
-					internal_remaps[f].name
+					hSession->charset.display
 			);
 
-			break;
-
+			return 0;
 		}
+
 	}
+
+	return ENOENT;
+
+	// if(rc) {
+	// 	return rc;
+	// }
+
+	// // Apply remap if any
+	// for(size_t f=0; internal_remaps[f].name != NULL; f++) {
+
+	// 	if(!strcasecmp(hSession->charset.host,internal_remaps[f].name)) {
+
+	// 		// Found remap
+	// 		if(!hSession->charset.remap) {
+	// 			return errno = EINVAL;
+	// 		}
+
+	// 		int c;
+
+	// 		debug("%s: %s -> %s",__FUNCTION__,hSession->charset.host,internal_remaps[f].name);
+
+	// 		hSession->charset.cgcsgid = internal_remaps[f].cgcsgid;
+
+	// 		for(c=0; internal_remaps[f].chr[c]; c+=2) {
+	// 			char iso[2] = { (char) internal_remaps[f].chr[c+1], 0x0 };
+	// 			hSession->charset.remap(hSession,internal_remaps[f].chr[c], iso, BOTH, 0);
+	// 		}
+
+	// 		trace_ds(hSession,
+	// 			"Host charset=%s display charset=%s remap=%s", 
+	// 				hSession->charset.host, 
+	// 				hSession->charset.display,
+	// 				internal_remaps[f].name
+	// 		);
+
+	// 		break;
+
+	// 	}
+	// }
 
 	return 0;
  }

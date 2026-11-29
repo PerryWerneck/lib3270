@@ -93,6 +93,7 @@
 
 	printf("\n------------------------- Testing charset: %s\n",lib3270_get_display_charset(hSession));
 
+	lib3270_testpattern(hSession);
 	unsigned int cols = lib3270_get_width(hSession);
 
 	for(unsigned int row = 0; row < lib3270_get_height(hSession); row++) {

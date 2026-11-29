@@ -158,17 +158,17 @@ static const char * to_cg(const LIB3270_CHARSET_CONTEXT *context, unsigned short
 		{ 0xbe, " " }, // CG 0x3e, not equal "≠"
 		{ 0xad, "[" }, // "["
 		{ 0xbd, "]" }, // "]"
-		{ 0xc6, " " }, // CG 0xa5, left tee
-		{ 0xd3, " " }, // CG 0xab, plus
-		{ 0xa2, " " }, // CG 0x92, horizontal line
-		{ 0xc7, " " }, // CG 0xa6, bottom tee
-		{ 0xd7, " " }, // CG 0xaf, top tee
-		{ 0xd6, " " }, // CG 0xae, right tee
-		{ 0xc5, " " }, // CG 0xa4, UL corner
-		{ 0xd5, " " }, // CG 0xad, UR corner
-		{ 0x85, " " }, // CG 0x184, vertical line
-		{ 0xc4, " " }, // CG 0xa3, LL corner
-		{ 0xd4, " " }, // CG 0xac, LR corner
+		{ 0xc6, "+" }, // CG 0xa5, left tee
+		{ 0xd3, "+" }, // CG 0xab, plus
+		{ 0xa2, "-" }, // CG 0x92, horizontal line
+		{ 0xc7, "+" }, // CG 0xa6, bottom tee
+		{ 0xd7, "+" }, // CG 0xaf, top tee
+		{ 0xd6, "+" }, // CG 0xae, right tee
+		{ 0xc5, "+" }, // CG 0xa4, UL corner
+		{ 0xd5, "+" }, // CG 0xad, UR corner
+		{ 0x85, "|" }, // CG 0x184, vertical line
+		{ 0xc4, "+" }, // CG 0xa3, LL corner
+		{ 0xd4, "+" }, // CG 0xac, LR corner
 
 		{ 0xf0, " " }, // 0-9 Superscript
 		{ 0xf1, " " },

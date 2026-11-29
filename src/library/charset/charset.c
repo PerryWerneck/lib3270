@@ -71,7 +71,14 @@ const remap internal_remaps[] = {
 
 };
 
- LIB3270_INTERNAL int reload_charset_tables(H3270 *hSession, const char *name) {
+/// @brief Update charset tables.
+/// @param hSession Session handle
+/// @param display The display charset (NULL for default).
+/// @param remap The remap table to use (NULL for no remap).
+/// @return 0 if ok, non zero if not.
+/// @retval ENOENT Cant find display charset.
+/// @retval EINVAL Cant find remap.
+LIB3270_INTERNAL int reload_charset_tables(H3270 *hSession, const char *display, const char *remap) {
 
 	// Finalize previous charset
 	if(hSession->charset.context && hSession->charset.finalize) {
@@ -79,26 +86,38 @@ const remap internal_remaps[] = {
 		hSession->charset.context = NULL;
 	}
 
-	debug("%s -----------------------------------------> %s",__FUNCTION__,hSession->charset.host);
+	if(!display) {
+#ifdef _WIN32
+		display = "ISO-8859-1";
+#else
+		display = "UTF-8";
+#endif
+		debug("Setting default display charset to '%s'",display);
+	}
+
+	debug("%s: host=%s name=%s",__FUNCTION__,hSession->charset.host,display);
 
 	static const struct {
 		const char *name;
 		int (*set)(H3270 *);
-	} charsets[] = {
-		{ "iso-8859-1",	set_iso_8859_1_charset	},
+	} display_charsets[] = {
+		{ "ISO-8859-1",	set_iso_8859_1_charset	},
 		{ "latin-1",	set_iso_8859_1_charset	},
-		{ "utf-8",		set_utf_8_charset		}
+		{ "UTF-8",		set_utf_8_charset		}
 	};
 
 	size_t ix;
 
-	for(ix = 0; ix < (sizeof(charsets)/sizeof(charsets[0])); ix++) {
+	for(ix = 0; ix < (sizeof(display_charsets)/sizeof(display_charsets[0])); ix++) {
 
-		if(!strcasecmp(name,charsets[ix].name)) {
+		if(!strcasecmp(display,display_charsets[ix].name)) {
 			
-			int rc = charsets[ix].set(hSession);
+			int rc = display_charsets[ix].set(hSession);
 			if(rc) {
+
+				// FIX-ME: Apply remap
 				return rc;
+
 			}
 
 			trace_ds(hSession,

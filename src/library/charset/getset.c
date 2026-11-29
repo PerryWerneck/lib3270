@@ -59,7 +59,7 @@ LIB3270_EXPORT int lib3270_set_host_charset(H3270 *hSession, const char *name) {
 		lib3270_replace(hSession->charset.host, "us");
 	}
 
-	return reload_charset_tables(hSession,name);
+	return reload_charset_tables(hSession,hSession->charset.display,name);
 
 }
 
@@ -74,7 +74,7 @@ LIB3270_EXPORT int lib3270_set_display_charset(H3270 *hSession, const char *name
 		return 0;
 	}
 
-	return reload_charset_tables(hSession,name);
+	return reload_charset_tables(hSession,name,hSession->charset.host);
 
 }
 

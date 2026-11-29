@@ -89,16 +89,9 @@
 
 //  }
 
- static int test_utf_8_charset(H3270 *hSession) {
+ static int test_pattern(H3270 *hSession) {
 
-	printf("\n------------------------- Testing charset: %s\n","UTF-8");
-	int rc = lib3270_set_display_charset(hSession,"UTF-8");
-	if(rc) {
-		printf("lib3270_set_display_charset(%s) failed with rc=%d\n","UTF-8",rc);
-		return rc;
-	}
-
-	lib3270_testpattern(hSession);
+	printf("\n------------------------- Testing charset: %s\n",lib3270_get_display_charset(hSession));
 
 	unsigned int cols = lib3270_get_width(hSession);
 
@@ -106,7 +99,6 @@
 
 		int baddr = lib3270_translate_to_address(hSession,row+1,1);
 		lib3270_autoptr(char) line = lib3270_get_string_at_address(hSession,baddr,cols,0);
-
 		printf("%03d %05d |%s|\n",row,baddr,line);
 
 	}
@@ -121,7 +113,7 @@
 		const char *name;
 		int (*exec)(H3270 *);
 	} testcases[] = {
-		{ "utf-8", test_utf_8_charset}
+		{ "pattern", test_pattern}
 	};
 
 	size_t arg;

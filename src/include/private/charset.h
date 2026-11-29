@@ -51,5 +51,7 @@
 
  /// @brief Reload charset tables.
  /// @param hSession The session handle.
- LIB3270_INTERNAL int reload_charset_tables(H3270 *hSession, const char *name);
+ /// @param charset Display charset (NULL for default).
+ /// @param remap Remap name (NULL for no remap).
+ LIB3270_INTERNAL int reload_charset_tables(H3270 *hSession, const char *charset, const char *remap);
 

@@ -431,6 +431,8 @@ H3270 * lib3270_session_new(const char *model, int gui) {
 		return NULL;
 	}
 
+	// Setup default charset
+
 	debug("%s: Initializing KYBD",__FUNCTION__);
 	lib3270_register_schange(hSession,LIB3270_STATE_CONNECT,kybd_connect,NULL);
 	lib3270_register_schange(hSession,LIB3270_STATE_3270_MODE,kybd_in3270,NULL);

@@ -53,6 +53,7 @@
 #include <lib3270/memory.h>
 #include <lib3270/contents.h>
 #include <private/session.h>
+#include <private/charset.h>
 
 #if defined(_WIN32)
 #include <windows.h>
@@ -125,7 +126,9 @@ LIB3270_EXPORT int lib3270_is_selected(H3270 *hSession, unsigned int baddr) {
  */
 int screen_init(H3270 *session) {
 
-	/* Set up callbacks for state changes. */
+	debug("%s",__FUNCTION__);
+
+	// Set up callbacks for state changes.
 	lib3270_register_schange(session,LIB3270_STATE_CONNECT, status_connect,0);
 	lib3270_register_schange(session,LIB3270_STATE_3270_MODE, status_3270_mode,0);
 //	lib3270_register_schange(session,LIB3270_STATE_PRINTER, status_printer,0);
@@ -278,8 +281,8 @@ static void add_to_buffer(H3270 *hSession, LIB3270_SCREEN_CONTENTS *out, int bad
 
 static void send_buffer(H3270 *hSession, LIB3270_SCREEN_CONTENTS *out,void(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *)) {
 	if(out->length) {
-		out->row = (out->baddr / ((unsigned short) hSession->view.cols))+1;
-		out->col = (out->baddr % ((unsigned short) hSession->view.cols))+1;
+		out->row = (out->baddr / ((unsigned short) hSession->view.cols));
+		out->col = (out->baddr % ((unsigned short) hSession->view.cols));
 		callback(hSession,out);
 	}
 	out->length = 0;
@@ -384,7 +387,7 @@ int lib3270_enumerate_contents(H3270 *hSession, int bstart, int bend, void(*call
 }
 
 static void do_screen_update(H3270 *, const LIB3270_SCREEN_CONTENTS *out) {
-	debug("row=%d col=%d",(int) out->row, (int) out->col);
+	debug("row=%02d col=%03d |%s|",(int) out->row, (int) out->col, out->contents);
 }
 
 /// @brief Display what's in the buffer.
@@ -392,6 +395,8 @@ static void do_screen_update(H3270 *, const LIB3270_SCREEN_CONTENTS *out) {
 /// @param bstart The starting buffer address.
 /// @param bend The ending buffer address.
 void screen_update(H3270 *hSession, int bstart, int bend) {
+
+	debug("%s",__FUNCTION__);
 
 	lib3270_enumerate_contents(
 		hSession, 

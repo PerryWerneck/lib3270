@@ -73,12 +73,12 @@
 
  struct lib3270_charset {
 
-	char			* host;				///< @brief Host charset name
-	char			* display;			///< @brief Display charset name
-	unsigned long	  cgcsgid;			///< @brief CGCSGID code
-	const char		* field_mark;		///< @brief Character for field mark;
-	const char		* blank;			///< @brief Character for blank attr.
-	unsigned short	  msgtype;
+	char					* host;			///< @brief Host charset name
+	char					* display;		///< @brief Display charset name
+	unsigned long			  cgcsgid;		///< @brief CGCSGID code
+	const char				* field_mark;	///< @brief Character for field mark;
+	const char				* blank;		///< @brief Character for blank attr.
+	unsigned short			  msgtype;
 
  	LIB3270_CHARSET_CONTEXT * context;	///< @brief Charset context.
 

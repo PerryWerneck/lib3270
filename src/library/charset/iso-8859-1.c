@@ -32,6 +32,8 @@
 #include <X11keysym.h>
 #include <stdint.h>
 
+#include <X11keysym.h>
+
 struct _lib3270_charset_context {
 	size_t ebc2asc[256];			///< Offset of remmapped EBCDIC to ASCII strings.
 	unsigned char asc2ebc[256];
@@ -259,7 +261,57 @@ static int do_remap(H3270 *session, unsigned short ebc, const char *iso, int sco
 
 }
 
-LIB3270_INTERNAL int set_iso_8859_1_charset(H3270 *hSession) {
+
+LIB3270_INTERNAL int set_iso_8859_1_charset(H3270 *hSession, const char *host_charset) {
+
+	// Compound literals are not constant initializers for static storage (C11).
+	static const unsigned short charset_us[] = {
+		0x00, 0x00
+	};
+
+	static const unsigned short charset_bracket[] = {
+		0xad, '[',
+		0xba, XK_Yacute,
+		0xbd, ']',
+		0xbb, XK_diaeresis,
+		0x00, 0x00
+	};
+
+	static const unsigned short charset_cp500[] = {
+		0x4a, '[',
+		0x4f, '!',
+		0x5a, ']',
+		0x5f, '^',
+		0xb0, XK_percent,
+		0xba, XK_notsign,
+		0xbb, XK_bar,
+		0x00, 0x00
+	};
+
+	static const struct {
+		const char				* name;
+		unsigned long			  cgcsgid;
+		const unsigned short	* chr;
+	} host_charsets[] = {
+		{
+			"us",
+			LIB3270_DEFAULT_CGEN | LIB3270_DEFAULT_CSET,
+			charset_us
+		},
+
+		{
+			"bracket",
+			LIB3270_DEFAULT_CGEN|LIB3270_DEFAULT_CSET,
+			charset_bracket
+		},
+
+		{
+			"cp500",
+			LIB3270_DEFAULT_CGEN|0x000001F4,
+			charset_cp500
+		}
+
+	};
 
 	debug("%s: Initializing ISO-8859-1",__FUNCTION__);
 	
@@ -276,10 +328,6 @@ LIB3270_INTERNAL int set_iso_8859_1_charset(H3270 *hSession) {
 	hSession->charset.remap = do_remap;
 	hSession->charset.finalize = finalize;
 
-	if(!(hSession->charset.host && *hSession->charset.host)) {
-		lib3270_replace(hSession->charset.host,"us");
-	}
-
 	lib3270_replace(hSession->charset.display,"ISO-8859-1");
 
 	memcpy(hSession->charset.context->asc2ebc, iso2ebc, sizeof(hSession->charset.context->asc2ebc));
@@ -289,7 +337,34 @@ LIB3270_INTERNAL int set_iso_8859_1_charset(H3270 *hSession) {
 		hSession->charset.context->ebc2asc[ix] = (size_t) -1;
 	}
 
-	return 0;
+	// Apply host charset remaps.
+	for(size_t charset = 0; charset < (sizeof(host_charsets)/sizeof(host_charsets[0]));charset++) {
+
+		if(!strcasecmp(host_charset,host_charsets[charset].name)) {
+
+			int c;
+
+			lib3270_replace(hSession->charset.host,host_charsets[charset].name);
+			hSession->charset.cgcsgid = host_charsets[charset].cgcsgid;
+
+			for(c=0; host_charsets[charset].chr[c]; c+=2) {
+				char iso[2] = { (char) host_charsets[charset].chr[c+1], 0x0 };
+				hSession->charset.remap(hSession,host_charsets[charset].chr[c], iso, BOTH, 0);
+			}
+
+			trace_ds(hSession,
+				"Host charset=%s display charset=%s remap=%s", 
+					hSession->charset.host, 
+					hSession->charset.display,
+					host_charsets[charset].name
+			);
+
+			return 0;
+		}
+
+	}
+
+	return EINVAL;
 }
 
 // Print UTF-8 table.

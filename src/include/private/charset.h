@@ -22,13 +22,6 @@
  #include <config.h>
  #include <lib3270/defs.h>
 
- typedef struct _remap {
-	const char				* name;
-	unsigned long			  cgcsgid;
-	const unsigned short	* chr;
- } remap;
-
- const LIB3270_INTERNAL remap internal_remaps[];
  const LIB3270_INTERNAL char * ebc2iso8859[256];
 
  // EBCDIC-to-Unicode translation tables.
@@ -41,13 +34,15 @@
  /// @param hSession The session handle.
  /// @return 0 on success, error code on failure (sets errno).
  /// @retval EINVAL Unable to set iso-8859-1 charset.
- LIB3270_INTERNAL int set_iso_8859_1_charset(H3270 *hSession);
+ /// @retval EINVAL Invalid host charset.
+LIB3270_INTERNAL int set_iso_8859_1_charset(H3270 *hSession, const char *host_charset);
 
  /// @brief Set the UTF-8 character set for the given session.
  /// @param hSession The session handle.
  /// @return 0 on success, error code on failure (sets errno).
  /// @retval EINVAL Unable to set iso-8859-1 charset.
- LIB3270_INTERNAL int set_utf_8_charset(H3270 *hSession);
+ /// @retval EINVAL Invalid host charset.
+ LIB3270_INTERNAL int set_utf_8_charset(H3270 *hSession, const char *host_charset);
 
  /// @brief Reload charset tables.
  /// @param hSession The session handle.

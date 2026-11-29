@@ -22,68 +22,85 @@
 
 #include <internals.h>
 #include <private/charset.h>
-#include <X11keysym.h>
 #include <lib3270/charset.h>
 #include <lib3270/log.h>
 #include <lib3270/trace.h>
 #include <lib3270/memory.h>
 #include <private/trace.h>
 
-const remap internal_remaps[] = {
-	{
-		"us",
-		LIB3270_DEFAULT_CGEN | LIB3270_DEFAULT_CSET,
-		(const unsigned short []) {
-			0x00, 0x00
-		}
-	},
+// static int apply_host_charset(H3270 *hSession, const char *name) {
 
-	{
-		"bracket",
-		LIB3270_DEFAULT_CGEN|LIB3270_DEFAULT_CSET,
-		(const unsigned short []) {
-			0xad, '[',
-			0xba, XK_Yacute,
-			0xbd, ']',
-			0xbb, XK_diaeresis,
-			0x00, 0x00
-		}
-	},
+// 	static const remap remaps[] = {
+// 		{
+// 			"us",
+// 			LIB3270_DEFAULT_CGEN | LIB3270_DEFAULT_CSET,
+// 			(const unsigned short []) {
+// 				0x00, 0x00
+// 			}
+// 		},
 
-	{
-		"cp500",
-		LIB3270_DEFAULT_CGEN|0x000001F4,
-		(const unsigned short []) {
-			0x4a, '[',
-			0x4f, '!',
-			0x5a, ']',
-			0x5f, '^',
-			0xb0, XK_percent,
-			0xba, XK_notsign,
-			0xbb, XK_bar
-		}
-	},
+// 		{
+// 			"bracket",
+// 			LIB3270_DEFAULT_CGEN|LIB3270_DEFAULT_CSET,
+// 			(const unsigned short []) {
+// 				0xad, '[',
+// 				0xba, XK_Yacute,
+// 				0xbd, ']',
+// 				0xbb, XK_diaeresis,
+// 				0x00, 0x00
+// 			}
+// 		},
 
-	// Terminate list
-	{
-		NULL
-	}
+// 		{
+// 			"cp500",
+// 			LIB3270_DEFAULT_CGEN|0x000001F4,
+// 			(const unsigned short []) {
+// 				0x4a, '[',
+// 				0x4f, '!',
+// 				0x5a, ']',
+// 				0x5f, '^',
+// 				0xb0, XK_percent,
+// 				0xba, XK_notsign,
+// 				0xbb, XK_bar,
+// 				0x00, 0x00
+// 			}
+// 		}
 
-};
+// 	};
+
+// 	for(size_t ix = 0; ix < (sizeof(remaps)/sizeof(remaps[0]));ix++) {
+	
+// 		if(!strcasecmp(name,internal_remaps[ix].name)) {
+// 			lib3270_replace(hSession->charset.host,internal_remaps[ix].name);
+// 	 		hSession->charset.cgcsgid = remaps[ix].cgcsgid;
+// 			hSession->charset.remaps = remaps[ix].chr;
+// 		}
+// 	}
+
+// 	return EINVAL;
+// }
 
 /// @brief Update charset tables.
 /// @param hSession Session handle
 /// @param display The display charset (NULL for default).
-/// @param remap The remap table to use (NULL for no remap).
+/// @param host_charset The host charset (NULL for keeping the current on).
 /// @return 0 if ok, non zero if not.
 /// @retval ENOENT Cant find display charset.
-/// @retval EINVAL Cant find remap.
-LIB3270_INTERNAL int reload_charset_tables(H3270 *hSession, const char *display, const char *remap) {
+/// @retval EINVAL Invalid host charset.
+LIB3270_INTERNAL int reload_charset_tables(H3270 *hSession, const char *display, const char *host_charset) {
 
 	// Finalize previous charset
 	if(hSession->charset.context && hSession->charset.finalize) {
 		hSession->charset.finalize(hSession, hSession->charset.context);
 		hSession->charset.context = NULL;
+	}
+
+	if(!host_charset) {
+		host_charset = hSession->charset.host;
+	}
+
+	if(!host_charset) {
+		host_charset = "us";
 	}
 
 	if(!display) {
@@ -99,25 +116,20 @@ LIB3270_INTERNAL int reload_charset_tables(H3270 *hSession, const char *display,
 
 	static const struct {
 		const char *name;
-		int (*set)(H3270 *);
+		int (*set)(H3270 *, const char *);
 	} display_charsets[] = {
 		{ "ISO-8859-1",	set_iso_8859_1_charset	},
 		{ "latin-1",	set_iso_8859_1_charset	},
 		{ "UTF-8",		set_utf_8_charset		}
 	};
 
-	size_t ix;
-
-	for(ix = 0; ix < (sizeof(display_charsets)/sizeof(display_charsets[0])); ix++) {
+	for(size_t ix = 0; ix < (sizeof(display_charsets)/sizeof(display_charsets[0])); ix++) {
 
 		if(!strcasecmp(display,display_charsets[ix].name)) {
 			
-			int rc = display_charsets[ix].set(hSession);
+			int rc = display_charsets[ix].set(hSession,host_charset);
 			if(rc) {
-
-				// FIX-ME: Apply remap
 				return rc;
-
 			}
 
 			trace_ds(hSession,

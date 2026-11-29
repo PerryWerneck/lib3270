@@ -291,13 +291,14 @@ static void send_buffer(H3270 *hSession, LIB3270_SCREEN_CONTENTS *out,void(*call
 
 /// @brief Enumerate buffer contents.
 /// @param session The session handle.
+/// @param charset The charset definitions.
 /// @param bstart The starting buffer address.
 /// @param bend The ending buffer address.
 /// @param callback The callback to receive the contents
 /// @return 0 if ok, error code if not
 /// @retval EINVAL Invalid arguments.
 /// @retval ENODATA No charset context.
-int lib3270_enumerate_contents(H3270 *hSession, int bstart, int bend, void(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *)) {
+static int enumerate_contents(H3270 *hSession, const struct lib3270_charset *charset, int bstart, int bend, void(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *)) {
 
 	int				baddr;
 	char 			buffer[LINE_BUFFER_LEN];
@@ -340,7 +341,12 @@ int lib3270_enumerate_contents(H3270 *hSession, int bstart, int bend, void(*call
 			send_buffer(hSession,&out,callback);
 			
 			out.baddr = baddr;
-			add_to_buffer(hSession,&out,baddr,hSession->charset.field_mark);
+			add_to_buffer(
+				hSession,
+				&out,
+				baddr,
+				(lib3270_get_toggle(hSession,LIB3270_TOGGLE_VIEW_FIELD) ? charset->field_mark : charset->blank)
+			);
 
 			// Field attribute.
 			fa_addr = baddr;
@@ -349,7 +355,12 @@ int lib3270_enumerate_contents(H3270 *hSession, int bstart, int bend, void(*call
 
 		} else if (FA_IS_ZERO(out.fa)) {
 			// Blank.
-			add_to_buffer(hSession,&out,baddr,hSession->charset.blank);
+			add_to_buffer(
+				hSession,
+				&out,
+				baddr,
+				charset->blank
+			);
 
 		} else {
 			// Normal text.
@@ -365,18 +376,50 @@ int lib3270_enumerate_contents(H3270 *hSession, int bstart, int bend, void(*call
 
 			if (hSession->ea_buf[baddr].cs == CS_LINEDRAW) {
 
-				add_to_buffer(hSession,&out,baddr,ebc2ld(hSession,hSession->ea_buf[baddr].cc));
+				add_to_buffer(
+					hSession,
+					&out,
+					baddr,
+					charset->ebc2ld(
+						charset->context,
+						hSession->ea_buf[baddr].cc
+					)
+				);
 
 			} else if (hSession->ea_buf[baddr].cs == CS_APL || (hSession->ea_buf[baddr].cs & CS_GE)) {
 
-				add_to_buffer(hSession,&out,baddr,ebc2cg(hSession,hSession->ea_buf[baddr].cc));
+				add_to_buffer(
+					hSession,
+					&out,
+					baddr,
+					charset->ebc2cg(
+						charset->context,
+						hSession->ea_buf[baddr].cc
+					)
+				);
 
 			} else {
 
 				if(lib3270_get_toggle(hSession,LIB3270_TOGGLE_MONOCASE))
-					add_to_buffer(hSession,&out,baddr,ebc2uc(hSession,hSession->ea_buf[baddr].cc));
+					add_to_buffer(
+						hSession,
+						&out,
+						baddr,
+						charset->ebc2uc(
+							charset->context,
+							hSession->ea_buf[baddr].cc
+						)
+					);
 				else
-					add_to_buffer(hSession,&out,baddr,ebc2asc(hSession,hSession->ea_buf[baddr].cc));
+					add_to_buffer(
+						hSession,
+						&out,
+						baddr,
+						charset->ebc2asc(
+							charset->context,
+							hSession->ea_buf[baddr].cc
+						)
+					);
 
 			}
 		}
@@ -398,14 +441,13 @@ void screen_update(H3270 *hSession, int bstart, int bend) {
 
 	debug("%s",__FUNCTION__);
 
-	lib3270_enumerate_contents(
+	enumerate_contents(
 		hSession, 
+		&hSession->charset,
 		bstart, 
 		bend, 
 		do_screen_update
 	);
-
-// FIX-ME: Use enumerator
 
 // 	int				baddr;
 // 	unsigned short	a;

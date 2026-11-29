@@ -273,6 +273,7 @@ LIB3270_INTERNAL int set_utf_8_charset(H3270 *hSession, const char *host_charset
 	hSession->charset.blank = " ";
 
 	hSession->charset.asc2ebc = to_ebc;
+	hSession->charset.ebc2asc = to_asc;
 	hSession->charset.ebc2uc = to_uc;
 	hSession->charset.ebc2cg = to_cg;
 	hSession->charset.ebc2ld = to_ld;
@@ -294,21 +295,27 @@ LIB3270_INTERNAL int set_utf_8_charset(H3270 *hSession, const char *host_charset
 
 			// TODO: add remaps
 
-			// for(c=0; host_charsets[charset].chr[c]; c+=2) {
-			// 	char iso[2] = { (char) host_charsets[charset].chr[c+1], 0x0 };
-			// 	hSession->charset.remap(hSession,host_charsets[charset].chr[c], iso, BOTH, 0);
-			// }
+			for(int c=0; host_charsets[charset].chr[c].utf; c+=2) {
+				hSession->charset.remap(
+					hSession,
+					host_charsets[charset].chr[c].ebc, 
+					host_charsets[charset].chr[c].utf, 
+					BOTH, 
+					0
+				);
+			}
 
-			// trace_ds(hSession,
-			// 	"Host charset=%s display charset=%s remap=%s", 
-			// 		hSession->charset.host, 
-			// 		hSession->charset.display,
-			// 		host_charsets[charset].name
-			// );
+			trace_ds(hSession,
+				"Host charset=%s display charset=%s remap=%s", 
+					hSession->charset.host, 
+					hSession->charset.display,
+					host_charsets[charset].name
+			);
 
 			return 0;
 		}
 
 	}
+	
 	return EINVAL;
 }

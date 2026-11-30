@@ -28,7 +28,7 @@
 	unsigned short attr;
 	unsigned short row;
 	unsigned short col;
-	const char *contents;
+	const char *asc;
  } LIB3270_SCREEN_CONTENTS;
 
 

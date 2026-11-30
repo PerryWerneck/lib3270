@@ -53,6 +53,7 @@
  typedef struct _lib3270_timer_context LIB3270_TIMER_CONTEXT;
  typedef struct _lib3270_poll_context LIB3270_POLL_CONTEXT;
  typedef struct _lib3270_charset_context LIB3270_CHARSET_CONTEXT;
+ typedef struct _lib3270_remap_char LIB3270_REMAP_CHAR;
  
  struct lib3270_text {
 	const char *chr;		///< @brief ASCII character
@@ -92,7 +93,6 @@
 	// FIXME: Is this really necessary?
 	const char * (*ebc2uc)(const LIB3270_CHARSET_CONTEXT *context, unsigned short ebc);
 	
-	int (*remap)(H3270 *session, unsigned short ebc, const char *iso, int scope, unsigned char one_way);
 	void (*finalize)(H3270 *session, LIB3270_CHARSET_CONTEXT * context);
 
  };
@@ -214,6 +214,14 @@
 	unsigned int			  model_num;
 	char  	     	    	* termtype;
 	char					* termname;
+
+	/// @brief The remap table.
+	struct {
+		size_t count;
+		LIB3270_REMAP_CHAR	* chars;		///< @brief Remap chars.
+		size_t buflen;
+		char *buffer;
+	} remap;
 
 	struct lib3270_charset	  charset;
 
@@ -491,18 +499,13 @@
  /// @param session The session handle
  /// @param v The integer value for ascii character code.
  /// @return The EBCDIC character code. 
- __attribute__((always_inline)) inline const unsigned char int2ebc(H3270 *session, const int v) {
-	char asc[2] = { (char)(v & 0xFF), '\0' };
-	return session->charset.asc2ebc(session->charset.context, asc);
- }
+ LIB3270_INTERNAL const unsigned char int2ebc(H3270 *session, const int v);
 
  /// @brief Convert ASCII string to EBCDIC character code.
  /// @param session The session handle
  /// @param asc The ascii string.
  /// @return The EBCDIC character code.
- __attribute__((always_inline)) inline const unsigned char asc2ebc(H3270 *session, const char *asc) {
-	return session->charset.asc2ebc(session->charset.context, asc);
- }
+ LIB3270_INTERNAL const unsigned char asc2ebc(H3270 *session, const char *asc);
 
  /// @brief Convert EBCDIC character code to upercase string.
  /// @param session The session handle
@@ -516,9 +519,7 @@
  /// @param session The session handle
  /// @param ebc The EBCDIC character code.
  /// @return Pointer to the ASCII string.
- __attribute__((always_inline)) inline const char * ebc2asc(H3270 *session, unsigned short ebc) {
-	return session->charset.ebc2asc(session->charset.context, ebc);
- }
+ LIB3270_INTERNAL const char * ebc2asc(H3270 *session, unsigned short ebc);
 
  /// @brief Convert EBCDIC character code to CGCSGID string.
  /// @param session The session handle

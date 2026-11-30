@@ -236,7 +236,7 @@ static void add_to_buffer(H3270 *hSession, LIB3270_SCREEN_CONTENTS *out, int bad
 	// TODO: Check for buffer overflow
 	
 	// Add to buffer
-	memcpy((void *) (out->contents+out->length),(void *) value,len);
+	memcpy((void *) (out->asc+out->length),(void *) value,len);
 	out->length += len;
 
 	hSession->text[baddr].chr  = value;
@@ -273,30 +273,27 @@ int screen_enumerate_chars(H3270 *hSession, const struct lib3270_charset *charse
 	out.fa = get_field_attribute(hSession,bstart);
 	out.attr = calc_attrs(hSession, bstart, bstart, out.fa);
 
-	fa_addr = field_addr(hSession,bstart); // may be -1, that's okay
-
 	for(baddr = bstart; baddr < bend && !rc; baddr++) {
 
 		out.baddr = baddr;
 
 		if(hSession->ea_buf[baddr].fa) {
 
-			out.contents = (lib3270_get_toggle(hSession,LIB3270_TOGGLE_VIEW_FIELD) ? charset->field_mark : charset->blank);
+			out.asc = (lib3270_get_toggle(hSession,LIB3270_TOGGLE_VIEW_FIELD) ? charset->field_mark : charset->blank);
 
 			// Field attribute.
-			fa_addr = baddr;
 			out.fa = hSession->ea_buf[baddr].fa;
 			out.attr = calc_attrs(hSession, baddr, baddr, out.fa);
 
 		} else if (FA_IS_ZERO(out.fa)) {
 
 			// Blank.
-			out.contents = charset->blank;
+			out.asc = charset->blank;
 
 		} else if (hSession->ea_buf[baddr].cs == CS_LINEDRAW) {
 
 			// Line draw
-			out.contents = charset->ebc2ld(
+			out.asc = charset->ebc2ld(
 								charset->context,
 								hSession->ea_buf[baddr].cc
 							);
@@ -304,7 +301,7 @@ int screen_enumerate_chars(H3270 *hSession, const struct lib3270_charset *charse
 		} else if (hSession->ea_buf[baddr].cs == CS_APL || (hSession->ea_buf[baddr].cs & CS_GE)) {
 
 			// Graphics
-			out.contents = charset->ebc2cg(
+			out.asc = charset->ebc2cg(
 								charset->context,
 								hSession->ea_buf[baddr].cc
 							);
@@ -312,17 +309,14 @@ int screen_enumerate_chars(H3270 *hSession, const struct lib3270_charset *charse
 		} else if(lib3270_get_toggle(hSession,LIB3270_TOGGLE_MONOCASE)) {
 
 			// Monocase.
-			out.contents = charset->ebc2uc(
+			out.asc = charset->ebc2uc(
 									charset->context,
 									hSession->ea_buf[baddr].cc
 								);
 		} else {
 
 			// Normal char.
-			out.contents = charset->ebc2asc(
-								charset->context,
-								hSession->ea_buf[baddr].cc
-							);
+			out.asc = ebc2asc(hSession,hSession->ea_buf[baddr].cc);
 
 		}
 
@@ -342,7 +336,7 @@ static int send_buffer(H3270 *hSession, LIB3270_SCREEN_CONTENTS *out,int(*callba
 		rc = callback(hSession,out,userdata);
 	}
 	out->length = 0;
-	memset((char *) out->contents,0,LINE_BUFFER_LEN);
+	memset((char *) out->asc,0,LINE_BUFFER_LEN);
 	return rc;
 }
 
@@ -369,7 +363,7 @@ int screen_enumerate_contents(H3270 *hSession, const struct lib3270_charset *cha
 	memset(&out,0,sizeof(out));
 	memset(buffer,0,LINE_BUFFER_LEN);
 
-	out.contents = buffer;
+	out.asc = buffer;
 
 	out.fa = get_field_attribute(hSession,bstart);
 	out.attr = calc_attrs(hSession, bstart, bstart, out.fa);
@@ -471,10 +465,7 @@ int screen_enumerate_contents(H3270 *hSession, const struct lib3270_charset *cha
 						hSession,
 						&out,
 						baddr,
-						charset->ebc2asc(
-							charset->context,
-							hSession->ea_buf[baddr].cc
-						)
+						ebc2asc(hSession,hSession->ea_buf[baddr].cc)
 					);
 
 			}
@@ -485,7 +476,7 @@ int screen_enumerate_contents(H3270 *hSession, const struct lib3270_charset *cha
 }
 
 static int do_screen_update(H3270 *, const LIB3270_SCREEN_CONTENTS *out, void *) {
-	debug("row=%02d col=%03d |%s|",(int) out->row, (int) out->col, out->contents);
+	debug("row=%02d col=%03d |%s|",(int) out->row, (int) out->col, out->asc);
 	return 0;
 }
 

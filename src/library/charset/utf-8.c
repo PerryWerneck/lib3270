@@ -218,10 +218,6 @@ static const char * to_ld(const LIB3270_CHARSET_CONTEXT *context, unsigned short
 	return "⍰";
 }
 
-static int do_remap(H3270 *session, unsigned short ebc, const char *iso, int scope, unsigned char one_way) {
-	return ENOTSUP;
-}
-
 LIB3270_INTERNAL int set_utf_8_charset(H3270 *hSession, const char *host_charset) {
 
 	struct charset_item  {
@@ -289,7 +285,6 @@ LIB3270_INTERNAL int set_utf_8_charset(H3270 *hSession, const char *host_charset
 	hSession->charset.ebc2uc = to_uc;
 	hSession->charset.ebc2cg = to_cg;
 	hSession->charset.ebc2ld = to_ld;
-	hSession->charset.remap = do_remap;
 	hSession->charset.finalize = finalize;
 
 	if(!(hSession->charset.host && *hSession->charset.host)) {
@@ -305,16 +300,16 @@ LIB3270_INTERNAL int set_utf_8_charset(H3270 *hSession, const char *host_charset
 			lib3270_replace(hSession->charset.host,host_charsets[charset].name);
 			hSession->charset.cgcsgid = host_charsets[charset].cgcsgid;
 
-			// TODO: add remaps
-
+			lib3270_remap_clear(hSession);
 			for(int c=0; host_charsets[charset].chr[c].utf; c+=2) {
-				hSession->charset.remap(
+				
+				lib3270_remap_char(
 					hSession,
 					host_charsets[charset].chr[c].ebc, 
 					host_charsets[charset].chr[c].utf, 
-					BOTH, 
-					0
+					REMAP_BOTH
 				);
+
 			}
 
 			trace_ds(hSession,

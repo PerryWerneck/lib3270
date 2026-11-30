@@ -19,6 +19,7 @@
 
 #pragma once
 #include <lib3270/defs.h>
+#include <stddef.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -28,10 +29,18 @@ extern "C" {
 #define LIB3270_DEFAULT_CSET			0x00000025
 
 typedef enum {
-	CS_ONLY,
-	FT_ONLY,
-	BOTH
+	REMAP_CS_ONLY	= 0x01,
+	REMAP_FT_ONLY	= 0x02,
+	REMAP_BOTH		= 0x03,
+	REMAP_ONE_WAY	= 0x10
 } lib3270_remap_scope;
+
+struct _lib3270_remap_char {
+	unsigned short ebc;
+	size_t iso;					/// @brief Offset for ISO char inside the table.
+	lib3270_remap_scope scope;
+};
+
 
 /// @brief Set host charset.
 /// @param hSession	Session Handle.
@@ -51,10 +60,9 @@ LIB3270_EXPORT int			  lib3270_set_display_charset(H3270 *hSession, const char *
 
 LIB3270_EXPORT const char	* lib3270_get_display_charset(const H3270 *hSession);
 
-LIB3270_EXPORT int			  lib3270_remap_char(H3270 *hSession, unsigned short ebc, const char *iso, lib3270_remap_scope scope, unsigned char one_way);
+LIB3270_EXPORT void			  lib3270_remap_clear(H3270 *hSession);
 
-// LIB3270_DEPRECATED(LIB3270_EXPORT const char	* lib3270_ebc2asc(H3270 *hSession, unsigned char *buffer, int sz));
-// LIB3270_DEPRECATED(LIB3270_EXPORT const char	* lib3270_asc2ebc(H3270 *hSession, unsigned char *buffer, int sz));
+LIB3270_EXPORT int			  lib3270_remap_char(H3270 *hSession, unsigned short ebc, const char *iso, lib3270_remap_scope scope);
 
 /**
  * @brief Get character code from string definition.

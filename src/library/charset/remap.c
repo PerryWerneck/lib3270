@@ -35,12 +35,81 @@
 #include <string.h>
 #include <strings.h>
 #include <stdio.h>
+#include <lib3270/memory.h>
 
-LIB3270_EXPORT int lib3270_remap_char(H3270 *hSession, unsigned short ebc, const char *iso, lib3270_remap_scope scope, unsigned char one_way) {
-	if(hSession->charset.remap) {
-		return hSession->charset.remap(hSession, ebc, iso, scope, one_way);
+const unsigned char int2ebc(H3270 *hSession, const int v) {
+	char asc[2] = { (char)(v & 0xFF), '\0' };
+	return asc2ebc(hSession,asc);
+}
+
+const unsigned char asc2ebc(H3270 *hSession, const char *asc) {
+
+	// TODO: Implement remap
+
+	return hSession->charset.asc2ebc(hSession->charset.context, asc);
+}
+
+const char * ebc2asc(H3270 *hSession, unsigned short ebc) {
+
+	if(hSession->remap.count && hSession->remap.chars) {
+		// Check remap
+		for(size_t ix = 0; ix < hSession->remap.count; ix++) {
+			if(hSession->remap.chars[ix].ebc == ebc) {
+				return hSession->remap.buffer + hSession->remap.chars[ix].iso;
+			}
+		}
 	}
-	return ENOTSUP;
+
+	return hSession->charset.ebc2asc(hSession->charset.context, ebc);
+}
+
+LIB3270_EXPORT void lib3270_remap_clear(H3270 *hSession) {
+	if(hSession->remap.chars) {
+		lib3270_free(hSession->remap.chars);
+		hSession->remap.chars = NULL;
+	}
+	if(hSession->remap.buffer) {
+		lib3270_free(hSession->remap.buffer);
+		hSession->remap.buffer = NULL;
+	}
+	hSession->remap.count = 0;
+}
+
+LIB3270_EXPORT int lib3270_remap_char(H3270 *hSession, unsigned short ebc, const char *iso, lib3270_remap_scope scope) {
+
+	if(!(iso && *iso)) {
+		scope |= REMAP_ONE_WAY;
+		iso = " ";
+	}
+
+	// Add iso on buffer
+	size_t offset = hSession->remap.buflen;
+	{
+		size_t len = strlen(iso)+1;
+		hSession->remap.buflen += len;
+		
+		if(hSession->remap.buffer) {
+			hSession->remap.buffer = (char *) lib3270_realloc(hSession->remap.buffer, hSession->remap.buflen);
+		} else {
+			hSession->remap.buffer = (char *) lib3270_malloc(hSession->remap.buflen);
+		}
+
+		memcpy(hSession->remap.buffer + offset, iso, len);
+	}
+
+	// Add remap table entry
+	if(hSession->remap.chars) {
+		hSession->remap.chars = (LIB3270_REMAP_CHAR *) lib3270_realloc(hSession->remap.chars, sizeof(LIB3270_REMAP_CHAR)*(hSession->remap.count+1));
+	} else {
+		hSession->remap.chars = (LIB3270_REMAP_CHAR *) lib3270_malloc(sizeof(LIB3270_REMAP_CHAR));
+	}
+
+	hSession->remap.chars[hSession->remap.count].ebc = ebc;
+	hSession->remap.chars[hSession->remap.count].iso = offset;
+	hSession->remap.chars[hSession->remap.count].scope = scope;
+
+	hSession->remap.count++;
+	return 0;
 }
 
 LIB3270_EXPORT unsigned short lib3270_translate_char(const char *id) {

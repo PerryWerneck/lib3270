@@ -276,7 +276,6 @@ lib_src += [
   'src/library/charset/iconv.c',
   'src/library/charset/remap.c',
   'src/library/charset/view.c',
-  'src/library/charset/utf8.c',
   'src/library/charset/iso-8859-1.c',
   'src/library/charset/utf-8.c',
   'src/library/connect.c',

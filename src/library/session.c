@@ -125,6 +125,8 @@ void lib3270_session_free(H3270 *h) {
 		h->charset.context = NULL;
 	}
 
+	lib3270_remap_clear(h);
+
 	// Release memory
 	#define release_pointer(x) lib3270_free(x); x = NULL;
 

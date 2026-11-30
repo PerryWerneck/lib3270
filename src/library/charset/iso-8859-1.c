@@ -35,12 +35,7 @@
 #include <X11keysym.h>
 
 struct _lib3270_charset_context {
-	size_t ebc2asc[256];			///< Offset of remmapped EBCDIC to ASCII strings.
-	unsigned char asc2ebc[256];
-
-	// Allways the last members
-	size_t buflen;
-	char *buffer;
+	int dummy;
 };
 
 const char * ebc2iso[256] = {
@@ -114,25 +109,20 @@ static const unsigned char iso2ebc[256] = {
 };
 
 static void finalize(H3270 *session, LIB3270_CHARSET_CONTEXT * context) {
-	if(context->buffer) {
-		lib3270_free(context->buffer);
-	}
 	lib3270_free(context);
 	session->charset.context = NULL;
 }
 
 static const unsigned char to_ebc(const LIB3270_CHARSET_CONTEXT *context, const char *asc) {
-	return context->asc2ebc[(size_t) (*asc & 0xFF)];
+	size_t offset = (size_t) (*asc & 0xFF);
+
+	return iso2ebc[offset];
 }
 
 static const char * to_asc(const LIB3270_CHARSET_CONTEXT *context, unsigned short ebc) {
 
 	size_t offset = (size_t) (ebc & 0xFF); 
 
-	// Check for remapped characters first
-	if(context->ebc2asc[offset] != (size_t) -1) {
-		return context->buffer + context->ebc2asc[offset];
-	}
 
 	// No remap, return default mapping
 	return ebc2iso[offset];
@@ -222,50 +212,35 @@ static const char * to_ld(const LIB3270_CHARSET_CONTEXT *context, unsigned short
 	return "?";
 }
 
-static size_t append(struct _lib3270_charset_context *context, const char *str) {
 
-	size_t offset = context->buflen;
-	context->buflen = context->buflen + strlen(str)+1;
-	
-	if(context->buffer) {
-		context->buffer = lib3270_realloc(context->buffer, context->buflen);
-	} else {
-		context->buffer = lib3270_malloc(context->buflen);
-	}
+// static int do_remap(H3270 *session, unsigned short ebc, const char *iso, int scope, unsigned char REMAP_ONE_WAY) {
 
-	strcpy(context->buffer + offset, str);
+// 	// Ignore mappings of EBCDIC control codes and the space character.
+// 	if (ebc <= 0x40) {
+// 		return EINVAL;
+// 	}
 
-	return offset;
-}
+// 	// If they want to map to a NULL or a blank, make it a one-way blank.
+// 	if (iso[0] == 0x0)
+// 		iso = "\x20";
 
-static int do_remap(H3270 *session, unsigned short ebc, const char *iso, int scope, unsigned char one_way) {
+// 	if (iso[0] == 0x20)
+// 		REMAP_ONE_WAY = 1;
 
-	// Ignore mappings of EBCDIC control codes and the space character.
-	if (ebc <= 0x40) {
-		return EINVAL;
-	}
+// 	if (iso[0] <= 0xff) {
+// 		if (scope == BOTH || scope == REMAP_CS_ONLY) {
+// 			if (ebc > 0x40) {
+// 				session->charset.context->ebc2asc[ebc] = append(session->charset.context,iso);
+// 				if(!REMAP_ONE_WAY && iso[1] == 0x0) {
+// 					session->charset.context->asc2ebc[(int) (iso[0] & 0xFF) ] = ebc;
+// 				}
+// 			}
+// 		}
+// 	}
 
-	// If they want to map to a NULL or a blank, make it a one-way blank.
-	if (iso[0] == 0x0)
-		iso = "\x20";
+// 	return 0;
 
-	if (iso[0] == 0x20)
-		one_way = 1;
-
-	if (iso[0] <= 0xff) {
-		if (scope == BOTH || scope == CS_ONLY) {
-			if (ebc > 0x40) {
-				session->charset.context->ebc2asc[ebc] = append(session->charset.context,iso);
-				if(!one_way && iso[1] == 0x0) {
-					session->charset.context->asc2ebc[(int) (iso[0] & 0xFF) ] = ebc;
-				}
-			}
-		}
-	}
-
-	return 0;
-
-}
+// }
 
 
 LIB3270_INTERNAL int set_iso_8859_1_charset(H3270 *hSession, const char *host_charset) {
@@ -322,7 +297,6 @@ LIB3270_INTERNAL int set_iso_8859_1_charset(H3270 *hSession, const char *host_ch
 	debug("%s: Initializing ISO-8859-1",__FUNCTION__);
 	
 	hSession->charset.context = lib3270_new(struct _lib3270_charset_context);
-	hSession->charset.context->buflen = 0;
 	hSession->charset.field_mark = "\xb7";
 	hSession->charset.blank = " ";
 
@@ -331,17 +305,9 @@ LIB3270_INTERNAL int set_iso_8859_1_charset(H3270 *hSession, const char *host_ch
 	hSession->charset.ebc2asc = to_asc;
 	hSession->charset.ebc2cg = to_cg;
 	hSession->charset.ebc2ld = to_ld;
-	hSession->charset.remap = do_remap;
 	hSession->charset.finalize = finalize;
 
 	lib3270_replace(hSession->charset.display,"ISO-8859-1");
-
-	memcpy(hSession->charset.context->asc2ebc, iso2ebc, sizeof(hSession->charset.context->asc2ebc));
-
-	// Clear remap table.
-	for(size_t ix = 0; ix < 256; ix++) {
-		hSession->charset.context->ebc2asc[ix] = (size_t) -1;
-	}
 
 	// Apply host charset remaps.
 	for(size_t charset = 0; charset < (sizeof(host_charsets)/sizeof(host_charsets[0]));charset++) {
@@ -353,9 +319,15 @@ LIB3270_INTERNAL int set_iso_8859_1_charset(H3270 *hSession, const char *host_ch
 			lib3270_replace(hSession->charset.host,host_charsets[charset].name);
 			hSession->charset.cgcsgid = host_charsets[charset].cgcsgid;
 
+			lib3270_remap_clear(hSession);
 			for(c=0; host_charsets[charset].chr[c]; c+=2) {
 				char iso[2] = { (char) host_charsets[charset].chr[c+1], 0x0 };
-				hSession->charset.remap(hSession,host_charsets[charset].chr[c], iso, BOTH, 0);
+				lib3270_remap_char(
+					hSession,
+					host_charsets[charset].chr[c], 
+					iso, 
+					REMAP_BOTH
+				);
 			}
 
 			trace_ds(hSession,

@@ -27,7 +27,6 @@
 
 #include <internals.h>
 #include <lib3270.h>
-#include <lib3270/actions.h>
 #include <lib3270/session.h>
 #include <lib3270/selection.h>
 #include <lib3270/log.h>
@@ -246,7 +245,29 @@ LIB3270_EXPORT char * lib3270_get_region(H3270 *h, int start_pos, int end_pos, u
 
 }
 
-LIB3270_EXPORT char * lib3270_get_string_at_address(H3270 *h, int offset, int len, const char *lf) {
+struct string_context {
+	string_buffer sb;
+	int len;
+	int first;
+	const char *lf;
+};
+
+int do_get_string(H3270 *hSession, const LIB3270_SCREEN_CONTENTS *contents, struct string_context *context) {
+
+	if(context->lf && contents->col == 0 && !context->first) {
+		string_buffer_append(&context->sb,context->lf);
+	}
+
+	context->first = 0;
+	string_buffer_append(&context->sb,contents->asc);
+	if(--context->len > 0) {
+		return 0;
+	}
+
+	return -1;
+}
+
+LIB3270_EXPORT char * lib3270_get_string_at_address(H3270 *hSession, int offset, int len, const char *lf) {
 
 #ifndef DEBUG
 	if(!lib3270_is_connected(h)) {
@@ -256,28 +277,29 @@ LIB3270_EXPORT char * lib3270_get_string_at_address(H3270 *h, int offset, int le
 #endif // !DEBUG
 
 	if(offset < 0)
-		offset = lib3270_get_cursor_address(h);
+		offset = lib3270_get_cursor_address(hSession);
 
-	if(offset > (h->view.rows * h->view.cols)) {
+	if(offset > (hSession->view.rows * hSession->view.cols)) {
 		errno = EOVERFLOW;
 		return NULL;
 	}
 
-	string_buffer sb = { NULL, 0 };
+	struct string_context context;
+	memset(&context,0,sizeof(context));
+	context.len = len;
+	context.lf = lf;
+	context.first = 1;
 
-	while(len > 0) {
-		// debug("Getting char at %d '%s' (len=%d)",offset,h->text[offset].chr,len);
-		string_buffer_append(&sb,h->text[offset].chr);
-		offset++;
-		len--;
+	screen_enumerate_chars(
+		hSession, 
+		&hSession->charset, 
+		offset,
+		-1, 
+		(int(*)(H3270 *, const LIB3270_SCREEN_CONTENTS *, void *)) do_get_string,
+		&context
+	);
 
-		if(lf && (offset%h->view.cols) == 0 && len > 0) {
-			string_buffer_append(&sb,lf);
-			len--;
-		}
-	}
-
-	return sb.buf;
+	return context.sb.buf;
 }
 
 LIB3270_EXPORT char * lib3270_get_string_at(H3270 *h, unsigned int row, unsigned int col, int len, const char *lf) {
@@ -329,10 +351,6 @@ LIB3270_EXPORT int lib3270_get_has_selection(const H3270 *hSession) {
 
 	return hSession->selected ? 1 : 0;
 }
-
-//LIB3270_EXPORT int lib3270_has_selection(const H3270 *hSession) {
-//	return lib3270_get_has_selection(hSession);
-//}
 
 LIB3270_EXPORT int lib3270_get_has_copy(const H3270 *hSession) {
 	errno = 0;

@@ -22,6 +22,7 @@
  #include <internals.h>
  #include <lib3270.h>
  #include <private/3270ds.h>
+ #include <private/screen.h>
 
 /**
  * @brief Get field address.
@@ -86,6 +87,16 @@
 	} while (addr != saddr);
 
 	return -(errno = ENODATA);
+ }
+
+ LIB3270_INTERNAL int field_addr(const H3270 *hSession, int baddr) {
+	int sbaddr = baddr;
+	do {
+		if(hSession->ea_buf[baddr].fa)
+			return baddr;
+		DEC_BA(baddr);
+	} while (baddr != sbaddr);
+	return -1;
  }
 
  LIB3270_EXPORT int lib3270_field_addr(const H3270 *hSession, int baddr) {

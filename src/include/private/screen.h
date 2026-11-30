@@ -53,4 +53,9 @@ LIB3270_INTERNAL void status_resolving(H3270 *session);
 /// @retval ENODATA No charset context.
 LIB3270_INTERNAL int screen_contents(H3270 *hSession, const struct lib3270_charset *charset, int bstart, int bend, void(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *, void *), void *userdata);
 
+/// @brief Find the buffer address of the field attribute for a given buffer address without checking for terminal state.
+/// @param hSession	Session handle.
+/// @param addr		Buffer address of the field.
+/// @return field address (can be -1)
+LIB3270_INTERNAL int field_addr(const H3270 *hSession, int baddr);
 

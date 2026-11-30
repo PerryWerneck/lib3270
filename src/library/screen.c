@@ -31,10 +31,7 @@
 #include <private/ctlr.h>
 #include <private/host.h>
 #include "kybdc.h"
-#include "screenc.h"
 #include <private/trace.h>
-#include <private/util.h>
-#include "widec.h"
 #include <private/screen.h>
 #include "errno.h"
 #include <private/status.h>
@@ -51,8 +48,6 @@
 #include <windows.h>
 #include <wincon.h>
 #include "winversc.h"
-#else
-#include <stdarg.h>
 #endif
 
 #define LINE_BUFFER_LEN 4096
@@ -309,7 +304,8 @@ int screen_contents(H3270 *hSession, const struct lib3270_charset *charset, int 
 
 	out.fa = get_field_attribute(hSession,bstart);
 	out.attr = calc_attrs(hSession, bstart, bstart, out.fa);
-	fa_addr = lib3270_field_addr(hSession,bstart); // may be -1, that's okay
+
+	fa_addr = field_addr(hSession,bstart); // may be -1, that's okay
 
 	for(baddr = bstart; baddr < bend; baddr++) {
 
@@ -417,7 +413,7 @@ static void do_screen_update(H3270 *, const LIB3270_SCREEN_CONTENTS *out, void *
 
 void screen_update(H3270 *hSession, int bstart, int bend) {
 
-	debug("%s",__FUNCTION__);
+	debug("%s ea_buff=%p",__FUNCTION__,hSession->ea_buf);
 
 	screen_contents(
 		hSession, 
@@ -813,18 +809,16 @@ LIB3270_EXPORT int lib3270_testpattern(H3270 *hSession) {
 
 	};
 
-	/*
 	// Line drawing characters
-	static const unsigned char ld_pat[] = {
-		0x6C, // (┌)
-		0x6B, // (┐) 
-		0x6D, // (└)
-		0x6A, // (┘)
-		0x71, // (─)
-		0x78, // (│)
-		0x6E, // (┼)
-	};
-	*/
+	// static const unsigned char ld_pat[] = {
+	// 	0x6C, // (┌)
+	// 	0x6B, // (┐) 
+	// 	0x6D, // (└)
+	// 	0x6A, // (┘)
+	// 	0x71, // (─)
+	// 	0x78, // (│)
+	// 	0x6E, // (┼)
+	// };
 
 	static const struct _pat {
 		unsigned char cs;
@@ -844,6 +838,8 @@ LIB3270_EXPORT int lib3270_testpattern(H3270 *hSession) {
 	int fg		= COLOR_BLUE;
 
 	FAIL_IF_ONLINE(hSession);
+
+	debug("%s ea_buf=%p",__FUNCTION__,hSession->ea_buf);
 
 	max = (hSession->max.rows * hSession->max.cols);
 	for(f=0; f<max; f++) {

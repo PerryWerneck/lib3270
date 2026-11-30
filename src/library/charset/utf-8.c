@@ -190,11 +190,17 @@ static const char * to_cg(const LIB3270_CHARSET_CONTEXT *context, unsigned short
 
 static const char * to_ld(const LIB3270_CHARSET_CONTEXT *context, unsigned short ebc) {
 
-	// TODO: Translate line-draw.
 	static const struct {
 		unsigned short ebc;
 		const char *chr;
 	} chars[] = {
+		{ 0x6C, "┌" },
+		{ 0x6B, "┐" }, 
+		{ 0x6D, "└" },
+		{ 0x6A, "┘" },
+		{ 0x71, "─" },
+		{ 0x78, "│" },
+		{ 0x6E, "┼" }
 	};
 
 	for(size_t ix = 0; ix < sizeof(chars)/sizeof(chars[0]); ix++) {
@@ -203,7 +209,7 @@ static const char * to_ld(const LIB3270_CHARSET_CONTEXT *context, unsigned short
 		}
 	}
 
-	return "?";
+	return "⍰";
 }
 
 static int do_remap(H3270 *session, unsigned short ebc, const char *iso, int scope, unsigned char one_way) {

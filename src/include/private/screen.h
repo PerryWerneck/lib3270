@@ -46,12 +46,22 @@ LIB3270_INTERNAL void status_resolving(H3270 *session);
 /// @param charset The charset definitions.
 /// @param bstart The starting buffer address.
 /// @param bend The ending buffer address.
-/// @param callback The callback to receive the contents.
+/// @param callback The callback to receive the contents (non-zero abort enumeration).
 /// @param userdata User data for the callback.
-/// @return 0 if ok, error code if not
+/// @return 0 if ok, non-zero if error or aborted.
 /// @retval EINVAL Invalid arguments.
-/// @retval ENODATA No charset context.
-LIB3270_INTERNAL int screen_contents(H3270 *hSession, const struct lib3270_charset *charset, int bstart, int bend, void(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *, void *), void *userdata);
+LIB3270_INTERNAL int screen_enumerate_contents(H3270 *hSession, const struct lib3270_charset *charset, int bstart, int bend, int(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *, void *), void *userdata);
+
+/// @brief Enumerate buffer characters.
+/// @param session The session handle.
+/// @param charset The charset definitions.
+/// @param bstart The starting buffer address.
+/// @param bend The ending buffer address.
+/// @param callback The callback to receive the contents (non-zero abort enumeration).
+/// @param userdata User data for the callback.
+/// @return 0 if ok, non-zero if error or aborted.
+/// @retval EINVAL Invalid arguments.
+LIB3270_INTERNAL int screen_enumerate_chars(H3270 *hSession, const struct lib3270_charset *charset, int bstart, int bend, int(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *, void *), void *userdata);
 
 /// @brief Find the buffer address of the field attribute for a given buffer address without checking for terminal state.
 /// @param hSession	Session handle.

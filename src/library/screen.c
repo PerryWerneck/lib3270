@@ -243,25 +243,115 @@ static void add_to_buffer(H3270 *hSession, LIB3270_SCREEN_CONTENTS *out, int bad
 
 }
 
-static void send_buffer(H3270 *hSession, LIB3270_SCREEN_CONTENTS *out,void(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *, void *), void *userdata) {
+static int send_char(H3270 *hSession, LIB3270_SCREEN_CONTENTS *out,int(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *, void *), void *userdata) {
+	out->row = (out->baddr / ((unsigned short) hSession->view.cols));
+	out->col = (out->baddr % ((unsigned short) hSession->view.cols));
+	out->length = 1;
+	return callback(hSession,out,userdata);
+}
+
+int screen_enumerate_chars(H3270 *hSession, const struct lib3270_charset *charset, int bstart, int bend, int(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *, void *), void *userdata) {
+
+	int		baddr;
+	int		rc = 0;
+
+	if(bstart < 0) {
+		bstart = 0;
+	}
+
+	if(bend < 0) {
+		bend = lib3270_get_length(hSession);
+	}
+
+	if(bstart >= bend) {
+		return EINVAL;
+	}
+
+	LIB3270_SCREEN_CONTENTS out;
+	memset(&out,0,sizeof(out));
+
+	out.fa = get_field_attribute(hSession,bstart);
+	out.attr = calc_attrs(hSession, bstart, bstart, out.fa);
+
+	fa_addr = field_addr(hSession,bstart); // may be -1, that's okay
+
+	for(baddr = bstart; baddr < bend && !rc; baddr++) {
+
+		out.baddr = baddr;
+
+		if(hSession->ea_buf[baddr].fa) {
+
+			out.contents = (lib3270_get_toggle(hSession,LIB3270_TOGGLE_VIEW_FIELD) ? charset->field_mark : charset->blank);
+
+			// Field attribute.
+			fa_addr = baddr;
+			out.fa = hSession->ea_buf[baddr].fa;
+			out.attr = calc_attrs(hSession, baddr, baddr, out.fa);
+
+		} else if (FA_IS_ZERO(out.fa)) {
+
+			// Blank.
+			out.contents = charset->blank;
+
+		} else if (hSession->ea_buf[baddr].cs == CS_LINEDRAW) {
+
+			// Line draw
+			out.contents = charset->ebc2ld(
+								charset->context,
+								hSession->ea_buf[baddr].cc
+							);
+
+		} else if (hSession->ea_buf[baddr].cs == CS_APL || (hSession->ea_buf[baddr].cs & CS_GE)) {
+
+			// Graphics
+			out.contents = charset->ebc2cg(
+								charset->context,
+								hSession->ea_buf[baddr].cc
+							);
+
+		} else if(lib3270_get_toggle(hSession,LIB3270_TOGGLE_MONOCASE)) {
+
+			// Monocase.
+			out.contents = charset->ebc2uc(
+									charset->context,
+									hSession->ea_buf[baddr].cc
+								);
+		} else {
+
+			// Normal char.
+			out.contents = charset->ebc2asc(
+								charset->context,
+								hSession->ea_buf[baddr].cc
+							);
+
+		}
+
+		rc = send_char(hSession,&out,callback,userdata);
+
+	}
+
+	return rc;
+
+}
+
+static int send_buffer(H3270 *hSession, LIB3270_SCREEN_CONTENTS *out,int(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *, void *), void *userdata) {
+	int rc = 0;
 	if(out->length) {
 		out->row = (out->baddr / ((unsigned short) hSession->view.cols));
 		out->col = (out->baddr % ((unsigned short) hSession->view.cols));
-		callback(hSession,out,userdata);
+		rc = callback(hSession,out,userdata);
 	}
 	out->length = 0;
 	memset((char *) out->contents,0,LINE_BUFFER_LEN);
+	return rc;
 }
 
-int screen_contents(H3270 *hSession, const struct lib3270_charset *charset, int bstart, int bend, void(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *, void *), void *userdata) {
+int screen_enumerate_contents(H3270 *hSession, const struct lib3270_charset *charset, int bstart, int bend, int(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *, void *), void *userdata) {
 
-	int				baddr;
-	char 			buffer[LINE_BUFFER_LEN];
-	int				fa_addr;
-
-	if(!hSession->charset.context) {
-		return ENODATA;
-	}
+	int		baddr;
+	char 	buffer[LINE_BUFFER_LEN];
+	int		fa_addr;
+	int		rc = 0;
 
 	if(bstart < 0) {
 		bstart = 0;
@@ -289,13 +379,19 @@ int screen_contents(H3270 *hSession, const struct lib3270_charset *charset, int 
 	for(baddr = bstart; baddr < bend; baddr++) {
 
 		if(out.length && (baddr % ((unsigned short) hSession->view.cols)) == 0 ) {
-			send_buffer(hSession,&out,callback,userdata);
+			rc = send_buffer(hSession,&out,callback,userdata);
+			if(rc) {
+				return rc;
+			}
 			out.baddr = baddr;
 		}
 
 		if(hSession->ea_buf[baddr].fa) {
 
-			send_buffer(hSession,&out,callback,userdata);
+			rc = send_buffer(hSession,&out,callback,userdata);
+			if(rc) {
+				return rc;
+			}
 			
 			out.baddr = baddr;
 			add_to_buffer(
@@ -325,7 +421,10 @@ int screen_contents(H3270 *hSession, const struct lib3270_charset *charset, int 
 				unsigned short attr = calc_attrs(hSession, baddr, fa_addr, out.fa);
 				if(attr != out.attr) {
 					// attr has changed, send buffer and start a new one.
-					send_buffer(hSession,&out,callback,userdata);
+					rc = send_buffer(hSession,&out,callback,userdata);
+					if(rc) {
+						return rc;
+					}
 					out.baddr = baddr;
 					out.attr = attr;
 				}
@@ -381,20 +480,18 @@ int screen_contents(H3270 *hSession, const struct lib3270_charset *charset, int 
 			}
 		}
 	}
-	send_buffer(hSession,&out,callback,userdata);
 
-	return 0;
+	return send_buffer(hSession,&out,callback,userdata);
 }
 
-static void do_screen_update(H3270 *, const LIB3270_SCREEN_CONTENTS *out, void *) {
+static int do_screen_update(H3270 *, const LIB3270_SCREEN_CONTENTS *out, void *) {
 	debug("row=%02d col=%03d |%s|",(int) out->row, (int) out->col, out->contents);
+	return 0;
 }
 
 void screen_update(H3270 *hSession, int bstart, int bend) {
 
-	debug("%s ea_buff=%p",__FUNCTION__,hSession->ea_buf);
-
-	screen_contents(
+	screen_enumerate_contents(
 		hSession, 
 		&hSession->charset,
 		bstart, 
@@ -753,17 +850,17 @@ LIB3270_EXPORT int lib3270_testpattern(H3270 *hSession) {
 		0xbe, // CG 0x3e, not equal "≠"
 		0xad, // "["
 		0xbd, // "]"
-		0xc6, // CG 0xa5, left tee ┣
-		0xd3, // CG 0xab, plus ╋
-		0xa2, // CG 0x92, horizontal line ━
-		0xc7, // CG 0xa6, bottom tee ┻
-		0xd7, // CG 0xaf, top tee ┳
-		0xd6, // CG 0xae, right tee ┫
-		0xc5, // CG 0xa4, UL corner ┏
-		0xd5, // CG 0xad, UR corner ┓
-		0x85, // CG 0x184, vertical line ┃
-		0xc4, // CG 0xa3, LL corner ┗
-		0xd4, // CG 0xac, LR corner ┛
+		0xc6, // CG, left tee ┣
+		0xd3, // CG, plus ╋
+		0xa2, // CG, horizontal line ━
+		0xc7, // CG, bottom tee ┻
+		0xd7, // CG, top tee ┳
+		0xd6, // CG, right tee ┫
+		0xc5, // CG, UL corner ┏
+		0xd5, // CG, UR corner ┓
+		0x85, // CG, vertical line ┃
+		0xc4, // CG, LL corner ┗
+		0xd4, // CG, LR corner ┛
 
 		// 0-9 Superscript
 		0xf0, // ⁰

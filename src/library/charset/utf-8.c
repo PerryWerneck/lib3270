@@ -143,22 +143,22 @@ static const char * to_cg(const LIB3270_CHARSET_CONTEXT *context, unsigned short
 		const char *chr;
 	} chars[] = {
 
-		{ 0x8c, "≤" }, // CG 0xf7, less or equal "≤"
-		{ 0xae, "≥" }, // CG 0xd9, greater or equal "≥"
-		{ 0xbe, "≠" }, // CG 0x3e, not equal "≠"
+		{ 0x8c, "≤" }, // CG, less or equal "≤"
+		{ 0xae, "≥" }, // CG, greater or equal "≥"
+		{ 0xbe, "≠" }, // CG, not equal "≠"
 		{ 0xad, "[" }, // "["
 		{ 0xbd, "]" }, // "]"
-		{ 0xc6, "├" }, // CG 0xa5, left tee
-		{ 0xd3, "┼" }, // CG 0xab, plus
-		{ 0xa2, "─" }, // CG 0x92, horizontal line
-		{ 0xc7, "┴" }, // CG 0xa6, bottom tee
-		{ 0xd7, "┬" }, // CG 0xaf, top tee
-		{ 0xd6, "┤" }, // CG 0xae, right tee
-		{ 0xc5, "┌" }, // CG 0xa4, UL corner
-		{ 0xd5, "┐" }, // CG 0xad, UR corner
-		{ 0x85, "│" }, // CG 0x184, vertical line
-		{ 0xc4, "└" }, // CG 0xa3, LL corner
-		{ 0xd4, "┘" }, // CG 0xac, LR corner
+		{ 0xc6, "├" }, // CG, left tee
+		{ 0xd3, "┼" }, // CG, plus
+		{ 0xa2, "─" }, // CG, horizontal line
+		{ 0xc7, "┴" }, // CG, bottom tee
+		{ 0xd7, "┬" }, // CG, top tee
+		{ 0xd6, "┤" }, // CG, right tee
+		{ 0xc5, "┌" }, // CG, UL corner
+		{ 0xd5, "┐" }, // CG, UR corner
+		{ 0x85, "│" }, // CG, vertical line
+		{ 0xc4, "└" }, // CG, LL corner
+		{ 0xd4, "┘" }, // CG, LR corner
 
 		{ 0xf0, "⁰" }, // 0-9 Superscript
 		{ 0xf1, "¹" },
@@ -190,17 +190,23 @@ static const char * to_cg(const LIB3270_CHARSET_CONTEXT *context, unsigned short
 
 static const char * to_ld(const LIB3270_CHARSET_CONTEXT *context, unsigned short ebc) {
 
+	// FIX-ME: Find the right values.
+
 	static const struct {
 		unsigned short ebc;
 		const char *chr;
 	} chars[] = {
-		{ 0x6C, "┌" },
-		{ 0x6B, "┐" }, 
-		{ 0x6D, "└" },
-		{ 0x6A, "┘" },
-		{ 0x71, "─" },
-		{ 0x78, "│" },
-		{ 0x6E, "┼" }
+						// left tee ┣
+						// bottom tee ┻
+						// top tee ┳
+						// tee ┫
+		{ 0x6C, "┏" },	// UL corner ┏
+		{ 0x6B, "┓" },	// UR corner ┓
+		{ 0x6D, "┗" },	// LL corner ┗
+		{ 0x6A, "┛" },	// LR corner ┛
+		{ 0x71, "━" },	// horizontal line ━
+		{ 0x78, "┃" },	// vertical line ┃
+		{ 0x6E, "╋" }	// plus ╋
 	};
 
 	for(size_t ix = 0; ix < sizeof(chars)/sizeof(chars[0]); ix++) {

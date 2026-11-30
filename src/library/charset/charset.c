@@ -28,58 +28,6 @@
 #include <lib3270/memory.h>
 #include <private/trace.h>
 
-// static int apply_host_charset(H3270 *hSession, const char *name) {
-
-// 	static const remap remaps[] = {
-// 		{
-// 			"us",
-// 			LIB3270_DEFAULT_CGEN | LIB3270_DEFAULT_CSET,
-// 			(const unsigned short []) {
-// 				0x00, 0x00
-// 			}
-// 		},
-
-// 		{
-// 			"bracket",
-// 			LIB3270_DEFAULT_CGEN|LIB3270_DEFAULT_CSET,
-// 			(const unsigned short []) {
-// 				0xad, '[',
-// 				0xba, XK_Yacute,
-// 				0xbd, ']',
-// 				0xbb, XK_diaeresis,
-// 				0x00, 0x00
-// 			}
-// 		},
-
-// 		{
-// 			"cp500",
-// 			LIB3270_DEFAULT_CGEN|0x000001F4,
-// 			(const unsigned short []) {
-// 				0x4a, '[',
-// 				0x4f, '!',
-// 				0x5a, ']',
-// 				0x5f, '^',
-// 				0xb0, XK_percent,
-// 				0xba, XK_notsign,
-// 				0xbb, XK_bar,
-// 				0x00, 0x00
-// 			}
-// 		}
-
-// 	};
-
-// 	for(size_t ix = 0; ix < (sizeof(remaps)/sizeof(remaps[0]));ix++) {
-	
-// 		if(!strcasecmp(name,internal_remaps[ix].name)) {
-// 			lib3270_replace(hSession->charset.host,internal_remaps[ix].name);
-// 	 		hSession->charset.cgcsgid = remaps[ix].cgcsgid;
-// 			hSession->charset.remaps = remaps[ix].chr;
-// 		}
-// 	}
-
-// 	return EINVAL;
-// }
-
 /// @brief Update charset tables.
 /// @param hSession Session handle
 /// @param display The display charset (NULL for default).
@@ -145,42 +93,4 @@ LIB3270_INTERNAL int reload_charset_tables(H3270 *hSession, const char *display,
 
 	return ENOENT;
 
-	// if(rc) {
-	// 	return rc;
-	// }
-
-	// // Apply remap if any
-	// for(size_t f=0; internal_remaps[f].name != NULL; f++) {
-
-	// 	if(!strcasecmp(hSession->charset.host,internal_remaps[f].name)) {
-
-	// 		// Found remap
-	// 		if(!hSession->charset.remap) {
-	// 			return errno = EINVAL;
-	// 		}
-
-	// 		int c;
-
-	// 		debug("%s: %s -> %s",__FUNCTION__,hSession->charset.host,internal_remaps[f].name);
-
-	// 		hSession->charset.cgcsgid = internal_remaps[f].cgcsgid;
-
-	// 		for(c=0; internal_remaps[f].chr[c]; c+=2) {
-	// 			char iso[2] = { (char) internal_remaps[f].chr[c+1], 0x0 };
-	// 			hSession->charset.remap(hSession,internal_remaps[f].chr[c], iso, BOTH, 0);
-	// 		}
-
-	// 		trace_ds(hSession,
-	// 			"Host charset=%s display charset=%s remap=%s", 
-	// 				hSession->charset.host, 
-	// 				hSession->charset.display,
-	// 				internal_remaps[f].name
-	// 		);
-
-	// 		break;
-
-	// 	}
-	// }
-
-	return 0;
  }

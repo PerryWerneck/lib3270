@@ -61,27 +61,6 @@ static void status_connect(H3270 *session, int ignored, void *dunno);
 static void status_3270_mode(H3270 *session, int ignored, void *dunno);
 static unsigned short color_from_fa(H3270 *hSession, unsigned char fa);
 
-/*--[ Implement ]------------------------------------------------------------------------------------*/
-
-// static void addch(H3270 *session, int baddr, unsigned short ebc, const char *asc, unsigned short attr, int *first, int *last) {
-// 	// If set to keep selection adjust corresponding flag based on the current state
-// 	if(lib3270_get_toggle(session,LIB3270_TOGGLE_KEEP_SELECTED))
-// 		attr |= (session->text[baddr].attr & LIB3270_ATTR_SELECTED);
-
-// 	// If the same character and attribute is already present, do nothing
-// 	if(session->text[baddr].attr == attr && session->text[baddr].chr == asc)
-// 		return;
-
-// 	if(*first < 0)
-// 		*first = baddr;
-// 	*last = baddr;
-
-// 	session->text[baddr].chr  = asc;
-// 	session->text[baddr].attr = attr;
-
-// 	screen_update_addr(session,baddr);
-// }
-
 LIB3270_EXPORT LIB3270_ATTR lib3270_get_attribute_at_address(H3270 *hSession, unsigned int baddr) {
 	if(check_online_session(hSession))
 		return (LIB3270_ATTR) -1;

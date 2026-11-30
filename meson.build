@@ -289,7 +289,6 @@ lib_src += [
   'src/library/ft/ftmessages.c',
   'src/library/ft/set.c',
   'src/library/host.c',
-  'src/library/html.c',
   'src/library/init.c',
   'src/library/keyboard/actions.c',
   'src/library/keyboard/kybd.c',

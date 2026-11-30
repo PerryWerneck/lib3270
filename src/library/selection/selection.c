@@ -77,6 +77,8 @@ static void update_selected_rectangle(H3270 *session) {
 		p[1].col = swp;
 	}
 
+	// TODO: Store addresses of the block changed, then call screen update in the entire block.
+
 	// First remove unselected areas
 	baddr = 0;
 	for(row=0; row < ((int) session->view.rows); row++) {
@@ -108,6 +110,8 @@ static void update_selected_region(H3270 *session) {
 	int len = session->view.rows * session->view.cols;
 
 	get_selected_addr(session,&begin,&end);
+
+	// TODO: Store addresses of the block changed, then call screen update in the entire block.
 
 	// First remove unselected areas
 	for(baddr = 0; baddr < begin; baddr++) {
@@ -401,6 +405,8 @@ LIB3270_EXPORT int lib3270_erase_selected(H3270 *hSession) {
 		return 0;
 	}
 
+	// TODO: Store addresses of the block changed, then call screen update in the entire block.
+
 	unsigned int baddr = 0;
 	unsigned char fa = 0;
 
@@ -410,7 +416,10 @@ LIB3270_EXPORT int lib3270_erase_selected(H3270 *hSession) {
 		}
 
 		if( (hSession->text[baddr].attr & LIB3270_ATTR_SELECTED) && !FA_IS_PROTECTED(fa)) {
-			clear_chr(hSession,baddr);
+			hSession->text[baddr].chr = " ";
+			hSession->ea_buf[baddr].cc = EBC_null;
+			hSession->ea_buf[baddr].cs = 0;
+			screen_update_addr(hSession,baddr);
 		}
 	}
 

@@ -264,9 +264,6 @@ LIB3270_INTERNAL int lib3270_activate_auto_reconnect(H3270 *hSession, unsigned l
 
 // LIB3270_INTERNAL void	set_ssl_state(H3270 *session, LIB3270_SSL_STATE state);
 
-/// @brief Clear element at adress.
-LIB3270_INTERNAL void clear_chr(H3270 *hSession, int baddr);
-
 LIB3270_INTERNAL unsigned char get_field_attribute(H3270 *session, int baddr);
 
 /// @brief Default log writer.

@@ -18,14 +18,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/*
- * Contatos:
- *
- * perry.werneck@gmail.com      (Alexandre Perry de Souza Werneck)
- * erico.mendonca@gmail.com     (Erico Mascarenhas Mendonça)
- *
- */
-
 /**
  *	@file screen.c
  *
@@ -274,31 +266,20 @@ static void add_to_buffer(H3270 *hSession, LIB3270_SCREEN_CONTENTS *out, int bad
 	out->length += len;
 
 	hSession->text[baddr].chr  = value;
-//	hSession->text[baddr].attr = attr;
-
 
 }
 
-static void send_buffer(H3270 *hSession, LIB3270_SCREEN_CONTENTS *out,void(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *)) {
+static void send_buffer(H3270 *hSession, LIB3270_SCREEN_CONTENTS *out,void(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *, void *), void *userdata) {
 	if(out->length) {
 		out->row = (out->baddr / ((unsigned short) hSession->view.cols));
 		out->col = (out->baddr % ((unsigned short) hSession->view.cols));
-		callback(hSession,out);
+		callback(hSession,out,userdata);
 	}
 	out->length = 0;
 	memset((char *) out->contents,0,LINE_BUFFER_LEN);
 }
 
-/// @brief Enumerate buffer contents.
-/// @param session The session handle.
-/// @param charset The charset definitions.
-/// @param bstart The starting buffer address.
-/// @param bend The ending buffer address.
-/// @param callback The callback to receive the contents
-/// @return 0 if ok, error code if not
-/// @retval EINVAL Invalid arguments.
-/// @retval ENODATA No charset context.
-static int enumerate_contents(H3270 *hSession, const struct lib3270_charset *charset, int bstart, int bend, void(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *)) {
+int screen_contents(H3270 *hSession, const struct lib3270_charset *charset, int bstart, int bend, void(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *, void *), void *userdata) {
 
 	int				baddr;
 	char 			buffer[LINE_BUFFER_LEN];
@@ -322,6 +303,7 @@ static int enumerate_contents(H3270 *hSession, const struct lib3270_charset *cha
 
 	LIB3270_SCREEN_CONTENTS out;
 	memset(&out,0,sizeof(out));
+	memset(buffer,0,LINE_BUFFER_LEN);
 
 	out.contents = buffer;
 
@@ -332,13 +314,13 @@ static int enumerate_contents(H3270 *hSession, const struct lib3270_charset *cha
 	for(baddr = bstart; baddr < bend; baddr++) {
 
 		if(out.length && (baddr % ((unsigned short) hSession->view.cols)) == 0 ) {
-			send_buffer(hSession,&out,callback);
+			send_buffer(hSession,&out,callback,userdata);
 			out.baddr = baddr;
 		}
 
 		if(hSession->ea_buf[baddr].fa) {
 
-			send_buffer(hSession,&out,callback);
+			send_buffer(hSession,&out,callback,userdata);
 			
 			out.baddr = baddr;
 			add_to_buffer(
@@ -368,7 +350,7 @@ static int enumerate_contents(H3270 *hSession, const struct lib3270_charset *cha
 				unsigned short attr = calc_attrs(hSession, baddr, fa_addr, out.fa);
 				if(attr != out.attr) {
 					// attr has changed, send buffer and start a new one.
-					send_buffer(hSession,&out,callback);
+					send_buffer(hSession,&out,callback,userdata);
 					out.baddr = baddr;
 					out.attr = attr;
 				}
@@ -424,29 +406,26 @@ static int enumerate_contents(H3270 *hSession, const struct lib3270_charset *cha
 			}
 		}
 	}
-	send_buffer(hSession,&out,callback);
+	send_buffer(hSession,&out,callback,userdata);
 
 	return 0;
 }
 
-static void do_screen_update(H3270 *, const LIB3270_SCREEN_CONTENTS *out) {
+static void do_screen_update(H3270 *, const LIB3270_SCREEN_CONTENTS *out, void *) {
 	debug("row=%02d col=%03d |%s|",(int) out->row, (int) out->col, out->contents);
 }
 
-/// @brief Display what's in the buffer.
-/// @param session The session handle.
-/// @param bstart The starting buffer address.
-/// @param bend The ending buffer address.
 void screen_update(H3270 *hSession, int bstart, int bend) {
 
 	debug("%s",__FUNCTION__);
 
-	enumerate_contents(
+	screen_contents(
 		hSession, 
 		&hSession->charset,
 		bstart, 
 		bend, 
-		do_screen_update
+		do_screen_update,
+		NULL
 	);
 
 // 	int				baddr;

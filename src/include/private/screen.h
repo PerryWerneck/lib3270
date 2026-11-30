@@ -17,8 +17,40 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#pragma once
+
+#include <lib3270/session.h>
+
+ typedef struct _lib3270_screen_contents {
+	size_t baddr;
+	size_t length;
+	unsigned char fa;
+	unsigned short attr;
+	unsigned short row;
+	unsigned short col;
+	const char *contents;
+ } LIB3270_SCREEN_CONTENTS;
+
+
+/// @brief Display what's in the buffer.
+/// @param session The session handle.
+/// @param bstart The starting buffer address.
+/// @param bend The ending buffer address.
 LIB3270_INTERNAL void screen_update(H3270 *session, int bstart, int bend);
+
 LIB3270_INTERNAL void status_connecting(H3270 *session);
 LIB3270_INTERNAL void status_resolving(H3270 *session);
+
+/// @brief Enumerate buffer contents.
+/// @param session The session handle.
+/// @param charset The charset definitions.
+/// @param bstart The starting buffer address.
+/// @param bend The ending buffer address.
+/// @param callback The callback to receive the contents.
+/// @param userdata User data for the callback.
+/// @return 0 if ok, error code if not
+/// @retval EINVAL Invalid arguments.
+/// @retval ENODATA No charset context.
+LIB3270_INTERNAL int screen_contents(H3270 *hSession, const struct lib3270_charset *charset, int bstart, int bend, void(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *, void *), void *userdata);
 
 

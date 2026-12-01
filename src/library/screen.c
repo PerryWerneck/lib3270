@@ -475,8 +475,9 @@ int screen_enumerate_contents(H3270 *hSession, const struct lib3270_charset *cha
 	return send_buffer(hSession,&out,callback,userdata);
 }
 
-static int do_screen_update(H3270 *, const LIB3270_SCREEN_CONTENTS *out, void *) {
+static int do_screen_update(H3270 *hSession, const LIB3270_SCREEN_CONTENTS *out, void *) {
 	debug("row=%02d col=%03d |%s|",(int) out->row, (int) out->col, out->asc);
+	hSession->cbk.update_screen(hSession,out);
 	return 0;
 }
 

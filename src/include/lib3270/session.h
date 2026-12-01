@@ -35,6 +35,8 @@
 extern "C" {
 #endif
 
+typedef struct _lib3270_screen_contents LIB3270_SCREEN_CONTENTS;
+
 typedef struct _lib3270_log_context {
 	const char *filename;
 	int (*write)(const H3270 *session, struct _lib3270_log_context *context, const char *domain, const char *fmt, va_list args);
@@ -77,6 +79,7 @@ struct lib3270_session_callbacks {
 	void (*display)(H3270 *session);
 	void (*set_width)(H3270 *session, int width);
 
+	void (*update_screen)(H3270 *session, const LIB3270_SCREEN_CONTENTS *out);
 	void (*update_cursor)(H3270 *session, unsigned short row, unsigned short col, const char *asc, unsigned short attr);
 	void (*update_oia)(H3270 *session, LIB3270_FLAG id, unsigned char on);
 	void (*update_toggle)(H3270 *session, LIB3270_TOGGLE_ID ix, unsigned char value, LIB3270_TOGGLE_TYPE reason, const char *name);

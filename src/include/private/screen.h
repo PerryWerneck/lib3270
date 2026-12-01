@@ -21,7 +21,7 @@
 
 #include <lib3270/session.h>
 
- typedef struct _lib3270_screen_contents {
+ struct _lib3270_screen_contents {
 	size_t baddr;
 	size_t length;
 	unsigned char fa;
@@ -29,8 +29,7 @@
 	unsigned short row;
 	unsigned short col;
 	const char *asc;
- } LIB3270_SCREEN_CONTENTS;
-
+ };
 
 /// @brief Display what's in the buffer.
 /// @param session The session handle.

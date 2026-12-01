@@ -30,23 +30,32 @@
 /*--[ Implement ]------------------------------------------------------------------------------------*/
 
 LIB3270_EXPORT int lib3270_unselect(H3270 *hSession) {
-	int a;
 
 	debug("%s",__FUNCTION__);
 
 	if(hSession->selected) {
 		hSession->selected = 0;
 
-		for(a = 0; a < ((int) (hSession->view.rows * hSession->view.cols)); a++) {
-			if(hSession->text[a].attr & LIB3270_ATTR_SELECTED) {
-				hSession->text[a].attr &= ~LIB3270_ATTR_SELECTED;
-				screen_update_addr(hSession,a);
+		int baddr;
+		int start = -1;
+		int end = 0;
+
+		for(baddr = 0; baddr < ((int) (hSession->view.rows * hSession->view.cols)); baddr++) {
+			if(hSession->text[baddr].attr & LIB3270_ATTR_SELECTED) {
+				hSession->text[baddr].attr &= ~LIB3270_ATTR_SELECTED;
+				if(start == -1) {
+					start = baddr;
+				}
+				end = baddr;
+				screen_update_addr(hSession,baddr);
 			}
 		}
 
 		hSession->cbk.set_selection(hSession,0);
-		hSession->cbk.update_selection(hSession,-1,-1);
-
+		if(start != -1) {
+			hSession->cbk.update_selection(hSession,start,end);
+		}
+	
 		lib3270_action_group_notify(hSession,LIB3270_ACTION_GROUP_SELECTION);
 
 	}

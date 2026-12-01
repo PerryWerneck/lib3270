@@ -219,13 +219,17 @@ static void screen_disp(H3270 *session) {
 	screen_update(session,0,session->view.rows*session->view.cols);
 }
 
+///
+/// @brief Check if reconnection is allowed.
+///
+/// Returns 0 to indicate that reconnection is allowed and no error code is present.
+/// This function is likely part of a larger process that manages session connections.
+/// Returning 0 typically signifies a successful operation or a state where no errors
+/// have occurred, allowing the session to attempt reconnection.
+///
+/// @param hSession A pointer to the H3270 session structure.
+/// @return 0 if reconnection is allowed.
 static int reconnect_allowed(H3270 *session) {
-	//
-	// Returns 0 to indicate that reconnection is allowed and no error code is present.
-	// This function is likely part of a larger process that manages session connections.
-	// Returning 0 typically signifies a successful operation or a state where no errors
-	// have occurred, allowing the session to attempt reconnection.
-	//
 	return 0;
 }
 
@@ -263,6 +267,10 @@ static int check_policy(H3270 *hSession, const char *name, int default_value) {
 	return default_value;
 }
 
+static void update_selection(H3270 *session, int start, int end) {
+	screen_update(session,start,end);
+}
+
 void lib3270_reset_callbacks(H3270 *hSession) {
 	
 	// Default calls
@@ -276,6 +284,7 @@ void lib3270_reset_callbacks(H3270 *hSession) {
 	hSession->cbk.update_connect		= nop_void;
 	hSession->cbk.update_model			= nop_void;
 	hSession->cbk.update_toggle			= nop_void;
+	hSession->cbk.update_screen			= nop_void;
 	hSession->cbk.update_cursor			= nop_void;
 	hSession->cbk.set_selection 		= nop_void;
 	hSession->cbk.ctlr_done				= nop_void;
@@ -284,7 +293,7 @@ void lib3270_reset_callbacks(H3270 *hSession) {
 	hSession->cbk.suspend				= nop_void;
 	hSession->cbk.resume				= screen_disp;
 	hSession->cbk.update_oia			= nop_void;
-	hSession->cbk.update_selection		= nop_void;
+	hSession->cbk.update_selection		= update_selection;
 	hSession->cbk.cursor 				= nop_void;
 	hSession->cbk.update_ssl			= nop_void;
 	hSession->cbk.display				= screen_disp;

@@ -79,13 +79,15 @@
 	unsigned long			  cgcsgid;		///< @brief CGCSGID code
 	const char				* field_mark;	///< @brief Character for field mark;
 	const char				* blank;		///< @brief Character for blank attr.
-	unsigned short			  msgtype;
 
  	LIB3270_CHARSET_CONTEXT * context;	///< @brief Charset context.
 
 	const unsigned char (*asc2ebc)(const LIB3270_CHARSET_CONTEXT *context, const char *asc);
 	const char * (*ebc2asc)(const LIB3270_CHARSET_CONTEXT *context, unsigned short ebc);
 	const char * (*ebc2cg)(const LIB3270_CHARSET_CONTEXT *context, unsigned short ebc);
+
+	// Get program message.
+	const char * (*program_message)(const LIB3270_MESSAGE id);
 
 	// Convert linedraw chars
 	const char * (*ebc2ld)(const LIB3270_CHARSET_CONTEXT *context, unsigned short ebc);

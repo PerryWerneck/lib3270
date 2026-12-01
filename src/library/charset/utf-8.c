@@ -26,8 +26,8 @@
 #include <private/session.h>
 #include <private/charset.h>
 #include <private/trace.h>
-#include <X11keysym.h>
-#include <stdint.h>
+#include <private/intl.h>
+// #include <stdint.h>
 
 struct _lib3270_charset_context {
 	int dunno;
@@ -117,16 +117,8 @@ static const unsigned char to_ebc(const LIB3270_CHARSET_CONTEXT *context, const 
 }
 
 static const char * to_asc(const LIB3270_CHARSET_CONTEXT *context, unsigned short ebc) {
-
 	size_t offset = (size_t) (ebc & 0xFF); 
-
-	// Check for remapped characters first
-
-	// TODO: Implement
-
-	// No remap, return default mapping
 	return ebc2utf[offset];
-
 }
 
 static const char * to_uc(const LIB3270_CHARSET_CONTEXT *context, unsigned short ebc) {
@@ -218,6 +210,34 @@ static const char * to_ld(const LIB3270_CHARSET_CONTEXT *context, unsigned short
 	return "⍰";
 }
 
+static const char * program_message(const LIB3270_MESSAGE id) {
+
+	static const char *messages[] = {
+		"",		
+		N_( "❌ System" ),
+		N_( "❌ Wait" ),
+		N_( "❌ Connected" ),
+		N_( "❌ Not Connected" ),
+		N_( "❌" ),
+		N_( "❌ -f" ),
+		N_( "❌ Protected" ),
+		N_( "❌ Numeric" ),
+		N_( "❌ Overflow" ),
+		N_( "❌ Inhibit" ),
+		N_( "❌" ),
+		N_( "❌" ),
+		N_( "❌ Resolving" ),
+		N_( "❌ Connecting" )
+	};
+
+	if( id < (sizeof(messages)/sizeof(messages[0]))) {
+		return dgettext(GETTEXT_PACKAGE,messages[id]);
+	}
+
+	return _("❌ unknown");
+
+}
+
 LIB3270_INTERNAL int set_utf_8_charset(H3270 *hSession, const char *host_charset) {
 
 	struct charset_item  {
@@ -279,6 +299,7 @@ LIB3270_INTERNAL int set_utf_8_charset(H3270 *hSession, const char *host_charset
 	hSession->charset.context = lib3270_new(struct _lib3270_charset_context);
 	hSession->charset.field_mark = "·";
 	hSession->charset.blank = " ";
+	hSession->charset.program_message = program_message;
 
 	hSession->charset.asc2ebc = to_ebc;
 	hSession->charset.ebc2asc = to_asc;
@@ -287,12 +308,9 @@ LIB3270_INTERNAL int set_utf_8_charset(H3270 *hSession, const char *host_charset
 	hSession->charset.ebc2ld = to_ld;
 	hSession->charset.finalize = finalize;
 
-	if(!(hSession->charset.host && *hSession->charset.host)) {
-		lib3270_replace(hSession->charset.host,"us");
-	}
-
 	lib3270_replace(hSession->charset.display,"UTF-8");
 
+	lib3270_remap_clear(hSession);
 	for(size_t charset = 0; charset < (sizeof(host_charsets)/sizeof(host_charsets[0]));charset++) {
 
 		if(!strcasecmp(host_charset,host_charsets[charset].name)) {
@@ -300,7 +318,6 @@ LIB3270_INTERNAL int set_utf_8_charset(H3270 *hSession, const char *host_charset
 			lib3270_replace(hSession->charset.host,host_charsets[charset].name);
 			hSession->charset.cgcsgid = host_charsets[charset].cgcsgid;
 
-			lib3270_remap_clear(hSession);
 			for(int c=0; host_charsets[charset].chr[c].utf; c+=2) {
 				
 				lib3270_remap_char(
@@ -324,5 +341,7 @@ LIB3270_INTERNAL int set_utf_8_charset(H3270 *hSession, const char *host_charset
 
 	}
 	
+	hSession->charset.cgcsgid = LIB3270_DEFAULT_CGEN | LIB3270_DEFAULT_CSET;
+	lib3270_replace(hSession->charset.host,"us");
 	return EINVAL;
 }

@@ -310,6 +310,7 @@ LIB3270_INTERNAL int set_iso_8859_1_charset(H3270 *hSession, const char *host_ch
 	lib3270_replace(hSession->charset.display,"ISO-8859-1");
 
 	// Apply host charset remaps.
+	lib3270_remap_clear(hSession);
 	for(size_t charset = 0; charset < (sizeof(host_charsets)/sizeof(host_charsets[0]));charset++) {
 
 		if(!strcasecmp(host_charset,host_charsets[charset].name)) {
@@ -319,7 +320,6 @@ LIB3270_INTERNAL int set_iso_8859_1_charset(H3270 *hSession, const char *host_ch
 			lib3270_replace(hSession->charset.host,host_charsets[charset].name);
 			hSession->charset.cgcsgid = host_charsets[charset].cgcsgid;
 
-			lib3270_remap_clear(hSession);
 			for(c=0; host_charsets[charset].chr[c]; c+=2) {
 				char iso[2] = { (char) host_charsets[charset].chr[c+1], 0x0 };
 				lib3270_remap_char(
@@ -342,6 +342,8 @@ LIB3270_INTERNAL int set_iso_8859_1_charset(H3270 *hSession, const char *host_ch
 
 	}
 
+	hSession->charset.cgcsgid = LIB3270_DEFAULT_CGEN | LIB3270_DEFAULT_CSET;
+	lib3270_replace(hSession->charset.host,"us");
 	return EINVAL;
 }
 

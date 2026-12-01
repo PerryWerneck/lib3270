@@ -221,8 +221,6 @@ LIB3270_EXPORT const LIB3270_STRING_PROPERTY * lib3270_get_string_properties_lis
 	LIB3270_CHARSET_HTML
  } LIB3270_MSG_TYPE;
 
- LIB3270_EXPORT void          lib3270_set_message_type(H3270 *hSession, LIB3270_MSG_TYPE type);
-
  #ifdef __cplusplus
  }
  #endif

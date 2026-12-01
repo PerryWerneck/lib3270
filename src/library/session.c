@@ -319,14 +319,14 @@ void lib3270_reset_callbacks(H3270 *hSession) {
 
 }
 
-static void lib3270_session_init(H3270 *hSession, const char *model, const char *charset) {
+static void lib3270_session_init(H3270 *hSession, const char *model, const char *local_charset, const char *remote_charset) {
 	int f;
 
 	memset(hSession,0,sizeof(H3270));
 	lib3270_reset_callbacks(hSession);
 	hSession->ssl.download_crl = 1;
 
-	lib3270_set_host_charset(hSession,charset);
+	lib3270_set_charsets(hSession,local_charset,remote_charset);
 
 	hSession->connection.write = connection_write_offline;
 	hSession->connection.except = connection_except_offline;
@@ -423,8 +423,17 @@ H3270 * lib3270_session_new(const char *model, int gui) {
 	debug("%s - gui=%s",__FUNCTION__,gui ? "Yes" : "No");
 
 	hSession = lib3270_malloc(sizeof(H3270));
-	lib3270_session_init(hSession, model, "bracket" );
-	
+
+#ifdef _WIN32
+	if(gui) {
+		lib3270_session_init(hSession, model, "utf-8", "bracket");
+	} else {
+		lib3270_session_init(hSession, model, "iso-8859-1", "bracket");
+	}
+#else
+	lib3270_session_init(hSession, model, "utf-8", "bracket");
+#endif
+
 	lib3270_trace_close(hSession); // Initialize trace callbacks.
 	lib3270_log_close(hSession); // Initialize log callbacks.
 
@@ -441,8 +450,6 @@ H3270 * lib3270_session_new(const char *model, int gui) {
 		lib3270_free(hSession);
 		return NULL;
 	}
-
-	// Setup default charset
 
 	debug("%s: Initializing KYBD",__FUNCTION__);
 	lib3270_register_schange(hSession,LIB3270_STATE_CONNECT,kybd_connect,NULL);

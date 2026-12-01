@@ -46,6 +46,10 @@ LIB3270_EXPORT const char * lib3270_get_display_charset(const H3270 *hSession) {
 	return hSession->charset.display;
 }
 
+LIB3270_EXPORT int lib3270_set_charsets(H3270 *hSession, const char *display, const char *remote) {
+	return reload_charset_tables(hSession,display,remote);
+}
+
 LIB3270_EXPORT int lib3270_set_host_charset(H3270 *hSession, const char *name) {
 
 	if(name && *name && hSession->charset.host && *hSession->charset.host && !strcasecmp(name,hSession->charset.host)) {

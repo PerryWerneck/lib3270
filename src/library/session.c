@@ -452,7 +452,6 @@ H3270 * lib3270_session_new(const char *model, int gui, const char *display_char
 	lib3270_register_schange(hSession,LIB3270_STATE_3270_MODE,ansi_in3270,NULL);
 #endif // X3270_ANSI
 
-
 #if defined(X3270_FT)
 	ft_init(hSession);
 #endif

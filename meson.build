@@ -381,7 +381,7 @@ pkg_variables = [
   'library_name=@0@'.format(library_name),
   'product_domain=@0@'.format(product_domain),
   'schema_path=@0@'.format(product_path),
-
+  'rpq_revision=@0@'.format( rpq_revision),
   'plugin_path=/@0@/@1@/@2@.@3@/plugins/'.format(
       get_option('libdir'),
       product_name,

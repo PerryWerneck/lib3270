@@ -239,48 +239,28 @@
 
  int tn3270_session_setup_callbacks(Tn3270SessionClass *klass, Tn3270SessionPrivate *self)
  {
-	struct lib3270_session_callbacks *cbk = lib3270_get_session_callbacks(self->handler,G_STRINGIFY(LIB3270_REVISION),sizeof(struct lib3270_session_callbacks));
-	if(!cbk)
-	{
-		if(g_ascii_strcasecmp(RPQ_REVISION,lib3270_get_revision()))
-		{
-			lib3270_popup_dialog(
-				self->handler, 
-				LIB3270_NOTIFY_CRITICAL, 
-				_("Initialization error"), 
-				_("Version mismatch"), 
-				_("Invalid callback table, the release %s of %s can't be used (expecting revision %s)"),
-					lib3270_get_revision(),
-					PACKAGE_NAME,
-					RPQ_REVISION
-			);
 
-			g_error(
-				_("Invalid callback table, the release %s of %s can't be used (expecting revision %s)"),
-				lib3270_get_revision(),
-				PACKAGE_NAME,
-				RPQ_REVISION
-			);
-		}
-		else
-		{
-			lib3270_popup_dialog(
-				self->handler, 
-				LIB3270_NOTIFY_CRITICAL, 
-				_("Initialization error"), 
-				_("Version mismatch"), 
-				_("Unexpected callback table, the release %s of %s is invalid"),
-					lib3270_get_revision(),
-					PACKAGE_NAME
-			);
+#ifndef RPQ_REVISION
+	#error "RPQ_REVISION is not defined, please check your build environment"
+#endif // RPQ_REVISION
 
-			g_error(
-				_("Unexpected callback table, the release %s of %s is invalid"),
-				lib3270_get_revision(),
+	struct lib3270_session_callbacks *cbk = lib3270_get_session_callbacks(self->handler,RPQ_REVISION,sizeof(struct lib3270_session_callbacks));
+	if(!cbk) {
+		lib3270_popup_dialog(
+			self->handler, 
+			LIB3270_NOTIFY_CRITICAL, 
+			_("Initialization error"), 
+			_("Version mismatch"), 
+			_("Unexpected callback table, the release %s of %s is invalid"),
+				lib3270_get_rpq_revision(),
 				PACKAGE_NAME
-			);
+		);
 
-		}
+		g_error(
+			_("Unexpected callback table, the release %s of %s is invalid"),
+			lib3270_get_rpq_revision(),
+			PACKAGE_NAME
+		);
 
 		lib3270_session_free(self->handler);
 		self->handler = NULL;

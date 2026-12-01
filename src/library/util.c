@@ -238,7 +238,7 @@ LIB3270_EXPORT const char * lib3270_get_version(void) {
 	return PACKAGE_VERSION;
 }
 
-LIB3270_EXPORT const char * lib3270_get_revision(void) {
+LIB3270_EXPORT const char * lib3270_get_rpq_revision(void) {
 	return RPQ_REVISION;
 }
 

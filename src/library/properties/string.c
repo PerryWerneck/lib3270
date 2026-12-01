@@ -52,7 +52,7 @@ static const char * get_version(const H3270 GNUC_UNUSED(*hSession)) {
 }
 
 static const char * get_revision(const H3270 GNUC_UNUSED(*hSession)) {
-	return lib3270_get_revision();
+	return lib3270_get_rpq_revision();
 }
 
 static int log_open(H3270 *hSession, const char *filename) {

@@ -52,7 +52,7 @@ LIB3270_EXPORT int lib3270_set_charsets(H3270 *hSession, const char *display_cha
 		hSession->charset.context = NULL;
 	}
 
-	debug("%s: host=%s name=%s",__FUNCTION__,host_charset,display_charset);
+	debug("%s: host=%s display=%s",__FUNCTION__,host_charset,display_charset);
 
 	static const struct {
 		const char *name;
@@ -82,6 +82,9 @@ LIB3270_EXPORT int lib3270_set_charsets(H3270 *hSession, const char *display_cha
 		}
 
 	}
+
+	// TODO: Use iso-8859-1 as base to build a custom charset converter with iconv.
+
 
 	return ENOENT;
 

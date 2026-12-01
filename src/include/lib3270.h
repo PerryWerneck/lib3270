@@ -1174,7 +1174,7 @@ LIB3270_EXPORT const char * lib3270_get_version(void);
  * @return The revision of the current source code.
  *
  */
-LIB3270_EXPORT const char * lib3270_get_revision(void);
+LIB3270_EXPORT const char * lib3270_get_rpq_revision(void);
 
 /**
  * @brief Test if the revision is valid.

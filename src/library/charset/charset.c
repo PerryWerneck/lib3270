@@ -28,14 +28,23 @@
 #include <lib3270/memory.h>
 #include <private/trace.h>
 
-/// @brief Update charset tables.
-/// @param hSession Session handle
-/// @param display The display charset (NULL for default).
-/// @param host_charset The host charset (NULL for keeping the current on).
-/// @return 0 if ok, non zero if not.
-/// @retval ENOENT Cant find display charset.
-/// @retval EINVAL Invalid host charset.
-LIB3270_INTERNAL int reload_charset_tables(H3270 *hSession, const char *display, const char *host_charset) {
+LIB3270_EXPORT int lib3270_set_charsets(H3270 *hSession, const char *display_charset, const char *host_charset) {
+
+	if(!(display_charset && *display_charset)) {
+#ifdef _WIN32
+		if(gui) {
+			display_charset = "utf-8";
+		} else {
+			display_charset = "iso-8859-1";
+		}
+#else
+		display_charset = "utf-8";
+#endif
+	}
+
+	if(!(host_charset && *host_charset)) {
+		host_charset = "bracket";
+	}
 
 	// Finalize previous charset
 	if(hSession->charset.context && hSession->charset.finalize) {
@@ -43,24 +52,7 @@ LIB3270_INTERNAL int reload_charset_tables(H3270 *hSession, const char *display,
 		hSession->charset.context = NULL;
 	}
 
-	if(!host_charset) {
-		host_charset = hSession->charset.host;
-	}
-
-	if(!host_charset) {
-		host_charset = "us";
-	}
-
-	if(!display) {
-#ifdef _WIN32
-		display = "ISO-8859-1";
-#else
-		display = "UTF-8";
-#endif
-		debug("Setting default display charset to '%s'",display);
-	}
-
-	debug("%s: host=%s name=%s",__FUNCTION__,hSession->charset.host,display);
+	debug("%s: host=%s name=%s",__FUNCTION__,host_charset,display_charset);
 
 	static const struct {
 		const char *name;
@@ -73,7 +65,7 @@ LIB3270_INTERNAL int reload_charset_tables(H3270 *hSession, const char *display,
 
 	for(size_t ix = 0; ix < (sizeof(display_charsets)/sizeof(display_charsets[0])); ix++) {
 
-		if(!strcasecmp(display,display_charsets[ix].name)) {
+		if(!strcasecmp(display_charset,display_charsets[ix].name)) {
 			
 			int rc = display_charsets[ix].set(hSession,host_charset);
 			if(rc) {

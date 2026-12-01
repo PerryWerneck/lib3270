@@ -49,15 +49,13 @@ typedef struct _lib3270_trace_context {
 	void (*finalize)(const H3270 *session, struct _lib3270_trace_context *context);
 } LIB3270_TRACE_CONTEXT;
 
-/**
- * @brief Creates an empty TN3270 session.
- *
- * @param model	Terminal model.
- *
- * @return Handle of the new session (release it with lib3270_session_free to avoid memory leaks).
- *
- */
-LIB3270_EXPORT H3270 * lib3270_session_new(const char *model, int gui);
+/// @brief Creates an empty TN3270 session.
+/// @param model			Terminal model (NULL for default).
+/// @param gui				If non zero use defaults for graphical interfaces.
+/// @param display_charset	The display charset (NULL for default).
+/// @param host_charset		The host charset (NULL for bracket).
+/// @return Handle of the new session (release it with lib3270_session_free to avoid memory leaks).
+LIB3270_EXPORT H3270 * lib3270_session_new(const char *model, int gui, const char *display_charset, const char *host_charset);
 
 LIB3270_EXPORT void lib3270_autoptr_cleanup_H3270(H3270 **ptr);
 

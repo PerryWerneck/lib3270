@@ -319,14 +319,14 @@ void lib3270_reset_callbacks(H3270 *hSession) {
 
 }
 
-static void lib3270_session_init(H3270 *hSession, const char *model, const char *local_charset, const char *remote_charset) {
+static void session_init(H3270 *hSession, const char *model, const char *display_charset, const char *host_charset) {
 	int f;
 
 	memset(hSession,0,sizeof(H3270));
 	lib3270_reset_callbacks(hSession);
 	hSession->ssl.download_crl = 1;
 
-	lib3270_set_charsets(hSession,local_charset,remote_charset);
+	lib3270_set_charsets(hSession,display_charset,host_charset);
 
 	hSession->connection.write = connection_write_offline;
 	hSession->connection.except = connection_except_offline;
@@ -416,7 +416,7 @@ static void lib3270_session_init(H3270 *hSession, const char *model, const char 
 
 }
 
-H3270 * lib3270_session_new(const char *model, int gui) {
+H3270 * lib3270_session_new(const char *model, int gui, const char *display_charset, const char *host_charset) {
 
 	H3270 * hSession;
 
@@ -424,15 +424,7 @@ H3270 * lib3270_session_new(const char *model, int gui) {
 
 	hSession = lib3270_malloc(sizeof(H3270));
 
-#ifdef _WIN32
-	if(gui) {
-		lib3270_session_init(hSession, model, "utf-8", "bracket");
-	} else {
-		lib3270_session_init(hSession, model, "iso-8859-1", "bracket");
-	}
-#else
-	lib3270_session_init(hSession, model, "utf-8", "bracket");
-#endif
+	session_init(hSession, model, display_charset, host_charset);
 
 	lib3270_trace_close(hSession); // Initialize trace callbacks.
 	lib3270_log_close(hSession); // Initialize log callbacks.
@@ -517,7 +509,7 @@ LIB3270_EXPORT char lib3270_get_session_id(H3270 *hSession) {
 
 struct lib3270_session_callbacks * lib3270_get_session_callbacks(H3270 *hSession, const char *revision, unsigned short sz) {
 
-	#define REQUIRED_REVISION "20211118"
+	#define REQUIRED_REVISION "20261201"
 
 	if(revision && strcasecmp(revision,REQUIRED_REVISION) < 0) {
 		errno = EINVAL;

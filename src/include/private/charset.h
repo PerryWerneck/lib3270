@@ -44,9 +44,12 @@ LIB3270_INTERNAL int set_iso_8859_1_charset(H3270 *hSession, const char *host_ch
  /// @retval EINVAL Invalid host charset.
  LIB3270_INTERNAL int set_utf_8_charset(H3270 *hSession, const char *host_charset);
 
- /// @brief Reload charset tables.
- /// @param hSession The session handle.
- /// @param charset Display charset (NULL for default).
- /// @param remap Remap name (NULL for no remap).
- LIB3270_INTERNAL int reload_charset_tables(H3270 *hSession, const char *charset, const char *remap);
+ /// @brief Update charset tables.
+/// @param hSession Session handle
+/// @param display_charset The display charset (NULL for default).
+/// @param host_charset The host charset (NULL for default).
+/// @return 0 if ok, non zero if not.
+/// @retval ENOENT Cant find display charset.
+/// @retval EINVAL Invalid host charset.
+ LIB3270_EXPORT int lib3270_set_charsets(H3270 *hSession, const char *display_charset, const char *host_charset);
 

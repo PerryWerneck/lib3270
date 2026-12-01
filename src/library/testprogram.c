@@ -127,7 +127,7 @@
 	}
 #endif // _WIN32
 
-	lib3270_autoptr(H3270) hSession = lib3270_session_new("2",0);
+	lib3270_autoptr(H3270) hSession = lib3270_session_new(NULL,0,NULL,NULL);
 
 	for(arg = 0; arg < argc; arg++) {
 

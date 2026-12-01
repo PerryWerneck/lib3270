@@ -46,39 +46,24 @@ LIB3270_EXPORT const char * lib3270_get_display_charset(const H3270 *hSession) {
 	return hSession->charset.display;
 }
 
-LIB3270_EXPORT int lib3270_set_charsets(H3270 *hSession, const char *display, const char *remote) {
-	return reload_charset_tables(hSession,display,remote);
-}
-
 LIB3270_EXPORT int lib3270_set_host_charset(H3270 *hSession, const char *name) {
 
 	if(name && *name && hSession->charset.host && *hSession->charset.host && !strcasecmp(name,hSession->charset.host)) {
 		debug("Host charset is already \"%s\", returning",hSession->charset.host);
 		return 0;
 	}
-
-	if(name && *name) {
-		lib3270_replace(hSession->charset.host, name);
-	} else {
-		lib3270_replace(hSession->charset.host, "us");
-	}
-
-	return reload_charset_tables(hSession,hSession->charset.display,name);
+	return lib3270_set_charsets(hSession,hSession->charset.display,name);
 
 }
 
 LIB3270_EXPORT int lib3270_set_display_charset(H3270 *hSession, const char *name) {
 
-	if(!(name && *name)) {
-		name = "ISO-8859-1";
-	}
-
-	if(hSession->charset.display && *hSession->charset.display && !strcasecmp(name,hSession->charset.display)) {
+	if(name && *name && hSession->charset.display && *hSession->charset.display && !strcasecmp(name,hSession->charset.display)) {
 		debug("Display charset is already \"%s\", returning",hSession->charset.display);
 		return 0;
 	}
 
-	return reload_charset_tables(hSession,name,hSession->charset.host);
+	return lib3270_set_charsets(hSession,name,hSession->charset.host);
 
 }
 

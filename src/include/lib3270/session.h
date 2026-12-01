@@ -35,7 +35,15 @@
 extern "C" {
 #endif
 
-typedef struct _lib3270_screen_contents LIB3270_SCREEN_CONTENTS;
+typedef struct _lib3270_screen_contents {
+	size_t baddr;
+	size_t length;
+	unsigned char fa;
+	unsigned short attr;
+	unsigned short row;
+	unsigned short col;
+	const char *asc;
+ } LIB3270_SCREEN_CONTENTS;
 
 typedef struct _lib3270_log_context {
 	const char *filename;

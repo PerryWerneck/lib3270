@@ -39,7 +39,7 @@ typedef struct _lib3270_screen_contents {
 	size_t baddr;
 	size_t length;
 	unsigned char fa;
-	unsigned short attr;
+	unsigned int attr;
 	unsigned short row;
 	unsigned short col;
 	const char *asc;

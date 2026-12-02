@@ -216,27 +216,29 @@ void trace_event(const H3270 *hSession, const char *fmt, ...) {
  */
 void trace_screen(H3270 *hSession) {
 
-	if (hSession->trace && lib3270_get_toggle(hSession,LIB3270_TOGGLE_SCREEN_TRACE)) {
-		unsigned int row, baddr;
+	// TODO: Refactor using screen_enumerate_contents
+	
+	// if (hSession->trace && lib3270_get_toggle(hSession,LIB3270_TOGGLE_SCREEN_TRACE)) {
+	// 	unsigned int row, baddr;
 
-		hSession->trace_skipping = 0;
+	// 	hSession->trace_skipping = 0;
 
-		for(row=baddr=0; row < hSession->view.rows; row++) {
-			unsigned int col;
-			wtrace(hSession,"%02d ",row+1);
+	// 	for(row=baddr=0; row < hSession->view.rows; row++) {
+	// 		unsigned int col;
+	// 		wtrace(hSession,"%02d ",row+1);
 
-			for(col = 0; col < hSession->view.cols; col++) {
-				if(hSession->text[baddr].attr & LIB3270_ATTR_CG)
-					wtrace(hSession,"%c",'.');
-				else if(hSession->text[baddr].chr)
-					wtrace(hSession,"%c",hSession->text[baddr].chr);
-				else
-					wtrace(hSession,"%c",'.');
-				baddr++;
-			}
-			wtrace(hSession,"%s\n","");
-		}
-	}
+	// 		for(col = 0; col < hSession->view.cols; col++) {
+	// 			if(hSession->text[baddr].attr & LIB3270_ATTR_CG)
+	// 				wtrace(hSession,"%c",'.');
+	// 			else if(hSession->text[baddr].chr)
+	// 				wtrace(hSession,"%c",hSession->text[baddr].chr);
+	// 			else
+	// 				wtrace(hSession,"%c",'.');
+	// 			baddr++;
+	// 		}
+	// 		wtrace(hSession,"%s\n","");
+	// 	}
+	// }
 }
 
 

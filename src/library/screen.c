@@ -121,13 +121,14 @@ static unsigned short color_from_fa(H3270 *hSession, unsigned char fa) {
 /*
  * Find the display attributes for a baddr, fa_addr and fa.
  */
-static unsigned short calc_attrs(H3270 *session, int baddr, int fa_addr, int fa) {
-	unsigned short fg=0, bg=0, a;
+static unsigned int calc_attrs(H3270 *session, int baddr, int fa_addr, int fa) {
+	unsigned short fg=0, bg=0;
+	unsigned int a;
 	int gr;
 
-	/* Compute the color. */
+	// Compute the color.
 
-	/* Monochrome is easy, and so is color if nothing is specified. */
+	// Monochrome is easy, and so is color if nothing is specified. 
 	if (!session->m3279 ||
 	        (!session->ea_buf[baddr].fg &&
 	         !session->ea_buf[fa_addr].fg &&
@@ -136,7 +137,7 @@ static unsigned short calc_attrs(H3270 *session, int baddr, int fa_addr, int fa)
 		a = color_from_fa(session,fa);
 	} else {
 
-		/* The current location or the fa specifies the fg or bg. */
+		// The current location or the fa specifies the fg or bg.
 		if (session->ea_buf[baddr].fg) {
 			fg = session->ea_buf[baddr].fg & 0x0f;
 		} else if (session->ea_buf[fa_addr].fg) {
@@ -174,6 +175,15 @@ static unsigned short calc_attrs(H3270 *session, int baddr, int fa_addr, int fa)
 
 	if(!session->m3279 &&	((gr & GR_INTENSIFY) || FA_IS_HIGH(fa)))
 		a |= LIB3270_ATTR_INTENSIFY;
+
+	if(FA_IS_MODIFIED(fa))
+		a |= LIB3270_ATTR_MODIFIED;
+
+	if(FA_IS_NUMERIC(fa))
+		a |= LIB3270_ATTR_NUMERIC;
+
+	if(FA_IS_PROTECTED(fa))
+		a |= LIB3270_ATTR_PROTECTED;
 
 	if (gr & GR_REVERSE)
 		a = get_color_pair(((a & 0xF0) >> 4),(a & 0x0F)) | (a&0xFF00); // a = reverse_colors(a);
@@ -227,20 +237,6 @@ void update_model_info(H3270 *hSession, unsigned int model, unsigned int cols, u
 	debug("Termtype: %s",hSession->termtype);
 
 	hSession->cbk.update_model(hSession, hSession->model_name,hSession->model_num,rows,cols);
-}
-
-static void add_to_buffer(H3270 *hSession, LIB3270_SCREEN_CONTENTS *out, int baddr, const char *value) {
-
-	size_t len = strlen(value);
-
-	// TODO: Check for buffer overflow
-	
-	// Add to buffer
-	memcpy((void *) (out->asc+out->length),(void *) value,len);
-	out->length += len;
-
-	hSession->text[baddr].chr  = value;
-
 }
 
 static int send_char(H3270 *hSession, LIB3270_SCREEN_CONTENTS *out,int(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *, void *), void *userdata) {
@@ -340,6 +336,20 @@ static int send_buffer(H3270 *hSession, LIB3270_SCREEN_CONTENTS *out,int(*callba
 	return rc;
 }
 
+static void add_to_buffer(H3270 *hSession, LIB3270_SCREEN_CONTENTS *out, int baddr, const char *value, void *userdata) {
+
+	size_t len = strlen(value);
+
+	// TODO: Check for buffer overflow
+	
+	// Add to buffer
+	memcpy((void *) (out->asc+out->length),(void *) value,len);
+	out->length += len;
+
+	hSession->text[baddr].chr  = value;
+
+}
+
 int screen_enumerate_contents(H3270 *hSession, const struct lib3270_charset *charset, int bstart, int bend, int(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *, void *), void *userdata) {
 
 	int		baddr;
@@ -387,18 +397,20 @@ int screen_enumerate_contents(H3270 *hSession, const struct lib3270_charset *cha
 				return rc;
 			}
 			
-			out.baddr = baddr;
-			add_to_buffer(
-				hSession,
-				&out,
-				baddr,
-				(lib3270_get_toggle(hSession,LIB3270_TOGGLE_VIEW_FIELD) ? charset->field_mark : charset->blank)
-			);
-
 			// Field attribute.
 			fa_addr = baddr;
 			out.fa = hSession->ea_buf[baddr].fa;
 			out.attr = calc_attrs(hSession, baddr, baddr, out.fa);
+			out.baddr = baddr;
+
+			add_to_buffer(
+				hSession,
+				&out,
+				baddr,
+				(lib3270_get_toggle(hSession,LIB3270_TOGGLE_VIEW_FIELD) ? charset->field_mark : charset->blank),
+				userdata
+			);
+
 
 		} else if (FA_IS_ZERO(out.fa)) {
 			// Blank.
@@ -406,13 +418,14 @@ int screen_enumerate_contents(H3270 *hSession, const struct lib3270_charset *cha
 				hSession,
 				&out,
 				baddr,
-				charset->blank
+				charset->blank,
+				userdata
 			);
 
 		} else {
 			// Normal text.
 			if (hSession->ea_buf[baddr].gr || hSession->ea_buf[baddr].fg || hSession->ea_buf[baddr].bg) {
-				unsigned short attr = calc_attrs(hSession, baddr, fa_addr, out.fa);
+				unsigned int attr = calc_attrs(hSession, baddr, fa_addr, out.fa);
 				if(attr != out.attr) {
 					// attr has changed, send buffer and start a new one.
 					rc = send_buffer(hSession,&out,callback,userdata);
@@ -433,7 +446,8 @@ int screen_enumerate_contents(H3270 *hSession, const struct lib3270_charset *cha
 					charset->ebc2ld(
 						charset->context,
 						hSession->ea_buf[baddr].cc
-					)
+					),
+					userdata
 				);
 
 			} else if (hSession->ea_buf[baddr].cs == CS_APL || (hSession->ea_buf[baddr].cs & CS_GE)) {
@@ -445,7 +459,8 @@ int screen_enumerate_contents(H3270 *hSession, const struct lib3270_charset *cha
 					charset->ebc2cg(
 						charset->context,
 						hSession->ea_buf[baddr].cc
-					)
+					),
+					userdata
 				);
 
 			} else {
@@ -458,14 +473,16 @@ int screen_enumerate_contents(H3270 *hSession, const struct lib3270_charset *cha
 						charset->ebc2uc(
 							charset->context,
 							hSession->ea_buf[baddr].cc
-						)
+						),
+						userdata
 					);
 				else
 					add_to_buffer(
 						hSession,
 						&out,
 						baddr,
-						ebc2asc(hSession,hSession->ea_buf[baddr].cc)
+						ebc2asc(hSession,hSession->ea_buf[baddr].cc),
+						userdata
 					);
 
 			}

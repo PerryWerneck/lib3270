@@ -97,8 +97,20 @@
 		object_class->get_property = tn3270_session_get_property;
 	}
 
+#ifdef HAVE_POLKIT
+	{
+		GError *error = NULL;
+		klass->polkit.authority = polkit_authority_get_sync(NULL,&error);
+		if(error) {
+			g_warning("Unable to get polkit authority: %s",error->message);
+			g_clear_error(&error);
+		}
+		klass->polkit.subject = polkit_unix_process_new_for_owner(getpid(),0,getuid());
+	}
+#else
 	klass->polkit.authority = NULL;
 	klass->polkit.subject = NULL;
+#endif // HAVE_POLKIT
 
 	tn3270_session_class_setup_callbacks(klass);
 
@@ -286,30 +298,6 @@
 		self->handler = NULL;
 		return;
 	}
-
-#ifdef HAVE_POLKIT
-	{
-		pid_t ppid = getppid();
-
-		if(ppid == 1) {
-
-			g_printerr("Parent process was reaped by init(1)\n");
-
-		} else {
-
-			if(!klass->polkit.authority) {
-				klass->polkit.authority = polkit_authority_get_sync(NULL,NULL);
-			}
-	
-			if(!klass->polkit.subject) {
-				klass->polkit.subject = polkit_unix_process_new_for_owner(ppid,0,-1);
-			}
-	
-		}
-
-	}
-#endif // HAVE_POLKIT
-
 
  }
 

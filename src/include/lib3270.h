@@ -32,6 +32,7 @@
 #include <errno.h>
 #include <lib3270/defs.h>
 #include <lib3270/contents.h>
+#include <lib3270/cursor.h>
 
 #ifdef _WIN32
 	#include <winsock2.h>
@@ -1151,79 +1152,6 @@ LIB3270_EXPORT char * lib3270_build_filename(const char *str, ...) LIB3270_GNUC_
 
 LIB3270_EXPORT void lib3270_set_session_id(H3270 *hSession, char id);
 LIB3270_EXPORT char lib3270_get_session_id(H3270 *hSession);
-
-/**
- * @brief Get cursor address.
- *
- * @param hSession Session handle.
- *
- * @return Cursor address or negative if invalid (sets errno).
- *
- * @retval -ENOTCONN	Disconnected from host.
- * @retval -EINVAL		Invalid session handle.
- * @retval -1			Unexpected error.
- *
- */
-LIB3270_EXPORT int lib3270_get_cursor_address(const H3270 *hSession);
-
-/**
- * @brief Move cursor to a new position.
- *
- * @see lib3270_set_cursor_position
- *
- * @param hSession	TN3270 session.
- * @param baddr		New cursor position.
- *
- * @return Old cursor address or negative in case of error (sets errno).
- *
- * @retval -EOVERFLOW	The address is beyond the screen length.
- * @retval -ENOTCONN	Disconnected from host.
- *
- */
-LIB3270_EXPORT int lib3270_set_cursor_address(H3270 *hSession, int baddr);
-
-/**
- * @brief Set cursor position.
- *
- * @param h		Session handle.
- * @param row	New cursor row.
- * @param col	New cursor col.
- *
- * @return Old cursor address or negative in case of error (sets errno).
- *
- * @retval -EOVERFLOW	The address is beyond the screen length.
- * @retval -ENOTCONN	Disconnected from host.
- */
-LIB3270_EXPORT int lib3270_set_cursor_position(H3270 *h, unsigned int row, unsigned int col);
-
-
-
-/**
- * @brief Get row/col of the current cursor position.
- *
- * @param hSession	Session handler.
- * @param row		Pointer for current cursor row.
- * @param col		Pointer for current cursor column.
- *
- * @return 0 if ok, error code if not (sets errno).
- *
- * @retval EINVAL	Invalid session.
- * @retval ENOTCONN	Not connected to host.
- *
- */
-LIB3270_EXPORT int lib3270_get_cursor_position(const H3270 *hSession, unsigned short *row, unsigned short *col);
-
-/**
- * @brief Move cursor
- *
- * @param h		Session handle.
- * @param dir	Direction to move
- * @param sel	Non zero to move and selected to the current cursor position
- *
- * @return 0 if the movement can be done, non zero if failed.
- */
-LIB3270_EXPORT int lib3270_move_cursor(H3270 *h, LIB3270_DIRECTION dir, unsigned char sel);
-
 
 /**
  * @brief Wait for string at screen.

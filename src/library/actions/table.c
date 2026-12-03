@@ -39,6 +39,7 @@
 #include <lib3270/log.h>
 #include <lib3270/selection.h>
 #include <lib3270/screen.h>
+#include <lib3270/cursor.h>
 
 /*---[ Implement ]------------------------------------------------------------------------------------------------------------*/
 
@@ -51,19 +52,19 @@ static int connect_host(H3270 *hSession) {
 }
 
 static int select_up(H3270 *hSession) {
-	return lib3270_move_cursor(hSession,LIB3270_DIR_UP,1);
+	return lib3270_cursor_move(hSession,-1,0,1);
 }
 
 static int select_down(H3270 *hSession) {
-	return lib3270_move_cursor(hSession,LIB3270_DIR_DOWN,1);
+	return lib3270_cursor_move(hSession,1,0,1);
 }
 
 static int select_left(H3270 *hSession) {
-	return lib3270_move_cursor(hSession,LIB3270_DIR_LEFT,1);
+	return lib3270_cursor_move(hSession,0,-1,1);
 }
 
 static int select_right(H3270 *hSession) {
-	return lib3270_move_cursor(hSession,LIB3270_DIR_RIGHT,1);
+	return lib3270_cursor_move(hSession,0,1,1);
 }
 
 static int selection_up(H3270 *hSession) {

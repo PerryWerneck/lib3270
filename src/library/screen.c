@@ -511,12 +511,12 @@ void screen_update(H3270 *hSession, int bstart, int bend) {
 
 }
 
-LIB3270_EXPORT int lib3270_get_cursor_address(const H3270 *hSession) {
+LIB3270_EXPORT int lib3270_cursor_get_address(const H3270 *hSession) {
 	int state = check_online_session(hSession);
 	return state ? -state : hSession->cursor_addr;
 }
 
-LIB3270_EXPORT int lib3270_get_cursor_position(const H3270 *hSession, unsigned short *row, unsigned short *col) {
+LIB3270_EXPORT int lib3270_cursor_get_position(const H3270 *hSession, unsigned short *row, unsigned short *col) {
 	int state = check_online_session(hSession);
 	if(state) {
 		*row = *col = 9;
@@ -546,7 +546,7 @@ LIB3270_EXPORT int lib3270_translate_to_address(const H3270 *hSession, unsigned 
 }
 
 
-LIB3270_EXPORT int lib3270_set_cursor_address(H3270 *hSession, int baddr) {
+LIB3270_EXPORT int lib3270_cursor_set_address(H3270 *hSession, int baddr) {
 	FAIL_IF_NOT_ONLINE(hSession);
 
 	debug("%s(%d)",__FUNCTION__,baddr);
@@ -560,27 +560,12 @@ LIB3270_EXPORT int lib3270_set_cursor_address(H3270 *hSession, int baddr) {
 	return cursor_move(hSession,baddr);
 }
 
-LIB3270_EXPORT int lib3270_set_cursor_position(H3270 *hSession, unsigned int row, unsigned int col) {
+LIB3270_EXPORT int lib3270_cursor_set_position(H3270 *hSession, unsigned int row, unsigned int col) {
 	int baddr = lib3270_translate_to_address(hSession, row, col);
 	if(baddr < 0)
 		return -errno;
 
-	return lib3270_set_cursor_address(hSession,baddr);
-}
-
-int cursor_move(H3270 *hSession, int baddr) {
-	int ret = hSession->cursor_addr;
-
-	if(ret != baddr && baddr >= 0) {
-		hSession->cursor_addr = baddr;
-		hSession->cbk.cursor_move(
-		    hSession,
-		    (unsigned short) (baddr/hSession->view.cols),
-		    (unsigned short) (baddr%hSession->view.cols)
-		);
-	}
-
-	return ret;
+	return lib3270_cursor_set_address(hSession,baddr);
 }
 
 /**

@@ -277,7 +277,7 @@ LIB3270_EXPORT char * lib3270_get_string_at_address(H3270 *hSession, int offset,
 #endif // !DEBUG
 
 	if(offset < 0)
-		offset = lib3270_get_cursor_address(hSession);
+		offset = lib3270_cursor_get_address(hSession);
 
 	if(offset > (hSession->view.rows * hSession->view.cols)) {
 		errno = EOVERFLOW;

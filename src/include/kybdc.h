@@ -46,9 +46,10 @@ struct ta {
 		int (*action)(H3270 *);
 
 		struct {
-			LIB3270_DIRECTION direction;
-			unsigned char sel;
-			int (*fn)(H3270 *, LIB3270_DIRECTION, unsigned char);
+			short rows;
+			short cols;
+			unsigned char selecting;
+			int (*fn)(H3270 *, short, short, unsigned char);
 		} move;
 
 	} args;

@@ -239,7 +239,7 @@ LIB3270_INTERNAL HANDLE hModule;
 LIB3270_INTERNAL int	key_ACharacter(H3270 *hSession, unsigned char c, enum keytype keytype, enum iaction cause,Boolean *skipped);
 
 /// @brief Move cursor to a new position.
-/// @see lib3270_set_cursor_address
+/// @see lib3270_cursor_set_address
 /// @param hSession	TN3270 session.
 /// @param baddr New cursor position.
 /// @return Old cursor position.

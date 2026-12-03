@@ -254,7 +254,7 @@ int run_ta(H3270 *hSession) {
 		break;
 
 	case TA_TYPE_CURSOR_MOVE:
-		ta->args.move.fn(hSession,ta->args.move.direction,ta->args.move.sel);
+		ta->args.move.fn(hSession,ta->args.move.rows,ta->args.move.cols,ta->args.move.selecting);
 		break;
 
 	case TA_TYPE_ACTION:

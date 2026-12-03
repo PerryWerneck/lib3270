@@ -111,7 +111,7 @@
 		return -(errno = ENOTSUP);
 
 	if(baddr < 0)
-		baddr = lib3270_get_cursor_address(hSession);
+		baddr = lib3270_cursor_get_address(hSession);
 
 	if( (unsigned int) baddr > lib3270_screen_get_length(hSession))
 		return -(errno = EOVERFLOW);
@@ -137,7 +137,7 @@
 	}
 
 	if(baddr < 0)
-		baddr = lib3270_get_cursor_address(hSession);
+		baddr = lib3270_cursor_get_address(hSession);
 
 	sbaddr = baddr;
 	do {

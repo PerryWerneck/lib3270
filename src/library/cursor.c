@@ -48,40 +48,18 @@ static int cursor_left(H3270 *hSession);
 static int cursor_right(H3270 *hSession);
 static int cursor_up(H3270 *hSession);
 static int cursor_down(H3270 *hSession);
-static int cursor_end(H3270 *hSession);
-
-/*---[ Globals ]------------------------------------------------------------------------------------*/
-
-static const struct {
-	int (*exec)(H3270 *hSession);
-} calls[LIB3270_DIR_COUNT] = {
-	{ cursor_up		},
-	{ cursor_down	},
-	{ cursor_left	},
-	{ cursor_right	},
-	{ cursor_end	}
-};
-
+// static int cursor_end(H3270 *hSession);
 
 /*---[ Implement ]----------------------------------------------------------------------------------*/
 
-/**
- * @brief Move cursor.
- *
- * @param hSession	Session handle.
- * @param dir		Where to move.
- * @param sel		Non zero if it's selecting.
- *
- * @return 0 if ok, non zero if not (sets errno).
- *
- */
-LIB3270_EXPORT int lib3270_move_cursor(H3270 *hSession, LIB3270_DIRECTION dir, unsigned char sel) {
+LIB3270_EXPORT int lib3270_cursor_move(H3270 *hSession, short rows, short cols, unsigned char selecting) {
+
 	FAIL_IF_NOT_ONLINE(hSession);
 
-	if(dir < 0 || dir >= LIB3270_DIR_COUNT) {
+	if(!(rows && cols)) {
 		return errno = EINVAL;
 	}
-
+		
 	if (hSession->kybdlock) {
 		if (KYBDLOCK_IS_OERR(hSession)) {
 			lib3270_kybdlock_clear(hSession,KL_OERR_MASK);
@@ -90,9 +68,10 @@ LIB3270_EXPORT int lib3270_move_cursor(H3270 *hSession, LIB3270_DIRECTION dir, u
 			struct ta *ta = new_ta(hSession, TA_TYPE_CURSOR_MOVE);
 			if(!ta)
 				return -1;
-			ta->args.move.direction = dir;
-			ta->args.move.fn = lib3270_move_cursor;
-			ta->args.move.sel = sel;
+			ta->args.move.rows = rows;
+			ta->args.move.cols = cols;
+			ta->args.move.selecting = selecting;
+			ta->args.move.fn = lib3270_cursor_move;
 			return 0;
 		}
 	}
@@ -100,25 +79,45 @@ LIB3270_EXPORT int lib3270_move_cursor(H3270 *hSession, LIB3270_DIRECTION dir, u
 	// Save last cursor position
 	int saved_cursor = hSession->cursor_addr;
 
-	int rc = calls[dir].exec(hSession);
-	if(rc)
-		return rc;
+	while(rows && cols) {
 
-	if(sel) {
+		int rc;
+
+		if(rows > 0) {
+			rc = cursor_down(hSession);
+			rows--;
+		} else if(rows < 0) {
+			rc = cursor_up(hSession);
+			rows++;
+		}
+
+		if(cols > 0) {
+			rc = cursor_right(hSession);
+			cols--;
+		} else if(cols < 0) {
+			rc = cursor_left(hSession);
+			cols++;
+		}
+		if(rc)
+			return rc;
+
+	}
+
+	if(selecting) {
 		if(hSession->cursor_addr < saved_cursor) {
 			// Moved back
 			lib3270_select_region(
-			    hSession,
-			    hSession->cursor_addr,
-			    ((hSession->selected ? hSession->select.end : saved_cursor))
+				hSession,
+				hSession->cursor_addr,
+				((hSession->selected ? hSession->select.end : saved_cursor))
 			);
 
 		} else {
 			// Moved forward
 			lib3270_select_region(
-			    hSession,
-			    ((hSession->selected ? hSession->select.start : saved_cursor)),
-			    hSession->cursor_addr
+				hSession,
+				((hSession->selected ? hSession->select.start : saved_cursor)),
+				hSession->cursor_addr
 			);
 		}
 
@@ -126,28 +125,54 @@ LIB3270_EXPORT int lib3270_move_cursor(H3270 *hSession, LIB3270_DIRECTION dir, u
 		lib3270_unselect(hSession);
 	}
 
+	if(saved_cursor != hSession->cursor_addr) {
+		hSession->cbk.cursor_move(
+		    hSession,
+		    (unsigned short) (hSession->cursor_addr/hSession->view.cols),
+		    (unsigned short) (hSession->cursor_addr%hSession->view.cols)
+		);
+	}
+
 	return 0;
 }
 
 LIB3270_EXPORT int lib3270_cursor_up(H3270 *hSession) {
-	return lib3270_move_cursor(hSession,LIB3270_DIR_UP,0);
+	return lib3270_cursor_move(hSession,-1,0,0);
 }
 
 LIB3270_EXPORT int lib3270_cursor_down(H3270 *hSession) {
-	return lib3270_move_cursor(hSession,LIB3270_DIR_DOWN,0);
+	return lib3270_cursor_move(hSession,1,0,0);
 }
 
 LIB3270_EXPORT int lib3270_cursor_left(H3270 *hSession) {
-	return lib3270_move_cursor(hSession,LIB3270_DIR_LEFT,0);
+	return lib3270_cursor_move(hSession,0,-1,0);
 }
 
 LIB3270_EXPORT int lib3270_cursor_right(H3270 *hSession) {
-	return lib3270_move_cursor(hSession,LIB3270_DIR_RIGHT,0);
+	return lib3270_cursor_move(hSession,0,1,0);
 }
 
-/**
- * @brief Cursor left 1 position.
- */
+int cursor_move(H3270 *hSession, int baddr) {
+	if(baddr < 0 || baddr == hSession->cursor_addr) {
+		return hSession->cursor_addr;
+	}
+	int ret = hSession->cursor_addr; 
+	hSession->cursor_addr = baddr;
+	hSession->cbk.cursor_move(
+		hSession,
+		(unsigned short) (baddr/hSession->view.cols),
+		(unsigned short) (baddr%hSession->view.cols)
+	);
+	return ret;
+}
+
+static void do_move(H3270 *hSession, int baddr) {
+	if(baddr < 0 || baddr == hSession->cursor_addr) {
+		hSession->cursor_addr = baddr;
+	}
+}
+
+/// @brief Cursor left 1 position.
 static void do_left(H3270 *hSession) {
 	register int	baddr;
 
@@ -158,7 +183,7 @@ static void do_left(H3270 *hSession) {
 	if (IS_LEFT(d))
 		DEC_BA(baddr);
 #endif 
-	cursor_move(hSession,baddr);
+	do_move(hSession,baddr);
 }
 
 static int cursor_left(H3270 *hSession) {
@@ -186,7 +211,7 @@ static int cursor_left(H3270 *hSession) {
 		baddr = hSession->cursor_addr;
 		INC_BA(baddr);
 		/* XXX: DBCS? */
-		cursor_move(hSession,baddr);
+		do_move(hSession,baddr);
 	}
 	return 0;
 }
@@ -217,7 +242,7 @@ static int cursor_right(H3270 *hSession) {
 		if (IS_RIGHT(d))
 			INC_BA(baddr);
 #endif // X3270_DBCS
-		cursor_move(hSession,baddr);
+		do_move(hSession,baddr);
 	} else {
 		do_left(hSession);
 	}
@@ -248,7 +273,7 @@ static int cursor_up(H3270 *hSession) {
 	baddr = hSession->cursor_addr - hSession->view.cols;
 	if (baddr < 0)
 		baddr = (hSession->cursor_addr + (hSession->view.rows * hSession->view.cols)) - hSession->view.cols;
-	cursor_move(hSession,baddr);
+	do_move(hSession,baddr);
 	return 0;
 }
 
@@ -272,12 +297,12 @@ static int cursor_down(H3270 *hSession) {
 	}
 #endif /*]*/
 	baddr = (hSession->cursor_addr + hSession->view.cols) % (hSession->view.cols * hSession->view.rows);
-	cursor_move(hSession,baddr);
+	do_move(hSession,baddr);
 	return 0;
 }
 
-static int cursor_end(H3270 *hSession) {
-	cursor_move(hSession,lib3270_get_field_end(hSession,hSession->cursor_addr));
-	return 0;
-}
+// static int cursor_end(H3270 *hSession) {
+// 	do_move(hSession,lib3270_get_field_end(hSession,hSession->cursor_addr));
+// 	return 0;
+// }
 

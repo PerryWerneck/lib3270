@@ -261,7 +261,7 @@ LIB3270_EXPORT int lib3270_set_string_at_address(H3270 *hSession, int baddr, con
 		return - (errno = EPERM);
 
 	if(baddr >= 0) {
-		rc = lib3270_set_cursor_address(hSession,baddr);
+		rc = lib3270_cursor_set_address(hSession,baddr);
 		if(rc < 0)
 			return rc;
 	}
@@ -318,7 +318,7 @@ LIB3270_EXPORT int lib3270_set_field(H3270 *hSession, const char *text, int leng
 	addr = lib3270_get_next_unprotected(hSession, addr);
 
 	if(addr > 0) {
-		addr = lib3270_set_cursor_address(hSession,addr);
+		addr = lib3270_cursor_set_address(hSession,addr);
 		if(addr < 0)
 			return addr;
 	}

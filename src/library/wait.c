@@ -139,7 +139,7 @@ int lib3270_wait_for_string_at_address(H3270 *hSession, int baddr, const char *k
 	FAIL_IF_NOT_ONLINE(hSession);
 
 	if(baddr < 0)
-		baddr = lib3270_get_cursor_address(hSession);
+		baddr = lib3270_cursor_get_address(hSession);
 
 	int rc = 0;
 	int timeout = 0;

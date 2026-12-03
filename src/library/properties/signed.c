@@ -142,8 +142,8 @@ const LIB3270_INT_PROPERTY * lib3270_get_int_properties_list(void) {
 			.name = "cursor_address",								// Property name.
 			.group = LIB3270_ACTION_GROUP_ONLINE,					// Property group.
 			.description = N_( "Cursor address" ),					// Property description.
-			.get = lib3270_get_cursor_address,						// Get value.
-			.set = lib3270_set_cursor_address,						// Set value.
+			.get = lib3270_cursor_get_address,						// Get value.
+			.set = lib3270_cursor_set_address,						// Set value.
 			.describe = NULL
 		},
 

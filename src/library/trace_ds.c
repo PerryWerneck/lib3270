@@ -26,7 +26,7 @@
 #include <config.h>
 #include <lib3270/memory.h>
 
-#include <internals.h>
+
 #include <lib3270/trace.h>
 
 #if defined(X3270_DISPLAY) /*[*/
@@ -54,6 +54,12 @@
 #ifdef HAVE_LINUX_LIMITS_H
 	#include <linux/limits.h>
 #endif // HAVE_LINUX_LIMITS_H
+
+struct _lib3270_trace_context {
+	const char *filename;
+	int (*write)(const H3270 *session, struct _lib3270_trace_context *context, const char *fmt, va_list args);
+	void (*finalize)(const H3270 *session, struct _lib3270_trace_context *context);
+};
 
 char * trace_filename(const H3270 *session, const char *template) {
 

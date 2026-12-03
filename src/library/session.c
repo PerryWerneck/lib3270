@@ -506,7 +506,7 @@ LIB3270_EXPORT char lib3270_get_session_id(H3270 *hSession) {
 	return hSession->id;
 }
 
-struct lib3270_session_callbacks * lib3270_get_session_callbacks(H3270 *hSession, const char *revision, unsigned short sz) {
+lib3270_session_callbacks * lib3270_get_session_callbacks(H3270 *hSession, const char *revision, unsigned short sz) {
 
 	#define REQUIRED_REVISION "20261201"
 
@@ -516,9 +516,9 @@ struct lib3270_session_callbacks * lib3270_get_session_callbacks(H3270 *hSession
 		return NULL;
 	}
 
-	if(sz != sizeof(struct lib3270_session_callbacks)) {
+	if(sz != sizeof(lib3270_session_callbacks)) {
 
-		lib3270_log_write(hSession,PACKAGE_NAME,"Invalid callback table (sz=%u expected=%u)",sz,(unsigned int) sizeof(struct lib3270_session_callbacks));
+		lib3270_log_write(hSession,PACKAGE_NAME,"Invalid callback table (sz=%u expected=%u)",sz,(unsigned int) sizeof(lib3270_session_callbacks));
 		errno = EINVAL;
 		return NULL;
 	}

@@ -325,7 +325,7 @@ LIB3270_EXPORT void lib3270_trace_close(H3270 *hSession) {
 }
 
 struct trace_file_context {
-	LIB3270_TRACE_CONTEXT parent;
+	lib3270_trace_context parent;
 	FILE *fp;
 };
 
@@ -358,7 +358,7 @@ struct trace_file_context {
 	context->parent.filename = (char *) (context+1);
 	strcpy((char *) context->parent.filename,filename);
 
-	hSession->trace = (LIB3270_TRACE_CONTEXT *) context;
+	hSession->trace = (lib3270_trace_context *) context;
 
 	return 0;
  }
@@ -378,7 +378,7 @@ struct trace_file_context {
 	context->parent.write =  (void *) write_file;
 	context->parent.finalize = (void *) console_finalize;
 
-	hSession->trace = (LIB3270_TRACE_CONTEXT *) context;
+	hSession->trace = (lib3270_trace_context *) context;
 
 	return 0;
 

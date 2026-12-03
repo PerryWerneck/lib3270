@@ -252,7 +252,7 @@ struct string_context {
 	const char *lf;
 };
 
-int do_get_string(H3270 *hSession, const LIB3270_SCREEN_CONTENTS *contents, struct string_context *context) {
+int do_get_string(H3270 *hSession, const lib3270_screen_contents *contents, struct string_context *context) {
 
 	if(context->lf && contents->col == 0 && !context->first) {
 		string_buffer_append(&context->sb,context->lf);
@@ -295,7 +295,7 @@ LIB3270_EXPORT char * lib3270_get_string_at_address(H3270 *hSession, int offset,
 		&hSession->charset, 
 		offset,
 		-1, 
-		(int(*)(H3270 *, const LIB3270_SCREEN_CONTENTS *, void *)) do_get_string,
+		(int(*)(H3270 *, const lib3270_screen_contents *, void *)) do_get_string,
 		&context
 	);
 

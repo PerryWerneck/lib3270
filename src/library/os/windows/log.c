@@ -29,7 +29,7 @@
  #include <string.h>
 
  struct syslog_context {
-	LIB3270_LOG_CONTEXT parent;
+	lib3270_log_context parent;
 	HANDLE handle;
  };
 
@@ -104,7 +104,7 @@
  }
 
  struct file_context {
-	LIB3270_LOG_CONTEXT parent;
+	lib3270_log_context parent;
 	FILE *fp;
  };
 
@@ -159,7 +159,7 @@
 	context->parent.filename = (char *) (context+1);
 	strcpy((char *) context->parent.filename,filename);
 
-	hSession->log = (LIB3270_LOG_CONTEXT *) context;
+	hSession->log = (lib3270_log_context *) context;
 
 	return 0;
  }
@@ -179,7 +179,7 @@
 	context->parent.write =  (void *) file_write;
 	context->parent.finalize = (void *) console_finalize;
 
-	hSession->log = (LIB3270_LOG_CONTEXT *) context;
+	hSession->log = (lib3270_log_context *) context;
 
 	return 0;
 

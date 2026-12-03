@@ -23,6 +23,7 @@
  #include <lib3270/log.h>
  #include <lib3270/popup.h>
  #include <lib3270/session.h>
+ #include <lib3270/callbacks.h>
  #include <glib.h>
  #include <glib-object.h>
  #include <lib3270/glib.h>
@@ -249,7 +250,7 @@
 	#error "RPQ_REVISION is not defined, please check your build environment"
 #endif // RPQ_REVISION
 
-	struct lib3270_session_callbacks *cbk = lib3270_get_session_callbacks(self->handler,RPQ_REVISION,sizeof(struct lib3270_session_callbacks));
+	lib3270_session_callbacks *cbk = lib3270_get_session_callbacks(self->handler,RPQ_REVISION,sizeof(lib3270_session_callbacks));
 	if(!cbk) {
 		lib3270_popup_dialog(
 			self->handler, 

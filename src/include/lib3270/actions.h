@@ -25,9 +25,8 @@
  *
  */
 
-#ifndef LIB3270_ACTIONS_H_INCLUDED
-
-#define LIB3270_ACTIONS_H_INCLUDED 1
+#pragma once
+#include <lib3270/properties.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -549,5 +548,3 @@ LIB3270_EXPORT const LIB3270_ACTION * lib3270_get_actions();
 #ifdef __cplusplus
 }
 #endif
-
-#endif // LIB3270_ACTIONS_H_INCLUDED

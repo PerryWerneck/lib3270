@@ -34,6 +34,7 @@
  #include <lib3270/trace.h>
  #include <lib3270/log.h>
  #include <sys/time.h>
+ #include <lib3270/callbacks.h>
 
  // #include <networking.h>
  #include <private/linkedlist.h>
@@ -104,7 +105,7 @@
 	/// @brief Session Identifier.
 	char id;
 
-	struct lib3270_session_callbacks	  cbk;					///< @brief Callback table - Always the first one.
+	lib3270_session_callbacks	  cbk;					///< @brief Callback table - Always the first one.
 
 #ifdef _WIN32
 	HWND hwnd;
@@ -462,10 +463,10 @@
 	unsigned char			  saved_bg;
 
 	// Trace context.
-	LIB3270_TRACE_CONTEXT *trace;
+	lib3270_trace_context *trace;
 
 	// log context.
-	LIB3270_LOG_CONTEXT *log;
+	lib3270_log_context *log;
 
 	struct {
 		unsigned int			host			: 1;	///< @brief Non zero if host requires SSL.

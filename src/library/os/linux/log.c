@@ -34,12 +34,12 @@
  static size_t syslog_instances = 0;
 
  
- static int syslog_write(const H3270 *session, LIB3270_LOG_CONTEXT *context, const char *domain, const char *fmt, va_list args) {
+ static int syslog_write(const H3270 *session, lib3270_log_context *context, const char *domain, const char *fmt, va_list args) {
 	vsyslog(LOG_INFO, fmt, args);
 	return 0;
  }
 
- static void syslog_finalize(const H3270 *session, LIB3270_LOG_CONTEXT *context) {
+ static void syslog_finalize(const H3270 *session, lib3270_log_context *context) {
 	lib3270_free(context);
 
 	if(--syslog_instances == 0) {
@@ -55,11 +55,11 @@
 		openlog(PACKAGE_NAME, LOG_CONS, LOG_USER);
 	}
 
-	LIB3270_LOG_CONTEXT *context = lib3270_new(LIB3270_LOG_CONTEXT);
+	lib3270_log_context *context = lib3270_new(lib3270_log_context);
 	context->filename = "@syslog";
 	context->write = (void *) syslog_write;
 	context->finalize = (void *) syslog_finalize;
-	hSession->log = (LIB3270_LOG_CONTEXT *) context;
+	hSession->log = (lib3270_log_context *) context;
 	
 	return 0;
 
@@ -91,7 +91,7 @@
  }
 
  struct file_context {
-	LIB3270_LOG_CONTEXT parent;
+	lib3270_log_context parent;
 	FILE *fp;
  };
 
@@ -146,7 +146,7 @@
 	context->parent.filename = (char *) (context+1);
 	strcpy((char *) context->parent.filename,filename);
 
-	hSession->log = (LIB3270_LOG_CONTEXT *) context;
+	hSession->log = (lib3270_log_context *) context;
 
 	return 0;
  }
@@ -166,7 +166,7 @@
 	context->parent.write =  (void *) file_write;
 	context->parent.finalize = (void *) console_finalize;
 
-	hSession->log = (LIB3270_LOG_CONTEXT *) context;
+	hSession->log = (lib3270_log_context *) context;
 
 	return 0;
 

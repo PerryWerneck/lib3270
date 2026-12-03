@@ -239,14 +239,14 @@ void update_model_info(H3270 *hSession, unsigned int model, unsigned int cols, u
 	hSession->cbk.update_model(hSession, hSession->model_name,hSession->model_num,rows,cols);
 }
 
-static int send_char(H3270 *hSession, LIB3270_SCREEN_CONTENTS *out,int(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *, void *), void *userdata) {
+static int send_char(H3270 *hSession, lib3270_screen_contents *out,int(*callback)(H3270 *, const lib3270_screen_contents *, void *), void *userdata) {
 	out->row = (out->baddr / ((unsigned short) hSession->view.cols));
 	out->col = (out->baddr % ((unsigned short) hSession->view.cols));
 	out->length = 1;
 	return callback(hSession,out,userdata);
 }
 
-int screen_enumerate_chars(H3270 *hSession, const struct lib3270_charset *charset, int bstart, int bend, int(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *, void *), void *userdata) {
+int screen_enumerate_chars(H3270 *hSession, const struct lib3270_charset *charset, int bstart, int bend, int(*callback)(H3270 *, const lib3270_screen_contents *, void *), void *userdata) {
 
 	int		baddr;
 	int		rc = 0;
@@ -263,7 +263,7 @@ int screen_enumerate_chars(H3270 *hSession, const struct lib3270_charset *charse
 		return EINVAL;
 	}
 
-	LIB3270_SCREEN_CONTENTS out;
+	lib3270_screen_contents out;
 	memset(&out,0,sizeof(out));
 
 	out.fa = get_field_attribute(hSession,bstart);
@@ -324,7 +324,7 @@ int screen_enumerate_chars(H3270 *hSession, const struct lib3270_charset *charse
 
 }
 
-static int send_buffer(H3270 *hSession, LIB3270_SCREEN_CONTENTS *out,int(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *, void *), void *userdata) {
+static int send_buffer(H3270 *hSession, lib3270_screen_contents *out,int(*callback)(H3270 *, const lib3270_screen_contents *, void *), void *userdata) {
 	int rc = 0;
 	if(out->length) {
 		out->row = (out->baddr / ((unsigned short) hSession->view.cols));
@@ -336,7 +336,7 @@ static int send_buffer(H3270 *hSession, LIB3270_SCREEN_CONTENTS *out,int(*callba
 	return rc;
 }
 
-static void add_to_buffer(H3270 *hSession, LIB3270_SCREEN_CONTENTS *out, int baddr, const char *value, void *userdata) {
+static void add_to_buffer(H3270 *hSession, lib3270_screen_contents *out, int baddr, const char *value, void *userdata) {
 
 	size_t len = strlen(value);
 
@@ -350,7 +350,7 @@ static void add_to_buffer(H3270 *hSession, LIB3270_SCREEN_CONTENTS *out, int bad
 
 }
 
-int screen_enumerate_contents(H3270 *hSession, const struct lib3270_charset *charset, int bstart, int bend, int(*callback)(H3270 *, const LIB3270_SCREEN_CONTENTS *, void *), void *userdata) {
+int screen_enumerate_contents(H3270 *hSession, const struct lib3270_charset *charset, int bstart, int bend, int(*callback)(H3270 *, const lib3270_screen_contents *, void *), void *userdata) {
 
 	int		baddr;
 	char 	buffer[LINE_BUFFER_LEN];
@@ -369,7 +369,7 @@ int screen_enumerate_contents(H3270 *hSession, const struct lib3270_charset *cha
 		return EINVAL;
 	}
 
-	LIB3270_SCREEN_CONTENTS out;
+	lib3270_screen_contents out;
 	memset(&out,0,sizeof(out));
 	memset(buffer,0,LINE_BUFFER_LEN);
 
@@ -492,7 +492,7 @@ int screen_enumerate_contents(H3270 *hSession, const struct lib3270_charset *cha
 	return send_buffer(hSession,&out,callback,userdata);
 }
 
-static int do_screen_update(H3270 *hSession, const LIB3270_SCREEN_CONTENTS *out, void *) {
+static int do_screen_update(H3270 *hSession, const lib3270_screen_contents *out, void *) {
 	debug("row=%02d col=%03d |%s|",(int) out->row, (int) out->col, out->asc);
 	hSession->cbk.update_screen(hSession,out);
 	return 0;

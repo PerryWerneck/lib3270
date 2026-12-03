@@ -33,7 +33,7 @@
 #include <private/network.h>
 #include <lib3270/selection.h>
 #include <private/trace.h>
-#include <lib3270/log.h>
+#include <private/log.h>
 #include <sys/stat.h>
 #include <fcntl.h>
 

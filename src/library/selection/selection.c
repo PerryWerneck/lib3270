@@ -29,7 +29,7 @@
 #include <lib3270.h>
 #include <lib3270/session.h>
 #include <lib3270/selection.h>
-#include <lib3270/log.h>
+#include <private/log.h>
 #include <lib3270/memory.h>
 #include <private/3270ds.h>
 #include <private/screen.h>
@@ -76,7 +76,9 @@ static void update_selected_rectangle(H3270 *session) {
 		p[1].col = swp;
 	}
 
-	// TODO: Store addresses of the block changed, then call screen update in the entire block.
+	// Store start/stop of changed block.
+	int update_start = -1;
+	int update_end = 0;
 
 	// First remove unselected areas
 	baddr = 0;
@@ -84,7 +86,10 @@ static void update_selected_rectangle(H3270 *session) {
 		for(col = 0; col < ((int) session->view.cols); col++) {
 			if(!(row >= p[0].row && row <= p[1].row && col >= p[0].col && col <= p[1].col) && (session->text[baddr].attr & LIB3270_ATTR_SELECTED)) {
 				session->text[baddr].attr &= ~LIB3270_ATTR_SELECTED;
-				screen_update_addr(session,baddr);
+				if(update_start == -1) {
+					update_start = baddr;
+				}
+				update_end = baddr;
 			}
 			baddr++;
 		}
@@ -96,10 +101,17 @@ static void update_selected_rectangle(H3270 *session) {
 		for(col = 0; col < ((int) session->view.cols); col++) {
 			if((row >= p[0].row && row <= p[1].row && col >= p[0].col && col <= p[1].col) && !(session->text[baddr].attr & LIB3270_ATTR_SELECTED)) {
 				session->text[baddr].attr |= LIB3270_ATTR_SELECTED;
-				screen_update_addr(session,baddr);
+				if(update_start == -1) {
+					update_start = baddr;
+				}
+				update_end = baddr;
 			}
 			baddr++;
 		}
+	}
+
+	if(update_start != -1) {
+		session->cbk.update_selection(session,update_start,update_end);
 	}
 
 }
@@ -110,20 +122,28 @@ static void update_selected_region(H3270 *session) {
 
 	get_selected_addr(session,&begin,&end);
 
-	// TODO: Store addresses of the block changed, then call screen update in the entire block.
+	// Store start/stop of changed block.
+	int update_start = -1;
+	int update_end = 0;
 
 	// First remove unselected areas
 	for(baddr = 0; baddr < begin; baddr++) {
 		if(session->text[baddr].attr & LIB3270_ATTR_SELECTED) {
 			session->text[baddr].attr &= ~LIB3270_ATTR_SELECTED;
-			screen_update_addr(session,baddr);
+			if(update_start == -1) {
+				update_start = baddr;
+			}
+			update_end = baddr;
 		}
 	}
 
 	for(baddr = end+1; baddr < len; baddr++) {
 		if(session->text[baddr].attr & LIB3270_ATTR_SELECTED) {
 			session->text[baddr].attr &= ~LIB3270_ATTR_SELECTED;
-			screen_update_addr(session,baddr);
+				if(update_start == -1) {
+					update_start = baddr;
+				}
+				update_end = baddr;
 		}
 	}
 
@@ -131,8 +151,15 @@ static void update_selected_region(H3270 *session) {
 	for(baddr = begin; baddr <= end; baddr++) {
 		if(!(session->text[baddr].attr & LIB3270_ATTR_SELECTED)) {
 			session->text[baddr].attr |= LIB3270_ATTR_SELECTED;
-			screen_update_addr(session,baddr);
+			if(update_start == -1) {
+				update_start = baddr;
+			}
+			update_end = baddr;
 		}
+	}
+
+	if(update_start != -1) {
+		session->cbk.update_selection(session,update_start,update_end);
 	}
 
 }
@@ -423,7 +450,9 @@ LIB3270_EXPORT int lib3270_erase_selected(H3270 *hSession) {
 		return 0;
 	}
 
-	// TODO: Store addresses of the block changed, then call screen update in the entire block.
+	// Store start/stop of changed block.
+	int update_start = -1;
+	int update_end = 0;
 
 	unsigned int baddr = 0;
 	unsigned char fa = 0;
@@ -437,8 +466,15 @@ LIB3270_EXPORT int lib3270_erase_selected(H3270 *hSession) {
 			hSession->text[baddr].chr = " ";
 			hSession->ea_buf[baddr].cc = EBC_null;
 			hSession->ea_buf[baddr].cs = 0;
-			screen_update_addr(hSession,baddr);
+			if(update_start == -1) {
+				update_start = baddr;
+			}
+			update_end = baddr;
 		}
+	}
+
+	if(update_start != -1) {
+		hSession->cbk.update_selection(hSession,update_start,update_end);
 	}
 
 	return -1;

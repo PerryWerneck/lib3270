@@ -27,7 +27,7 @@
 
  #include <config.h>
  #include <lib3270.h>
- #include <lib3270/log.h>
+ #include <private/log.h>
  #include <private/network.h>
  #include <private/intl.h>
  #include <private/trace.h>

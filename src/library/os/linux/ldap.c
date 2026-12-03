@@ -35,7 +35,7 @@
 
 #include <internals.h>
 #include <lib3270.h>
-#include <lib3270/log.h>
+#include <private/log.h>
 #include <lib3270/trace.h>
 #include <openssl/x509.h>
 // #include <networking.h>

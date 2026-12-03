@@ -36,7 +36,7 @@
 
  #include <lib3270.h>
  #include <private/mainloop.h>
- #include <lib3270/log.h>
+ #include <private/log.h>
  #include <lib3270/popup.h>
  #include <private/trace.h>
  #include <lib3270/memory.h>

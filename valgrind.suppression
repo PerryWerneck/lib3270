@@ -25,7 +25,7 @@
    fun:calc_attrs
    fun:screen_update
    fun:screen_disp
-   fun:lib3270_screen_testpattern
+   fun:lib3270_screen_load_pattern
    fun:test_charset
    fun:main
 }

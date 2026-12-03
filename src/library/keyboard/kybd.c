@@ -42,7 +42,7 @@ struct ta;
 #include <lib3270/memory.h>
 #include <lib3270/trace.h>
 #include <lib3270/selection.h>
-#include <lib3270/log.h>
+#include <private/log.h>
 #include <lib3270/toggle.h>
 #include <private/ctlr.h>
 #include <stdlib.h>

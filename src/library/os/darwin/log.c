@@ -32,7 +32,7 @@
 #include <stdarg.h>
 #include <config.h>
 #include <lib3270.h>
-#include <lib3270/log.h>
+#include <private/log.h>
 
 #ifdef HAVE_SYSLOG
 #include <syslog.h>

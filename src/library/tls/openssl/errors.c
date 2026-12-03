@@ -28,7 +28,7 @@
  #include <config.h>
  #include <lib3270/defs.h>
  #include <lib3270/memory.h>
- #include <lib3270/log.h>
+ #include <private/log.h>
  #include <private/intl.h>
  #include <private/openssl.h>
  #include <openssl/err.h>

@@ -36,7 +36,7 @@
 #include <config.h>
 #include <internals.h>
 #include <lib3270/toggle.h>
-#include <lib3270/log.h>
+#include <private/log.h>
 #include <private/toggle.h>
 
 #include <errno.h>

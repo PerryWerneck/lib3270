@@ -35,7 +35,7 @@
 #include <internals.h>
 
 #include <lib3270.h>
-#include <lib3270/log.h>
+#include <private/log.h>
 
 #if defined(HAVE_LIBCURL)
 LIB3270_INTERNAL char * lib3270_url_get_using_curl(H3270 *hSession, const char *u, const char **error);

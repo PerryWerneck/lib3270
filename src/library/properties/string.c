@@ -32,7 +32,7 @@
 #include <lib3270.h>
 #include <lib3270/properties.h>
 #include <lib3270/keyboard.h>
-#include <lib3270/log.h>
+#include <private/log.h>
 #include <lib3270/ssl.h>
 #include <lib3270/trace.h>
 #include <lib3270/memory.h>

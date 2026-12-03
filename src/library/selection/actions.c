@@ -22,7 +22,7 @@
 #include <lib3270/actions.h>
 #include <lib3270/session.h>
 #include <lib3270/selection.h>
-#include <lib3270/log.h>
+#include <private/log.h>
 #include <lib3270/trace.h>
 #include <lib3270/toggle.h>
 #include <private/3270ds.h>
@@ -47,7 +47,6 @@ LIB3270_EXPORT int lib3270_unselect(H3270 *hSession) {
 					start = baddr;
 				}
 				end = baddr;
-				screen_update_addr(hSession,baddr);
 			}
 		}
 

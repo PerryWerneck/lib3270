@@ -27,7 +27,7 @@
 #include <internals.h>
 #include <sys/time.h>
 #include <sys/types.h>
-#include <lib3270/log.h>
+#include <private/log.h>
 
 #define TN	(timeout_t *)NULL
 

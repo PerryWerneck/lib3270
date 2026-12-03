@@ -25,7 +25,7 @@
  #include <lib3270/defs.h>
  #include <lib3270/trace.h>
  #include <lib3270/memory.h>
- #include <lib3270/log.h>
+ #include <private/log.h>
  #include <private/session.h>
  #include <private/intl.h>
  #include <private/linkedlist.h>

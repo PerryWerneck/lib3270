@@ -48,7 +48,7 @@
 #include <private/screen.h>
 #include <private/util.h>
 
-#include <lib3270/log.h>
+#include <private/log.h>
 #include <lib3270/trace.h>
 #include <poll.h>
 

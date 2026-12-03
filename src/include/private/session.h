@@ -548,16 +548,3 @@
 	return session->charset.ebc2ld(session->charset.context, ebc);
  }
 
- /// @brief Notify the screen that the character at given address has changed.
- /// @param hSession The session handle.
- /// @param baddr The address of the character that has changed.
- __attribute__((always_inline)) inline void screen_update_addr(H3270 *hSession, int baddr) {
-	hSession->cbk.update(
-		hSession,
-		baddr,
-		hSession->ea_buf[baddr].cs,
-		hSession->text[baddr].chr,
-		hSession->text[baddr].attr,
-		baddr == hSession->cursor_addr
-	);
- }

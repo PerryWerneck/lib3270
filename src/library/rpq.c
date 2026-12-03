@@ -67,7 +67,7 @@
 #include <private/util.h>
 #include "sf.h"
 
-#include <lib3270/log.h>
+#include <private/log.h>
 
 /* Statics */
 static Boolean select_rpq_terms(H3270 *hSession);

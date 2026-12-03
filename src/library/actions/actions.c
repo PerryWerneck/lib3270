@@ -18,7 +18,7 @@
  */
 
 #include <internals.h>
-#include <lib3270/log.h>
+#include <private/log.h>
 #include <private/trace.h>
 #include <lib3270/actions.h>
 #include <private/util.h>

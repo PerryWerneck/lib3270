@@ -37,7 +37,7 @@
 #include <private/host.h>
 #include <private/status.h>
 #include <errno.h>
-#include <lib3270/log.h>
+#include <private/log.h>
 #include <lib3270/trace.h>
 #include <lib3270/toggle.h>
 #include <lib3270/ssl.h>

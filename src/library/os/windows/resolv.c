@@ -27,7 +27,7 @@
  #include <windows.h>
 
  #include <private/intl.h>
- #include <lib3270/log.h>
+ #include <private/log.h>
  #include <lib3270/popup.h>
  #include <lib3270/memory.h>
  #include <private/trace.h>

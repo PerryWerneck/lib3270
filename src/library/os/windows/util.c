@@ -56,7 +56,7 @@
 	#define ICONV_CONST
 #endif // ICONV_CONST
 
-#include <lib3270/log.h>
+#include <private/log.h>
 
 #define my_isspace(c)	isspace((unsigned char)c)
 

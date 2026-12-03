@@ -45,7 +45,7 @@
 #include "telnetc.h"
 #include <private/trace.h>
 #include <private/util.h>
-#include <lib3270/log.h>
+#include <private/log.h>
 
 #include <errno.h>
 

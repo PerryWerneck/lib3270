@@ -28,7 +28,7 @@
 
 #include <config.h>
 #include <lib3270/charset.h>
-#include <lib3270/log.h>
+#include <private/log.h>
 #include <lib3270/trace.h>
 #include <private/session.h>
 #include <X11keysym.h>

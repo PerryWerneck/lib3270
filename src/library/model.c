@@ -38,7 +38,7 @@
 #include <private/ctlr.h>
 #include <private/popup.h>
 #include <lib3270/trace.h>
-#include <lib3270/log.h>
+#include <private/log.h>
 #include <lib3270/properties.h>
 #include <lib3270/memory.h>
 #include <private/session.h>

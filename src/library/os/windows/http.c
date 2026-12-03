@@ -39,7 +39,7 @@
 #include <config.h>
 #include <internals.h>
 #include <lib3270/os.h>
-#include <lib3270/log.h>
+#include <private/log.h>
 #include <lib3270/trace.h>
 #include <winhttp.h>
 #include <private/util.h>

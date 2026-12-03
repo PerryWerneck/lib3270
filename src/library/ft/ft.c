@@ -29,7 +29,7 @@
 #include <lib3270.h>
 #include <private/filetransfer.h>
 #include <lib3270/memory.h>
-#include <lib3270/log.h>
+#include <private/log.h>
 
 #include <internals.h>
 #include <lib3270/trace.h>

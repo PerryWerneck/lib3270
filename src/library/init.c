@@ -50,7 +50,7 @@
 #include "winversc.h"
 #endif // _WIN32
 
-#include <lib3270/log.h>
+#include <private/log.h>
 #include <internals.h>
 
 #include <private/intl.h>

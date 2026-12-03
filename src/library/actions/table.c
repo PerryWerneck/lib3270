@@ -36,10 +36,11 @@
 #include <lib3270/trace.h>
 #include <lib3270/actions.h>
 #include <lib3270/toggle.h>
-#include <lib3270/log.h>
+#include <private/log.h>
 #include <lib3270/selection.h>
 #include <lib3270/screen.h>
 #include <lib3270/cursor.h>
+#include <lib3270/screen.h>
 
 /*---[ Implement ]------------------------------------------------------------------------------------------------------------*/
 
@@ -752,7 +753,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.icon = NULL,
 			.label = N_("Test pattern"),
 			.summary = N_("Show test pattern"),
-			.activate = lib3270_screen_testpattern,
+			.activate = lib3270_screen_load_pattern,
 
 			.group = LIB3270_ACTION_GROUP_OFFLINE,
 			.activatable = lib3270_is_disconnected

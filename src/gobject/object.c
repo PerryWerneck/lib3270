@@ -45,7 +45,7 @@
  #include <private/gobject.h>
  #include <lib3270.h>
  #include <lib3270/properties.h>
- #include <lib3270/log.h>
+ #include <private/log.h>
  #include <lib3270/session.h>
  #include <lib3270/ssl.h>
  #include <glib-object.h>

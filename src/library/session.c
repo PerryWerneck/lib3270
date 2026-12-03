@@ -52,7 +52,7 @@
 #include <private/3270ds.h>
 #include <private/popup.h>
 #include <lib3270/trace.h>
-#include <lib3270/log.h>
+#include <private/log.h>
 #include <lib3270/properties.h>
 #include <private/mainloop.h>
 
@@ -280,7 +280,6 @@ void lib3270_reset_callbacks(H3270 *hSession) {
 	#pragma GCC diagnostic ignored "-Wincompatible-pointer-types"
 
 	hSession->cbk.update_viewsize		= nop_void;
-	hSession->cbk.update 				= nop_void;
 	hSession->cbk.update_connect		= nop_void;
 	hSession->cbk.update_model			= nop_void;
 	hSession->cbk.update_toggle			= nop_void;

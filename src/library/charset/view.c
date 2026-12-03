@@ -37,7 +37,7 @@
 
 #include <internals.h>
 #include <lib3270/charset.h>
-#include <lib3270/log.h>
+#include <private/log.h>
 #include <private/trace.h>
 
 /*---[ Implement ]------------------------------------------------------------------------------------------------------------*/

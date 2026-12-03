@@ -39,7 +39,7 @@
 #include <internals.h>
 
 #include <lib3270.h>
-#include <lib3270/log.h>
+#include <private/log.h>
 
 LIB3270_INTERNAL char * lib3270_url_get_using_ldap(H3270 *hSession, const char *u, const char **error);
 LIB3270_INTERNAL char * lib3270_url_get_using_http(H3270 *hSession, const char *url, const char **error);

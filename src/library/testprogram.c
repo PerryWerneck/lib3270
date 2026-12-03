@@ -69,7 +69,7 @@
 // 		return rc;
 // 	}
 
-// 	lib3270_screen_testpattern(hSession);
+// 	lib3270_screen_load_pattern(hSession);
 
 // 	unsigned int cols = lib3270_screen_get_width(hSession);
 
@@ -93,7 +93,7 @@
 
 	printf("\n------------------------- Testing charset: %s\n",lib3270_get_display_charset(hSession));
 
-	lib3270_screen_testpattern(hSession);
+	lib3270_screen_load_pattern(hSession);
 	unsigned int cols = lib3270_screen_get_width(hSession);
 
 	for(unsigned int row = 0; row < lib3270_screen_get_height(hSession); row++) {
@@ -194,7 +194,7 @@
  #include <lib3270/session.h>
  #include <private/session.h>
  #include <lib3270/trace.h>
- #include <lib3270/log.h>
+ #include <private/log.h>
  #include <private/network.h>
  #include <stdio.h>
  #include <getopt.h>
@@ -297,7 +297,7 @@
 #include <lib3270/actions.h>
 #include <lib3270/trace.h>
 #include <lib3270/toggle.h>
-#include <lib3270/log.h>
+#include <private/log.h>
 #include <lib3270/properties.h>
 #include <lib3270/charset.h>
 #include <stdio.h>

@@ -28,6 +28,12 @@
  #include <sys/stat.h>
  #include <string.h>
 
+ struct _lib3270_log_context {
+	const char *filename;
+	int (*write)(const H3270 *session, struct _lib3270_log_context *context, const char *domain, const char *fmt, va_list args);
+	void (*finalize)(const H3270 *session, struct _lib3270_log_context *context);
+ };
+
  struct syslog_context {
 	lib3270_log_context parent;
 	HANDLE handle;

@@ -24,19 +24,7 @@
 extern "C" {
 #endif
 
-typedef struct _lib3270_log_context {
-	const char *filename;
-	int (*write)(const H3270 *session, struct _lib3270_log_context *context, const char *domain, const char *fmt, va_list args);
-	void (*finalize)(const H3270 *session, struct _lib3270_log_context *context);
-} lib3270_log_context;
-
-typedef struct _lib3270_trace_context {
-	const char *filename;
-	int (*write)(const H3270 *session, struct _lib3270_trace_context *context, const char *fmt, va_list args);
-	void (*finalize)(const H3270 *session, struct _lib3270_trace_context *context);
-} lib3270_trace_context;
-
-/// @brief Creates an empty TN3270 session.
+/// @brief Creates a TN3270 session.
 /// @param model			Terminal model (NULL for default).
 /// @param gui				If non zero use defaults for graphical interfaces.
 /// @param display_charset	The display charset (NULL for default).
@@ -44,15 +32,11 @@ typedef struct _lib3270_trace_context {
 /// @return Handle of the new session (release it with lib3270_session_free to avoid memory leaks).
 LIB3270_EXPORT H3270 * lib3270_session_new(const char *model, int gui, const char *display_charset, const char *host_charset);
 
-LIB3270_EXPORT void lib3270_autoptr_cleanup_H3270(H3270 **ptr);
+/// @brief Closes a TN3270 session releasing resources.
+/// @param hSession handle of the session to close.
+LIB3270_EXPORT void lib3270_session_free(H3270 *hSession);
 
-/**
- * @brief Closes a TN3270 session releasing resources.
- *
- * @param h handle of the session to close.
- *
- */
-LIB3270_EXPORT void lib3270_session_free(H3270 *h);
+LIB3270_EXPORT void lib3270_autoptr_cleanup_H3270(H3270 **ptr);
 
 #ifdef __cplusplus
 }

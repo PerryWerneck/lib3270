@@ -479,7 +479,8 @@
 		"ssl-state",
 		"has-selection",
 		"program-message",
-		"can-paste-next"
+		"can-paste-next",
+		"cursor_address"
 	};
 
 	debug("---> Installing property %s with id %u",pspec->name,property_id);

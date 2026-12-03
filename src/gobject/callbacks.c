@@ -177,6 +177,10 @@
  static void nop_void() {
  }
 
+ static	void cursor_move(Tn3270Session *session, unsigned short, unsigned short) {
+	notify(session,TN3270_SESSION_GET_CLASS(session)->properties.specs[TN3270_SESSION_PROPERTY_CURSOR_ADDRESS]);
+ }
+
  void tn3270_session_class_setup_callbacks(Tn3270SessionClass *klass)
  {
  	klass->toggle_changed = toggle_changed;
@@ -185,6 +189,7 @@
  	klass->url_changed = url_changed;
  	klass->model_changed = model_changed;
  	klass->ssl_changed = ssl_changed;
+	klass->cursor_move = cursor_move;
 	klass->set_timer = set_timer;
 	klass->changed = (void *) nop_void;
 	klass->selection_changed = selection_changed;

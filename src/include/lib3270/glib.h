@@ -56,6 +56,7 @@ G_DECLARE_DERIVABLE_TYPE (Tn3270Session, tn3270_session, TN3270, SESSION, GObjec
  * @TN3270_SESSION_PROPERTY_HAS_SELECTION: The screen selection.
  * @TN3270_SESSION_PROPERTY_PROGRAM_MESSAGE: The program message shown in the OIA.
  * @TN3270_SESSION_PROPERTY_CAN_PASTE_NEXT: Whether the next paste is allowed.
+ * @TN3270_SESSION_PROPERTY_CURSOR_POSITION: The cursor position.
  * @TN3270_SESSION_PROPERTY_COUNT: Number of built-in properties.
  *
  * Identifiers for the built-in #Tn3270Session properties.
@@ -70,6 +71,7 @@ enum Tn3270SessionProperties {
 	TN3270_SESSION_PROPERTY_HAS_SELECTION,
 	TN3270_SESSION_PROPERTY_PROGRAM_MESSAGE,
 	TN3270_SESSION_PROPERTY_CAN_PASTE_NEXT,
+	TN3270_SESSION_PROPERTY_CURSOR_ADDRESS,
 
 	TN3270_SESSION_PROPERTY_COUNT
 };
@@ -134,6 +136,7 @@ struct _Tn3270SessionClass {
 	void (*display)(Tn3270Session *session);
 	void (*erase)(Tn3270Session *session);
 	void (*changed)(Tn3270Session *session, int offset, int len);
+	void (*cursor_move)(Tn3270Session *session, unsigned short row, unsigned short col);
 
 	void (*set_timer)(Tn3270Session *session, gboolean busy);
 	void (*ring_bell)(Tn3270Session *session, int id);

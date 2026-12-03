@@ -285,7 +285,7 @@ void lib3270_reset_callbacks(H3270 *hSession) {
 	hSession->cbk.update_model			= nop_void;
 	hSession->cbk.update_toggle			= nop_void;
 	hSession->cbk.update_screen			= nop_void;
-	hSession->cbk.update_cursor			= nop_void;
+	hSession->cbk.cursor_move			= nop_void;
 	hSession->cbk.set_selection 		= nop_void;
 	hSession->cbk.ctlr_done				= nop_void;
 	hSession->cbk.changed				= nop_void;

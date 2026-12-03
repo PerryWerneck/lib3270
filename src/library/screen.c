@@ -645,22 +645,15 @@ LIB3270_EXPORT int lib3270_set_cursor_position(H3270 *hSession, unsigned int row
 	return lib3270_set_cursor_address(hSession,baddr);
 }
 
-/// @brief Move cursor to a new position.
-/// @see lib3270_set_cursor_address
-/// @param hSession	TN3270 session.
-/// @param baddr New cursor position.
-/// @return Old cursor position.
 int cursor_move(H3270 *hSession, int baddr) {
 	int ret = hSession->cursor_addr;
 
 	if(ret != baddr && baddr >= 0) {
 		hSession->cursor_addr = baddr;
-		hSession->cbk.update_cursor(
+		hSession->cbk.cursor_move(
 		    hSession,
 		    (unsigned short) (baddr/hSession->view.cols),
-		    (unsigned short) (baddr%hSession->view.cols),
-		    hSession->text[baddr].chr,
-		    hSession->text[baddr].attr
+		    (unsigned short) (baddr%hSession->view.cols)
 		);
 	}
 

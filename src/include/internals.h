@@ -235,20 +235,17 @@ struct lib3270_state_callback {
 LIB3270_INTERNAL HANDLE hModule;
 #endif // _WIN32
 
-/* Library internal calls */
+// Library internal calls
 LIB3270_INTERNAL int	key_ACharacter(H3270 *hSession, unsigned char c, enum keytype keytype, enum iaction cause,Boolean *skipped);
+
+/// @brief Move cursor to a new position.
+/// @see lib3270_set_cursor_address
+/// @param hSession	TN3270 session.
+/// @param baddr New cursor position.
+/// @return Old cursor position.
 LIB3270_INTERNAL int	cursor_move(H3270 *session, int baddr);
 
-// LIB3270_INTERNAL void	toggle_rectselect(H3270 *session, const struct lib3270_toggle *t, LIB3270_TOGGLE_TYPE tt);
-// LIB3270_INTERNAL void	remove_input_calls(H3270 *session);
-
-// LIB3270_INTERNAL int	lib3270_sock_send(H3270 *hSession, unsigned const char *buf, int len);
-
-// LIB3270_INTERNAL int	lib3270_default_event_dispatcher(H3270 *hSession, int block);
-
 LIB3270_INTERNAL int 	do_select(H3270 *h, unsigned int start, unsigned int end, unsigned int rect);
-
-// LIB3270_INTERNAL void	connection_failed(H3270 *hSession, const char *message);
 
 /**
  * @brief Activate auto-reconnect timer.

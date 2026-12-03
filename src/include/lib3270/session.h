@@ -85,8 +85,10 @@ struct lib3270_session_callbacks {
 	void (*display)(H3270 *session);
 	void (*set_width)(H3270 *session, int width);
 
+	void (*cursor_move)(H3270 *session, unsigned short row, unsigned short col);
+	void (*cursor)(H3270 *session, LIB3270_POINTER id);
+
 	void (*update_screen)(H3270 *session, const LIB3270_SCREEN_CONTENTS *out);
-	void (*update_cursor)(H3270 *session, unsigned short row, unsigned short col, const char *asc, unsigned short attr);
 	void (*update_oia)(H3270 *session, LIB3270_FLAG id, unsigned char on);
 	void (*update_toggle)(H3270 *session, LIB3270_TOGGLE_ID ix, unsigned char value, LIB3270_TOGGLE_TYPE reason, const char *name);
 	void (*update_luname)(H3270 *session, const char *name);
@@ -101,7 +103,6 @@ struct lib3270_session_callbacks {
 	void (*erase)(H3270 *session);
 	void (*suspend)(H3270 *session);
 	void (*resume)(H3270 *session);
-	void (*cursor)(H3270 *session, LIB3270_POINTER id);
 	void (*set_selection)(H3270 *session, unsigned char on);
 	void (*ctlr_done)(H3270 *session);
 	void (*autostart)(H3270 *session);

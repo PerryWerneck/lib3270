@@ -69,7 +69,7 @@
 // 		return rc;
 // 	}
 
-// 	lib3270_testpattern(hSession);
+// 	lib3270_screen_testpattern(hSession);
 
 // 	unsigned int cols = lib3270_screen_get_width(hSession);
 
@@ -93,7 +93,7 @@
 
 	printf("\n------------------------- Testing charset: %s\n",lib3270_get_display_charset(hSession));
 
-	lib3270_testpattern(hSession);
+	lib3270_screen_testpattern(hSession);
 	unsigned int cols = lib3270_screen_get_width(hSession);
 
 	for(unsigned int row = 0; row < lib3270_screen_get_height(hSession); row++) {

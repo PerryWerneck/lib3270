@@ -41,6 +41,7 @@
 #include <private/ansi.h>
 #include <private/status.h>
 #include <private/3270ds.h>
+#include <private/screen.h>
 
 /*---[ Prototipes ]---------------------------------------------------------------------------------*/
 
@@ -122,10 +123,13 @@ LIB3270_EXPORT int lib3270_cursor_move(H3270 *hSession, short rows, short cols, 
 		}
 
 	} else if(hSession->selected && !lib3270_get_toggle(hSession,LIB3270_TOGGLE_KEEP_SELECTED)) {
+
 		lib3270_unselect(hSession);
+
 	}
 
 	if(saved_cursor != hSession->cursor_addr) {
+
 		hSession->cbk.cursor_move(
 		    hSession,
 		    (unsigned short) (hSession->cursor_addr/hSession->view.cols),

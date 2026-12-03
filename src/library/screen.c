@@ -43,6 +43,7 @@
 #include <lib3270/contents.h>
 #include <private/session.h>
 #include <private/charset.h>
+#include <lib3270/screen.h>
 
 #if defined(_WIN32)
 #include <windows.h>
@@ -733,7 +734,12 @@ static void status_3270_mode(H3270 *hSession, int GNUC_UNUSED(ignored), void GNU
 
 }
 
-LIB3270_EXPORT int lib3270_testpattern(H3270 *hSession) {
+LIB3270_EXPORT int lib3270_screen_display(H3270 *hSession) {
+	hSession->cbk.display(hSession);
+	return 0;
+}
+
+LIB3270_EXPORT int lib3270_screen_testpattern(H3270 *hSession) {
 	static const unsigned char text_pat[] = {
 		// Latin-1 chars
 		0x48, 0x68, 0x45, 0x51, 0x55, 0xce, 0xde, 0x46, 0xcf, 0x65, 0x71, 0x75, 0xee, 0xfe, 0x66, 0xef,

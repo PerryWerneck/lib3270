@@ -752,7 +752,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.icon = NULL,
 			.label = N_("Test pattern"),
 			.summary = N_("Show test pattern"),
-			.activate = lib3270_testpattern,
+			.activate = lib3270_screen_testpattern,
 
 			.group = LIB3270_ACTION_GROUP_OFFLINE,
 			.activatable = lib3270_is_disconnected

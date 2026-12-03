@@ -35,6 +35,10 @@ typedef struct _lib3270_screen_contents {
 	const char *asc;
 } lib3270_screen_contents;
 
+/// Display screen contents.
+/// @param hSession The TN3270 Session.
+LIB3270_EXPORT int lib3270_screen_display(H3270 *hSession);
+
 /// Get current screen size.
 ///
 /// Get the size of the terminal in rows/cols; this value can differ from
@@ -65,6 +69,16 @@ LIB3270_EXPORT unsigned int lib3270_screen_get_height(const H3270 *h);
 LIB3270_EXPORT unsigned int lib3270_screen_get_max_height(const H3270 *h);
 
 LIB3270_EXPORT unsigned int lib3270_screen_get_length(const H3270 *h);
+
+///
+/// @brief Show test pattern.
+///
+/// @param hSession	TN3270 Session handle.
+///
+/// @return 0 if Ok, non zero if not (sets errno)
+/// @retval EINVAL Invalid session handle
+/// @retval EISCONN Session is online
+LIB3270_EXPORT int lib3270_screen_testpattern(H3270 *hSession);
 
 #ifdef __cplusplus
 }

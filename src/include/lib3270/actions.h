@@ -516,17 +516,6 @@ LIB3270_EXPORT int lib3270_sysreq(H3270 *hSession);
  * @return 0 if Ok, non zero if not (sets errno)
  *
  */
-LIB3270_EXPORT int lib3270_testpattern(H3270 *hSession);
-
-/**
- *
- * @brief
- *
- * @param hSession	TN3270 Session handle.
- *
- * @return 0 if Ok, non zero if not (sets errno)
- *
- */
 LIB3270_EXPORT int lib3270_charsettable(H3270 *hSession);
 
 /**

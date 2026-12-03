@@ -55,7 +55,15 @@
  typedef struct _lib3270_poll_context LIB3270_POLL_CONTEXT;
  typedef struct _lib3270_charset_context LIB3270_CHARSET_CONTEXT;
  typedef struct _lib3270_remap_char LIB3270_REMAP_CHAR;
+ typedef struct _lib3270_trace_context lib3270_trace_context;
+ typedef struct _lib3270_log_context lib3270_log_context;
  
+ struct _lib3270_log_context {
+	const char *filename;
+	int (*write)(const H3270 *session, struct _lib3270_log_context *context, const char *domain, const char *fmt, va_list args);
+	void (*finalize)(const H3270 *session, struct _lib3270_log_context *context);
+ };
+
  struct lib3270_text {
 	const char *chr;		///< @brief ASCII character
 	unsigned short attr;	///< @brief Converted character attribute (color & etc)

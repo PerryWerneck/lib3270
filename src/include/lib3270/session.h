@@ -36,6 +36,16 @@ LIB3270_EXPORT H3270 * lib3270_session_new(const char *model, int gui, const cha
 /// @param hSession handle of the session to close.
 LIB3270_EXPORT void lib3270_session_free(H3270 *hSession);
 
+/// @brief Associate user data with 3270 session.
+/// @param hSession The session handle.
+/// @param ptr The pointer to store in the session. This pointer will be returned by lib3270_session_get_userdata.
+LIB3270_EXPORT void lib3270_session_set_userdata(H3270 *hSession, void *ptr);
+
+/// @brief Get associated user data.
+/// @param hSession The session handle.
+/// @return The pointer previously set by lib3270_session_set_userdata or NULL if not set.
+LIB3270_EXPORT void * lib3270_session_get_userdata(H3270 *hSession);
+
 LIB3270_EXPORT void lib3270_autoptr_cleanup_H3270(H3270 **ptr);
 
 #ifdef __cplusplus

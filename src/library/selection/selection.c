@@ -428,7 +428,7 @@ LIB3270_EXPORT int lib3270_erase_selected(H3270 *hSession) {
 	unsigned int baddr = 0;
 	unsigned char fa = 0;
 
-	for(baddr = 0; baddr < lib3270_get_length(hSession); baddr++) {
+	for(baddr = 0; baddr < lib3270_screen_get_length(hSession); baddr++) {
 		if(hSession->ea_buf[baddr].fa) {
 			fa = hSession->ea_buf[baddr].fa;
 		}

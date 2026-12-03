@@ -19,6 +19,7 @@
 
 #pragma once
 #include <lib3270/defs.h>
+#include <lib3270.h>	// for LIB3270_DIRECTION
 
 #ifdef __cplusplus
 extern "C" {
@@ -34,6 +35,36 @@ typedef struct _lib3270_screen_contents {
 	const char *asc;
 } lib3270_screen_contents;
 
+/// Get current screen size.
+///
+/// Get the size of the terminal in rows/cols; this value can differ from
+/// the model if there's an active "altscreen" with diferent size.
+///
+/// @param h	Handle of the desired session.
+/// @param r Pointer to screen rows.
+/// @param c Pointer to screen columns.
+LIB3270_EXPORT void lib3270_screen_get_size(const H3270 *h, unsigned int *r, unsigned int *c);
+
+/// Get current screen width in columns.
+///
+/// @param h	Handle of the desired session.
+///
+/// @return screen width.
+LIB3270_EXPORT unsigned int lib3270_screen_get_width(const H3270 *h);
+
+LIB3270_EXPORT unsigned int lib3270_screen_get_max_width(const H3270 *h);
+
+///
+/// Get current screen width in rows.
+///
+/// @param h	Handle of the desired session.
+///
+/// @return screen rows.
+LIB3270_EXPORT unsigned int lib3270_screen_get_height(const H3270 *h);
+
+LIB3270_EXPORT unsigned int lib3270_screen_get_max_height(const H3270 *h);
+
+LIB3270_EXPORT unsigned int lib3270_screen_get_length(const H3270 *h);
 
 #ifdef __cplusplus
 }

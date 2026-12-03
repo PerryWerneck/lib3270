@@ -301,45 +301,6 @@ typedef enum _lib3270_state {
 } LIB3270_STATE;
 
 /**
- * Get current screen size.
- *
- * Get the size of the terminal in rows/cols; this value can differ from
- * the model if there's an active "altscreen" with diferent size.
- *
- * @param h	Handle of the desired session.
- * @param r Pointer to screen rows.
- * @param c Pointer to screen columns.
- *
- */
-LIB3270_EXPORT void lib3270_get_screen_size(const H3270 *h, unsigned int *r, unsigned int *c);
-
-/**
- * Get current screen width in columns.
- *
- * @param h	Handle of the desired session.
- *
- * @return screen width.
- *
- */
-LIB3270_EXPORT unsigned int lib3270_get_width(const H3270 *h);
-
-LIB3270_EXPORT unsigned int lib3270_get_max_width(const H3270 *h);
-
-/**
- * Get current screen width in rows.
- *
- * @param h	Handle of the desired session.
- *
- * @return screen rows.
- *
- */
-LIB3270_EXPORT unsigned int lib3270_get_height(const H3270 *h);
-
-LIB3270_EXPORT unsigned int lib3270_get_max_height(const H3270 *h);
-
-LIB3270_EXPORT unsigned int lib3270_get_length(const H3270 *h);
-
-/**
  * @brief Register a function interested in a state change.
  *
  * @param hSession	Session handle.
@@ -593,76 +554,6 @@ LIB3270_EXPORT int lib3270_set_string_at_address(H3270 *hSession, int baddr, con
 LIB3270_EXPORT int lib3270_input_string(H3270 *hSession, const unsigned char *str, int length);
 
 /**
- * @brief Move cursor to a new position.
- *
- * @see lib3270_set_cursor_position
- *
- * @param hSession	TN3270 session.
- * @param baddr		New cursor position.
- *
- * @return Old cursor address or negative in case of error (sets errno).
- *
- * @retval -EOVERFLOW	The address is beyond the screen length.
- * @retval -ENOTCONN	Disconnected from host.
- *
- */
-LIB3270_EXPORT int lib3270_set_cursor_address(H3270 *hSession, int baddr);
-
-/**
- * @brief Set cursor position.
- *
- * @param h		Session handle.
- * @param row	New cursor row.
- * @param col	New cursor col.
- *
- * @return Old cursor address or negative in case of error (sets errno).
- *
- * @retval -EOVERFLOW	The address is beyond the screen length.
- * @retval -ENOTCONN	Disconnected from host.
- */
-LIB3270_EXPORT int lib3270_set_cursor_position(H3270 *h, unsigned int row, unsigned int col);
-
-/**
- * @brief Get cursor address.
- *
- * @param hSession Session handle.
- *
- * @return Cursor address or negative if invalid (sets errno).
- *
- * @retval -ENOTCONN	Disconnected from host.
- * @retval -EINVAL		Invalid session handle.
- * @retval -1			Unexpected error.
- *
- */
-LIB3270_EXPORT int lib3270_get_cursor_address(const H3270 *hSession);
-
-/**
- * @brief Get row/col of the current cursor position.
- *
- * @param hSession	Session handler.
- * @param row		Pointer for current cursor row.
- * @param col		Pointer for current cursor column.
- *
- * @return 0 if ok, error code if not (sets errno).
- *
- * @retval EINVAL	Invalid session.
- * @retval ENOTCONN	Not connected to host.
- *
- */
-LIB3270_EXPORT int lib3270_get_cursor_position(const H3270 *hSession, unsigned short *row, unsigned short *col);
-
-/**
- * @brief Move cursor
- *
- * @param h		Session handle.
- * @param dir	Direction to move
- * @param sel	Non zero to move and selected to the current cursor position
- *
- * @return 0 if the movement can be done, non zero if failed.
- */
-LIB3270_EXPORT int lib3270_move_cursor(H3270 *h, LIB3270_DIRECTION dir, unsigned char sel);
-
-/**
  * @brief Default print operation.
  *
  * If the terminal has selected area print them, if not, print all contents.
@@ -730,18 +621,6 @@ LIB3270_EXPORT int lib3270_save_copy(H3270 *hSession, const char *filename);
 LIB3270_EXPORT int lib3270_load(H3270 *hSession, const char *filename);
 
 /**
- * @brief Get buffer contents.
- *
- * @param h		Session handle.
- * @param first	First element to get.
- * @param last	Last element to get.
- * @param chr	Pointer to buffer which will receive the read chars.
- * @param attr	Pointer to buffer which will receive the chars attributes.
- *
- */
-// LIB3270_EXPORT int lib3270_get_contents(H3270 *h, int first, int last, unsigned char *chr, unsigned short *attr);
-
-/**
  * @brief Get program message.
  *
  * @see LIB3270_MESSAGE
@@ -806,18 +685,6 @@ LIB3270_EXPORT int lib3270_is_ready(const H3270 *h);
 LIB3270_EXPORT int lib3270_is_secure(const H3270 *h);
 
 LIB3270_EXPORT LIB3270_MESSAGE		lib3270_get_lock_status(const H3270 *h);
-
-/**
- * @brief Associate user data with 3270 session.
- *
- */
-LIB3270_EXPORT void lib3270_set_user_data(H3270 *h, void *ptr);
-
-/**
- * @brief Get associated user data.
- *
- */
-LIB3270_EXPORT void * lib3270_get_user_data(H3270 *h);
 
 /**
  * @brief Wait for "N" seconds keeping main loop active.
@@ -1284,6 +1151,79 @@ LIB3270_EXPORT char * lib3270_build_filename(const char *str, ...) LIB3270_GNUC_
 
 LIB3270_EXPORT void lib3270_set_session_id(H3270 *hSession, char id);
 LIB3270_EXPORT char lib3270_get_session_id(H3270 *hSession);
+
+/**
+ * @brief Get cursor address.
+ *
+ * @param hSession Session handle.
+ *
+ * @return Cursor address or negative if invalid (sets errno).
+ *
+ * @retval -ENOTCONN	Disconnected from host.
+ * @retval -EINVAL		Invalid session handle.
+ * @retval -1			Unexpected error.
+ *
+ */
+LIB3270_EXPORT int lib3270_get_cursor_address(const H3270 *hSession);
+
+/**
+ * @brief Move cursor to a new position.
+ *
+ * @see lib3270_set_cursor_position
+ *
+ * @param hSession	TN3270 session.
+ * @param baddr		New cursor position.
+ *
+ * @return Old cursor address or negative in case of error (sets errno).
+ *
+ * @retval -EOVERFLOW	The address is beyond the screen length.
+ * @retval -ENOTCONN	Disconnected from host.
+ *
+ */
+LIB3270_EXPORT int lib3270_set_cursor_address(H3270 *hSession, int baddr);
+
+/**
+ * @brief Set cursor position.
+ *
+ * @param h		Session handle.
+ * @param row	New cursor row.
+ * @param col	New cursor col.
+ *
+ * @return Old cursor address or negative in case of error (sets errno).
+ *
+ * @retval -EOVERFLOW	The address is beyond the screen length.
+ * @retval -ENOTCONN	Disconnected from host.
+ */
+LIB3270_EXPORT int lib3270_set_cursor_position(H3270 *h, unsigned int row, unsigned int col);
+
+
+
+/**
+ * @brief Get row/col of the current cursor position.
+ *
+ * @param hSession	Session handler.
+ * @param row		Pointer for current cursor row.
+ * @param col		Pointer for current cursor column.
+ *
+ * @return 0 if ok, error code if not (sets errno).
+ *
+ * @retval EINVAL	Invalid session.
+ * @retval ENOTCONN	Not connected to host.
+ *
+ */
+LIB3270_EXPORT int lib3270_get_cursor_position(const H3270 *hSession, unsigned short *row, unsigned short *col);
+
+/**
+ * @brief Move cursor
+ *
+ * @param h		Session handle.
+ * @param dir	Direction to move
+ * @param sel	Non zero to move and selected to the current cursor position
+ *
+ * @return 0 if the movement can be done, non zero if failed.
+ */
+LIB3270_EXPORT int lib3270_move_cursor(H3270 *h, LIB3270_DIRECTION dir, unsigned char sel);
+
 
 /**
  * @brief Wait for string at screen.

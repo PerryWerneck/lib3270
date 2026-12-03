@@ -38,6 +38,7 @@
 #include <lib3270/toggle.h>
 #include <lib3270/log.h>
 #include <lib3270/selection.h>
+#include <lib3270/screen.h>
 
 /*---[ Implement ]------------------------------------------------------------------------------------------------------------*/
 

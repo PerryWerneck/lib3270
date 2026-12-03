@@ -39,83 +39,83 @@
  /// @brief Callback called when a toggle property changes.
  static void handle_toggle_changed(H3270 *session, LIB3270_TOGGLE_ID id, unsigned char value, LIB3270_TOGGLE_TYPE reason, const char *name)
  {
-	Tn3270Session *self = (Tn3270Session *) lib3270_get_user_data(session);
+	Tn3270Session *self = (Tn3270Session *) lib3270_session_get_userdata(session);
 	TN3270_SESSION_GET_CLASS(self)->toggle_changed(self,id,value,reason,name);
  }
 
  /// @brief Callback called when connect state changes.
  static void handle_connect_changed(H3270 *session, unsigned char connected)
  {
-	Tn3270Session *self = (Tn3270Session *) lib3270_get_user_data(session);
+	Tn3270Session *self = (Tn3270Session *) lib3270_session_get_userdata(session);
 	TN3270_SESSION_GET_CLASS(self)->connect_changed(self,connected);
  }
 
  /// @brief Callback called when associated lu changes
  static void handle_luname_changed(H3270 *session, const char *name)
  {
-	Tn3270Session *self = (Tn3270Session *) lib3270_get_user_data(session);
+	Tn3270Session *self = (Tn3270Session *) lib3270_session_get_userdata(session);
 	TN3270_SESSION_GET_CLASS(self)->luname_changed(self,name);
  }
 
  /// @brief Callback called when the connection URL changes.
  static void handle_url_changed(H3270 *session, const char *name)
  {
-	Tn3270Session *self = (Tn3270Session *) lib3270_get_user_data(session);
+	Tn3270Session *self = (Tn3270Session *) lib3270_session_get_userdata(session);
 	TN3270_SESSION_GET_CLASS(self)->url_changed(self,name);
  }
 
  /// @brief Callback called when the model changes.
  static void handle_model_changed(H3270 *session, const char *name, int model, int rows, int cols)
  {
-	Tn3270Session *self = (Tn3270Session *) lib3270_get_user_data(session);
+	Tn3270Session *self = (Tn3270Session *) lib3270_session_get_userdata(session);
 	TN3270_SESSION_GET_CLASS(self)->model_changed(self,name,model,rows,cols);
  }
 
  /// @brief Callback called when the SSL state changes.
  static void handle_ssl_changed(H3270 *session, G_GNUC_UNUSED LIB3270_SSL_STATE state) 
  {
-	Tn3270Session *self = (Tn3270Session *) lib3270_get_user_data(session);
+	Tn3270Session *self = (Tn3270Session *) lib3270_session_get_userdata(session);
 	TN3270_SESSION_GET_CLASS(self)->ssl_changed(self,state);
  }
 
  static void handle_set_timer(H3270 *session, unsigned char on)
  {
-	Tn3270Session *self = (Tn3270Session *) lib3270_get_user_data(session);
+	Tn3270Session *self = (Tn3270Session *) lib3270_session_get_userdata(session);
 	TN3270_SESSION_GET_CLASS(self)->set_timer(self,on);
  }
 
  static void handle_changed(H3270 *session, int offset, int len)
  {
-	Tn3270Session *self = (Tn3270Session *) lib3270_get_user_data(session);
+	Tn3270Session *self = (Tn3270Session *) lib3270_session_get_userdata(session);
 	TN3270_SESSION_GET_CLASS(self)->changed(self,offset,len);
  }
 
  static void handle_selection_changed(H3270 *session, int start, int end)
  {
-	Tn3270Session *self = (Tn3270Session *) lib3270_get_user_data(session);
+	Tn3270Session *self = (Tn3270Session *) lib3270_session_get_userdata(session);
 	TN3270_SESSION_GET_CLASS(self)->selection_changed(self,start,end);
  }
 
  static void handle_message_changed(H3270 *session, LIB3270_MESSAGE id) 
  {
- 	Tn3270Session *self = (Tn3270Session *) lib3270_get_user_data(session);
+ 	Tn3270Session *self = (Tn3270Session *) lib3270_session_get_userdata(session);
 	TN3270_SESSION_GET_CLASS(self)->message_changed(self,id);
  }
 
  static	void handle_erase(H3270 *session)
  {
- 	Tn3270Session *self = (Tn3270Session *) lib3270_get_user_data(session);
+ 	Tn3270Session *self = (Tn3270Session *) lib3270_session_get_userdata(session);
 	TN3270_SESSION_GET_CLASS(self)->erase(self);
  }
 
  static	void handle_display(H3270 *session)
  {
- 	Tn3270Session *self = (Tn3270Session *) lib3270_get_user_data(session);
+ 	Tn3270Session *self = (Tn3270Session *) lib3270_session_get_userdata(session);
 	TN3270_SESSION_GET_CLASS(self)->display(self);
  }
 
  static void handle_ring_bell(H3270 *session, int id) {
- 	Tn3270Session *self = (Tn3270Session *) lib3270_get_user_data(session);
+ 	Tn3270Session *self = (Tn3270Session *) lib3270_session_get_userdata(session);
 	TN3270_SESSION_GET_CLASS(self)->ring_bell(self,id);
  }
 
@@ -203,7 +203,7 @@
  #ifdef HAVE_POLKIT
  static int check_policy(H3270 *hSession, const char *name, int default_value) {
 
-	Tn3270Session *self = (Tn3270Session *) lib3270_get_user_data(hSession);
+	Tn3270Session *self = (Tn3270Session *) lib3270_session_get_userdata(hSession);
 	Tn3270SessionClass *klass = TN3270_SESSION_GET_CLASS(self);
 
 	g_autofree gchar *pname = g_strdup_printf("%s.%s",G_STRINGIFY(PRODUCT_DOMAIN),name);

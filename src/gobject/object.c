@@ -290,7 +290,7 @@
 	Tn3270SessionPrivate *self = tn3270_session_get_instance_private(gobject);
 	
 	self->handler = lib3270_session_new(NULL,1,"UTF-8",NULL);
-	lib3270_set_user_data(self->handler,gobject);
+	lib3270_session_set_userdata(self->handler,gobject);
 
 	if(tn3270_session_setup_callbacks(klass,self))
 	{
@@ -324,7 +324,7 @@
 		{
 			// Should wait.
 			g_message("TN3270 session is busy, delaying cleanup");
-			lib3270_set_user_data(self->handler,NULL);
+			lib3270_session_set_userdata(self->handler,NULL);
 			g_idle_add((GSourceFunc) delayed_cleanup,self->handler);
 		}
 		else

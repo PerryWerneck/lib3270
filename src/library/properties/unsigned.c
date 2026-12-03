@@ -116,35 +116,35 @@ const LIB3270_UINT_PROPERTY * lib3270_get_unsigned_properties_list(void) {
 		{
 			.name = "width",										//  Property name.
 			.description = N_( "Current screen width in columns" ),	//  Property description.
-			.get = lib3270_get_width,								//  Get value.
+			.get = lib3270_screen_get_width,								//  Get value.
 			.set = NULL												//  Set value.
 		},
 
 		{
 			.name = "height",										//  Property name.
 			.description = N_( "Current screen height in rows" ),	//  Property description.
-			.get = lib3270_get_height,								//  Get value.
+			.get = lib3270_screen_get_height,								//  Get value.
 			.set = NULL												//  Set value.
 		},
 
 		{
 			.name = "max_width",									//  Property name.
 			.description = N_( "Maximum screen width in columns" ),	//  Property description.
-			.get = lib3270_get_max_width,							//  Get value.
+			.get = lib3270_screen_get_max_width,							//  Get value.
 			.set = NULL												//  Set value.
 		},
 
 		{
 			.name = "max_height",									//  Property name.
 			.description = N_( "Maximum screen height in rows" ),	//  Property description.
-			.get = lib3270_get_max_height,							//  Get value.
+			.get = lib3270_screen_get_max_height,							//  Get value.
 			.set = NULL												//  Set value.
 		},
 
 		{
 			.name = "length",										//  Property name.
 			.description = N_( "Screen buffer length in bytes" ),	//  Property description.
-			.get = lib3270_get_length,								//  Get value.
+			.get = lib3270_screen_get_length,								//  Get value.
 			.set = NULL												//  Set value.
 		},
 

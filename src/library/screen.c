@@ -191,28 +191,28 @@ static unsigned int calc_attrs(H3270 *session, int baddr, int fa_addr, int fa) {
 	return a;
 }
 
-LIB3270_EXPORT unsigned int lib3270_get_length(const H3270 *h) {
+LIB3270_EXPORT unsigned int lib3270_screen_get_length(const H3270 *h) {
 	return h->view.rows * h->view.cols;
 }
 
-LIB3270_EXPORT void lib3270_get_screen_size(const H3270 *h, unsigned int *r, unsigned int *c) {
+LIB3270_EXPORT void lib3270_screen_get_size(const H3270 *h, unsigned int *r, unsigned int *c) {
 	*r = h->view.rows;
 	*c = h->view.cols;
 }
 
-LIB3270_EXPORT unsigned int lib3270_get_width(const H3270 *h) {
+LIB3270_EXPORT unsigned int lib3270_screen_get_width(const H3270 *h) {
 	return h->view.cols;
 }
 
-LIB3270_EXPORT unsigned int lib3270_get_height(const H3270 *h) {
+LIB3270_EXPORT unsigned int lib3270_screen_get_height(const H3270 *h) {
 	return h->view.rows;
 }
 
-LIB3270_EXPORT unsigned int lib3270_get_max_width(const H3270 *h) {
+LIB3270_EXPORT unsigned int lib3270_screen_get_max_width(const H3270 *h) {
 	return h->max.cols;
 }
 
-LIB3270_EXPORT unsigned int lib3270_get_max_height(const H3270 *h) {
+LIB3270_EXPORT unsigned int lib3270_screen_get_max_height(const H3270 *h) {
 	return h->max.rows;
 }
 
@@ -256,7 +256,7 @@ int screen_enumerate_chars(H3270 *hSession, const struct lib3270_charset *charse
 	}
 
 	if(bend < 0) {
-		bend = lib3270_get_length(hSession);
+		bend = lib3270_screen_get_length(hSession);
 	}
 
 	if(bstart >= bend) {
@@ -362,7 +362,7 @@ int screen_enumerate_contents(H3270 *hSession, const struct lib3270_charset *cha
 	}
 
 	if(bend < 0) {
-		bend = lib3270_get_length(hSession);
+		bend = lib3270_screen_get_length(hSession);
 	}
 
 	if(bstart >= bend) {
@@ -508,83 +508,6 @@ void screen_update(H3270 *hSession, int bstart, int bend) {
 		do_screen_update,
 		NULL
 	);
-
-// 	int				baddr;
-// 	unsigned short	a;
-// 	int				attr = COLOR_GREEN;
-// 	unsigned char	fa;
-// 	int				fa_addr;
-// 	int				first	= -1;
-// 	int				last	= -1;
-
-// 	fa		= get_field_attribute(session,bstart);
-// 	a  		= color_from_fa(session,fa);
-// 	fa_addr = lib3270_field_addr(session,bstart); // may be -1, that's okay
-
-// 	for(baddr = bstart; baddr < bend; baddr++) {
-// 		if(session->ea_buf[baddr].fa) {
-// 			// Field attribute.
-// 			fa_addr = baddr;
-// 			fa = session->ea_buf[baddr].fa;
-// 			a = calc_attrs(session, baddr, baddr, fa);
-// 			addch(session,baddr,0x00," ",(attr = COLOR_GREEN)|LIB3270_ATTR_MARKER,&first,&last);
-// 		} else if (FA_IS_ZERO(fa)) {
-// 			// Blank.
-// 			addch(session,baddr,0x00," ",attr=a,&first,&last);
-// 		} else {
-// 			// Normal text.
-// 			if (!(session->ea_buf[baddr].gr || session->ea_buf[baddr].fg || session->ea_buf[baddr].bg)) {
-// 				attr = a;
-// 			} else {
-// 				attr = calc_attrs(session, baddr, fa_addr, fa);
-// 			}
-
-// 			if (session->ea_buf[baddr].cs == CS_LINEDRAW) {
-
-// 				addch(session,baddr,session->ea_buf[baddr].cc," ",attr|LIB3270_ATTR_LINEDRAW,&first,&last);
-
-// 			} else if (session->ea_buf[baddr].cs == CS_APL || (session->ea_buf[baddr].cs & CS_GE)) {
-
-// 				addch(session,baddr,session->ea_buf[baddr].cc,ebc2cg(session,session->ea_buf[baddr].cc),attr|LIB3270_ATTR_CG,&first,&last);
-
-// 			} else {
-// 				if(lib3270_get_toggle(session,LIB3270_TOGGLE_MONOCASE))
-// 					addch(session,baddr,session->ea_buf[baddr].cc,ebc2uc(session,session->ea_buf[baddr].cc),attr,&first,&last);
-// 				else
-// 					addch(session,baddr,session->ea_buf[baddr].cc,ebc2asc(session,session->ea_buf[baddr].cc),attr,&first,&last);
-// 			}
-// 		}
-// 	}
-
-// 	if(first >= 0) {
-// 		int len = (last - first)+1;
-// 		int f;
-
-// 		for(f=first; f<last; f++) {
-// 			if(f%session->view.cols == 0)
-// 				len++;
-// 		}
-
-// 		session->cbk.changed(session,first,len);
-// 	}
-
-// 	if(session->starting && session->formatted && !session->kybdlock && lib3270_in_3270(session)) {
-// 		session->starting = 0;
-
-// 		trace_event(session,"First screen\n");
-// 		trace_screen(session);
-
-// #ifdef DEBUG
-// 		{
-// 			char *text = lib3270_get_string_at_address(session,0,-1,"\n");
-// 			debug("First screen:\n%s\n",text);
-// 			lib3270_free(text);
-// 		}
-// #endif
-
-// 		session->cbk.autostart(session);
-
-// 	}
 
 }
 

@@ -29,6 +29,7 @@
 #include <lib3270.h>
 #include <private/session.h>
 #include <ctype.h>
+#include <lib3270/screen.h>
 
 /*--[ Implement ]------------------------------------------------------------------------------------*/
 
@@ -72,7 +73,7 @@ LIB3270_EXPORT int lib3270_get_word_bounds(H3270 *session, int baddr, int *start
 	if(baddr < 0)
 		baddr = lib3270_get_cursor_address(session);
 
-	if(baddr > (int) lib3270_get_length(session)) {
+	if(baddr > (int) lib3270_screen_get_length(session)) {
 		return errno = EINVAL;
 	}
 

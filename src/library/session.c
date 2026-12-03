@@ -490,12 +490,12 @@ LIB3270_INTERNAL int check_offline_session(const H3270 *hSession) {
 	return 0;
 }
 
-LIB3270_EXPORT void lib3270_set_user_data(H3270 *h, void *ptr) {
-	h->user_data = ptr;
+LIB3270_EXPORT void lib3270_session_set_userdata(H3270 *hSession, void *ptr) {
+	hSession->user_data = ptr;
 }
 
-LIB3270_EXPORT void * lib3270_get_user_data(H3270 *h) {
-	return h->user_data;
+LIB3270_EXPORT void * lib3270_session_get_userdata(H3270 *hSession) {
+	return hSession->user_data;
 }
 
 LIB3270_EXPORT void lib3270_set_session_id(H3270 *hSession, char id) {

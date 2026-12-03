@@ -71,11 +71,11 @@
 
 // 	lib3270_testpattern(hSession);
 
-// 	unsigned int cols = lib3270_get_width(hSession);
+// 	unsigned int cols = lib3270_screen_get_width(hSession);
 
 // 	lib3270_autoptr(LIB3270_ICONV) iconv = lib3270_iconv_new(charset,"UTF-8");
 
-// 	for(unsigned int row = 0; row < lib3270_get_height(hSession); row++) {
+// 	for(unsigned int row = 0; row < lib3270_screen_get_height(hSession); row++) {
 
 // 		int baddr = lib3270_translate_to_address(hSession,row+1,1);
 // 		lib3270_autoptr(char) line = lib3270_get_string_at_address(hSession,baddr,cols,0);
@@ -94,9 +94,9 @@
 	printf("\n------------------------- Testing charset: %s\n",lib3270_get_display_charset(hSession));
 
 	lib3270_testpattern(hSession);
-	unsigned int cols = lib3270_get_width(hSession);
+	unsigned int cols = lib3270_screen_get_width(hSession);
 
-	for(unsigned int row = 0; row < lib3270_get_height(hSession); row++) {
+	for(unsigned int row = 0; row < lib3270_screen_get_height(hSession); row++) {
 
 		int baddr = lib3270_translate_to_address(hSession,row+1,1);
 		lib3270_autoptr(char) line = lib3270_get_string_at_address(hSession,baddr,cols,0);

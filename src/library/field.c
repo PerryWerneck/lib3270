@@ -21,6 +21,7 @@
  #include <config.h>
  #include <internals.h>
  #include <lib3270.h>
+ #include <lib3270/screen.h>
  #include <private/3270ds.h>
  #include <private/screen.h>
 
@@ -112,7 +113,7 @@
 	if(baddr < 0)
 		baddr = lib3270_get_cursor_address(hSession);
 
-	if( (unsigned int) baddr > lib3270_get_length(hSession))
+	if( (unsigned int) baddr > lib3270_screen_get_length(hSession))
 		return -(errno = EOVERFLOW);
 
 	sbaddr = baddr;

@@ -20,6 +20,10 @@
 #pragma once
 #include <lib3270/defs.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef enum {
 
 	// Standard colors
@@ -77,3 +81,7 @@ typedef enum {
 
 LIB3270_EXPORT lib3270_color lib3270_color_foreground(unsigned int attr);
 LIB3270_EXPORT lib3270_color lib3270_color_background(unsigned int attr);
+
+#ifdef __cplusplus
+}
+#endif

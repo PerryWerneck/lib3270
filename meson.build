@@ -281,6 +281,7 @@ lib_src += [
   'src/library/connect.c',
   'src/library/ctlr.c',
   'src/library/cursor.c',
+  'src/library/colors.c',
   'src/library/field.c',
   'src/library/ft/ft.c',
   'src/library/ft/ft_cut.c',

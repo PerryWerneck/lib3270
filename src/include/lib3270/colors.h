@@ -58,15 +58,20 @@ typedef enum {
 	lib3270_color_intensity_grey				= 30,
 	lib3270_color_intensity_white				= 31,
 
-	// Misc
-	lib3270_color_selected_background			= 32,
+	// Fields
 	lib3270_color_field_default					= 33,
 	lib3270_color_field_intensified				= 34,
 	lib3270_color_field_protected				= 35,
 	lib3270_color_field_protected_intensified	= 36,
 
+	// OIA
+	lib3270_color_program_message				= 37,
+
+	// Selection
+	lib3270_color_selected_background			= 38,
+
 	/// @brief Length of the color table.
-	lib3270_color_count							= 37
+	lib3270_color_count							= 39
 
 } lib3270_color;
 

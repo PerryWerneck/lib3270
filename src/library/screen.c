@@ -684,7 +684,12 @@ void message_changed(H3270 *hSession, LIB3270_MESSAGE id) {
 	);
 
 	hSession->oia.status = id;
-	hSession->cbk.update_status(hSession,id);
+	hSession->cbk.update_program_message(
+		hSession,
+		id,
+		lib3270_color_program_message,
+		lib3270_color_neutral_black
+	);
 }
 
 void status_twait(H3270 *session) {

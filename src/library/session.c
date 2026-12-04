@@ -297,7 +297,7 @@ void lib3270_reset_callbacks(H3270 *hSession) {
 	hSession->cbk.update_ssl			= nop_void;
 	hSession->cbk.display				= screen_disp;
 	hSession->cbk.set_width				= nop_void;
-	hSession->cbk.update_status			= nop_void;
+	hSession->cbk.update_program_message	= nop_void;
 	hSession->cbk.autostart				= nop_void;
 	hSession->cbk.set_timer				= nop_void;
 	hSession->cbk.print					= print;

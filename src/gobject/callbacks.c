@@ -96,10 +96,10 @@
 	TN3270_SESSION_GET_CLASS(self)->selection_changed(self,start,end);
  }
 
- static void handle_message_changed(H3270 *session, LIB3270_MESSAGE id) 
+ static void handle_message_changed(H3270 *session, LIB3270_MESSAGE id, lib3270_color fg, lib3270_color bg) 
  {
  	Tn3270Session *self = (Tn3270Session *) lib3270_session_get_userdata(session);
-	TN3270_SESSION_GET_CLASS(self)->message_changed(self,id);
+	TN3270_SESSION_GET_CLASS(self)->message_changed(self,id,fg,bg);
  }
 
  static	void handle_erase(H3270 *session)
@@ -165,7 +165,7 @@
 	notify(session,TN3270_SESSION_GET_CLASS(session)->properties.specs[TN3270_SESSION_PROPERTY_HAS_SELECTION]);
  }
 
- static void message_changed(Tn3270Session *session, LIB3270_MESSAGE id)
+ static void message_changed(Tn3270Session *session, LIB3270_MESSAGE, unsigned short, unsigned short)
  {
 	notify(session,TN3270_SESSION_GET_CLASS(session)->properties.specs[TN3270_SESSION_PROPERTY_PROGRAM_MESSAGE]);
  }
@@ -283,7 +283,7 @@
 	cbk->set_timer = handle_set_timer;
 	cbk->changed = handle_changed;
 	cbk->update_selection = handle_selection_changed;
-	cbk->update_status = handle_message_changed;
+	cbk->update_program_message = handle_message_changed;
 	cbk->erase = handle_erase;
 	cbk->display = handle_display;
 	cbk->ring_bell = handle_ring_bell;

@@ -33,8 +33,9 @@
 #include "kybdc.h"
 #include <private/trace.h>
 #include <private/screen.h>
+#include <private/status.h>
 #include "errno.h"
-// #include <private/status.h>
+#include <lib3270.h>
 #include <private/toggle.h>
 #include <lib3270/actions.h>
 #include <private/log.h>

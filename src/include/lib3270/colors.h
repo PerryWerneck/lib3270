@@ -69,3 +69,16 @@ typedef enum {
 	lib3270_color_count							= 37
 
 } lib3270_color;
+
+__attribute__((always_inline)) inline lib3270_color lib3270_color_foreground(unsigned int attr) {
+	// TODO: Check field, protected & intensified
+	return (lib3270_color)	(attr & 0x0F);
+}
+
+__attribute__((always_inline)) inline lib3270_color lib3270_color_background(unsigned int attr) {
+	// if(attr & LIB3270_ATTR_BACKGROUND_INTENSITY) {
+	// 	return ((size_t) ((attr & 0xF0) >> 4)) + lib3270_color_intensity_neutral_black;
+	// }
+	return (lib3270_color) ((attr & 0xF0) >> 4);
+}
+

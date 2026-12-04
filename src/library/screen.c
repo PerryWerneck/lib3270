@@ -34,7 +34,7 @@
 #include <private/trace.h>
 #include <private/screen.h>
 #include "errno.h"
-#include <private/status.h>
+// #include <private/status.h>
 #include <private/toggle.h>
 #include <lib3270/actions.h>
 #include <private/log.h>
@@ -44,6 +44,7 @@
 #include <private/session.h>
 #include <private/charset.h>
 #include <lib3270/screen.h>
+#include <lib3270/colors.h>
 
 #if defined(_WIN32)
 #include <windows.h>
@@ -827,7 +828,7 @@ LIB3270_EXPORT int lib3270_screen_load_pattern(H3270 *hSession) {
 	int pos 	= 0;
 	unsigned int grpos	= 0;
 	int f;
-	int fg		= COLOR_BLUE;
+	int fg		= lib3270_color_blue;
 
 	FAIL_IF_ONLINE(hSession);
 
@@ -838,8 +839,8 @@ LIB3270_EXPORT int lib3270_screen_load_pattern(H3270 *hSession) {
 		if(!pat[row].cc[pos]) {
 			if(++row >= (sizeof(pat)/sizeof(struct _pat)) ) {
 				row = 0;
-				if(++fg > COLOR_WHITE) {
-					fg = COLOR_BLUE;
+				if(++fg > lib3270_color_white) {
+					fg = lib3270_color_blue;
 					if(++grpos > (sizeof(gr)/sizeof(gr[0])))
 						grpos = 0;
 				}
@@ -847,7 +848,7 @@ LIB3270_EXPORT int lib3270_screen_load_pattern(H3270 *hSession) {
 			pos = 0;
 		}
 		hSession->ea_buf[f].fg = fg;
-		hSession->ea_buf[f].bg = (fg == COLOR_BLACK) ? COLOR_WHITE : COLOR_BLACK;
+		hSession->ea_buf[f].bg = (fg == lib3270_color_black) ? lib3270_color_white : lib3270_color_black;
 		hSession->ea_buf[f].cs = pat[row].cs;
 		hSession->ea_buf[f].cc = pat[row].cc[pos++];
 		hSession->ea_buf[f].gr = gr[grpos];

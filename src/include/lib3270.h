@@ -67,46 +67,6 @@ typedef enum _lib3270_content_option {
 	LIB3270_CONTENT_COPY			///< @brief Get internal copy.
 } LIB3270_CONTENT_OPTION;
 
-/**
- * @brief Character attributes.
- */
-typedef enum _lib3270_attr {
-	LIB3270_ATTR_COLOR_BACKGROUND		= 0x00000,
-
-	LIB3270_ATTR_COLOR_BLUE				= 0x00001,
-	LIB3270_ATTR_COLOR_RED				= 0x00002,
-	LIB3270_ATTR_COLOR_PINK				= 0x00003,
-	LIB3270_ATTR_COLOR_GREEN			= 0x00004,
-	LIB3270_ATTR_COLOR_TURQUOISE		= 0x00005,
-	LIB3270_ATTR_COLOR_YELLOW			= 0x00006,
-	LIB3270_ATTR_COLOR_WHITE			= 0x00007,
-	LIB3270_ATTR_COLOR_BLACK			= 0x00008,
-	LIB3270_ATTR_COLOR_DARK_BLUE		= 0x00009,
-	LIB3270_ATTR_COLOR_ORANGE			= 0x0000A,
-	LIB3270_ATTR_COLOR_PURPLE			= 0x0000B,
-	LIB3270_ATTR_COLOR_DARK_GREEN		= 0x0000C,
-	LIB3270_ATTR_COLOR_DARK_TURQUOISE	= 0x0000D,
-	LIB3270_ATTR_COLOR_MUSTARD			= 0x0000E,
-	LIB3270_ATTR_COLOR_GRAY				= 0x0000F,
-
-	LIB3270_ATTR_COLOR					= 0x000F,
-
-	LIB3270_ATTR_INVERT					= 0x00010,
-	LIB3270_ATTR_SELECTED				= 0x00020,
-	LIB3270_ATTR_MARKER					= 0x00040,
-	LIB3270_ATTR_BACKGROUND_INTENSITY	= 0x00080,
-
-	LIB3270_ATTR_FIELD					= 0x00100,
-	LIB3270_ATTR_BLINK					= 0x00200,
-	LIB3270_ATTR_UNDERLINE				= 0x00400,
-	LIB3270_ATTR_INTENSIFY				= 0x00800,
-
-	LIB3270_ATTR_MODIFIED				= 0x01000,
-	LIB3270_ATTR_NUMERIC				= 0x02000,
-	LIB3270_ATTR_PROTECTED				= 0x04000,
-
-} LIB3270_ATTR;
-
 typedef enum _lib3270_direction {
 	LIB3270_DIR_UP,
 	LIB3270_DIR_DOWN,
@@ -910,17 +870,6 @@ LIB3270_EXPORT int lib3270_field_length(H3270 *h, int baddr);
  *
  */
 LIB3270_EXPORT int lib3270_is_selected(H3270 *hSession, unsigned int baddr);
-
-/**
- * @brief Get attribute at the requested ADDR.
- *
- * @param h		Session Handle.
- * @param baddr	Element address ((element_row*cols)+element_col)
- *
- * @return Attribute of the required address or -1 if failed.
- *
- */
-LIB3270_EXPORT LIB3270_ATTR lib3270_get_attribute_at_address(H3270 *hSession, unsigned int baddr);
 
 /**
  * Get field region

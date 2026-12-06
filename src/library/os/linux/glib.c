@@ -46,6 +46,7 @@
  #include <string.h>
  #include <dlfcn.h>
  #include <stdint.h>
+ #include <private/log.h>
 
  #define MILLION 1000000L
 

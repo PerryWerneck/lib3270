@@ -17,10 +17,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#pragma once
 #include <lib3270/defs.h>
 #include <lib3270/colors.h>
 #include <lib3270.h>
+#include <private/log.h>
 
 LIB3270_EXPORT lib3270_color lib3270_color_foreground(unsigned int attr) {
 
@@ -56,6 +56,7 @@ LIB3270_EXPORT lib3270_color lib3270_color_background(unsigned int attr) {
 	size_t color = (size_t) ((attr & 0xF0) >> 4); 
 
 	if(attr & LIB3270_ATTR_BACKGROUND_INTENSITY) {
+		debug("%s","aaaaaaaaaaaaa");
 		return color + lib3270_color_intensity_neutral_black;
 	}
 

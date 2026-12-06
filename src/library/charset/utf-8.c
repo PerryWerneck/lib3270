@@ -26,8 +26,8 @@
 #include <private/session.h>
 #include <private/charset.h>
 #include <private/trace.h>
+#include <private/log.h>
 #include <private/intl.h>
-// #include <stdint.h>
 
 struct _lib3270_charset_context {
 	int dunno;

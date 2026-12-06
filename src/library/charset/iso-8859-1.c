@@ -30,7 +30,7 @@
 #include <private/charset.h>
 #include <private/trace.h>
 #include <X11keysym.h>
-#include <stdint.h>
+#include <private/log.h>
 
 #include <X11keysym.h>
 

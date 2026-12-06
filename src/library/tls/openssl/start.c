@@ -40,6 +40,7 @@
  #include <private/popup.h>
  #include <private/trace.h>
  #include <private/openssl.h>
+ #include <private/log.h>
  #include <lib3270/memory.h>
  #include <lib3270/ssl.h>
  #include <lib3270/properties.h>

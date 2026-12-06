@@ -32,11 +32,9 @@
  #include <lib3270/session.h>
  #include <lib3270/contents.h>
  #include <lib3270/trace.h>
- #include <lib3270/log.h>
  #include <sys/time.h>
  #include <lib3270/callbacks.h>
 
- // #include <networking.h>
  #include <private/linkedlist.h>
  #include <private/toggle.h>
  #include <private/network.h>

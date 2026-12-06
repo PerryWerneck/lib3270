@@ -27,13 +27,6 @@
  extern "C" {
  #endif
 
- #ifdef DEBUG
-	#include <stdio.h>
-	#define debug( fmt, ... )	fprintf(stderr, "%s(%d) " fmt "\n", __FILE__, __LINE__, __VA_ARGS__ ); fflush(stderr);
- #else
-	#define debug( fmt, ... )	// fprintf(stderr, "%s(%d) " fmt "\n", __FILE__, __LINE__, __VA_ARGS__ ); fflush(stderr);
- #endif
-
  /// @brief Get trace filename.
  LIB3270_EXPORT const char * lib3270_log_get_filename(const H3270 *hSession);
 

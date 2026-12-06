@@ -50,6 +50,7 @@
 #include <private/session.h>
 #include <lib3270/trace.h>
 #include <limits.h>
+#include <stdio.h>
 
 #ifdef HAVE_LINUX_LIMITS_H
 	#include <linux/limits.h>

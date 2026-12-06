@@ -31,6 +31,7 @@
  #include <private/openssl.h>
  #include <private/trace.h>
  #include <private/session.h>
+ #include <private/log.h>
 
  #include <openssl/ssl.h>
  #include <openssl/x509v3.h>

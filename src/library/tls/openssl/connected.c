@@ -36,6 +36,7 @@
  #include <private/trace.h>
  #include <private/openssl.h>
  #include <lib3270/memory.h>
+ #include <private/log.h>
 
  #ifdef HAVE_UNISTD_H
 	#include <unistd.h>

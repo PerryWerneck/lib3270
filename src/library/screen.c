@@ -112,7 +112,7 @@ int screen_init(H3270 *session) {
 	return 0;
 }
 
-/* Map a field attribute to its default colors. */
+/// @brief Map a field attribute to its default colors.
 static unsigned short color_from_fa(H3270 *hSession, unsigned char fa) {
 	if (hSession->m3279)
 		return get_color_pair(DEFCOLOR_MAP(fa),0) | LIB3270_ATTR_FIELD;
@@ -175,8 +175,6 @@ static unsigned int calc_attrs(H3270 *session, int baddr, int fa_addr, int fa) {
 
 	if(session->m3279 && (gr & (GR_BLINK | GR_UNDERLINE)) && !(gr & GR_REVERSE))
 		a |= LIB3270_ATTR_BACKGROUND_INTENSITY;
-
-	debug("%s",(a&LIB3270_ATTR_BACKGROUND_INTENSITY) ? "yyyyyyyyyyyyyyy" : "nnnnnnnnnnnnnnn");
 
 	if(!session->m3279 && ((gr & GR_INTENSIFY) || FA_IS_HIGH(fa)))
 		a |= LIB3270_ATTR_INTENSIFY;
@@ -251,7 +249,7 @@ static int send_char(H3270 *hSession, lib3270_screen_contents *out,int(*callback
 	return callback(hSession,out,userdata);
 }
 
-int screen_enumerate_chars(H3270 *hSession, const struct lib3270_charset *charset, int bstart, int bend, int(*callback)(H3270 *, const lib3270_screen_contents *, void *), void *userdata) {
+int screen_enumerate_chars(H3270 *hSession, const lib3270_charset *charset, int bstart, int bend, int(*callback)(H3270 *, const lib3270_screen_contents *, void *), void *userdata) {
 
 	int		baddr;
 	int		rc = 0;
@@ -355,7 +353,7 @@ static void add_to_buffer(H3270 *hSession, lib3270_screen_contents *out, int bad
 
 }
 
-int screen_enumerate_contents(H3270 *hSession, const struct lib3270_charset *charset, int bstart, int bend, int(*callback)(H3270 *, const lib3270_screen_contents *, void *), void *userdata) {
+int screen_enumerate_contents(H3270 *hSession, const lib3270_charset *charset, int bstart, int bend, int(*callback)(H3270 *, const lib3270_screen_contents *, void *), void *userdata) {
 
 	int		baddr;
 	char 	buffer[LINE_BUFFER_LEN];

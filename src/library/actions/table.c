@@ -49,7 +49,7 @@ static int paste_file(H3270 *hSession) {
 }
 
 static int connect_host(H3270 *hSession) {
-	return lib3270_connect(hSession,hSession->connection.timeout);
+	return lib3270_session_connect(hSession,hSession->connection.timeout);
 }
 
 static int select_up(H3270 *hSession) {
@@ -128,7 +128,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.icon = "disconnect",
 			.label = N_( "_Disconnect" ),
 			.summary = N_( "Disconnect from host" ),
-			.activate = lib3270_disconnect,
+			.activate = lib3270_session_disconnect,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
 			.activatable = lib3270_is_connected

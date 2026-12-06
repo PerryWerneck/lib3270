@@ -271,7 +271,7 @@ static void update_selection(H3270 *session, int start, int end) {
 	screen_update(session,start,end);
 }
 
-void lib3270_reset_callbacks(H3270 *hSession) {
+void lib3270_session_reset_callbacks(H3270 *hSession) {
 	
 	// Default calls
 	memset(&hSession->cbk,0,sizeof(hSession->cbk));
@@ -322,7 +322,7 @@ static void session_init(H3270 *hSession, const char *model, const char *display
 	int f;
 
 	memset(hSession,0,sizeof(H3270));
-	lib3270_reset_callbacks(hSession);
+	lib3270_session_reset_callbacks(hSession);
 	hSession->ssl.download_crl = 1;
 
 	lib3270_set_charsets(hSession,display_charset,host_charset);

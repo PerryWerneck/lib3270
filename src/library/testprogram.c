@@ -149,10 +149,10 @@
 //  static int test_connect(H3270 *hSession, const char *host) {
 
 // 	lib3270_set_url(hSession,host);
-// 	int rc = lib3270_connect(hSession,30);
+// 	int rc = lib3270_session_connect(hSession,30);
 
 //  	if(rc) {
-// 		printf("lib3270_connect(%s) failed with rc=%d\n",host,rc);
+// 		printf("lib3270_session_connect(%s) failed with rc=%d\n",host,rc);
 // 		return rc;
 // 	}
 
@@ -237,7 +237,7 @@
 		
 		lib3270_set_toggle(hSession,LIB3270_TOGGLE_CONNECT_ON_STARTUP,1);
 		
-		lib3270_connect(hSession,5);
+		lib3270_session_connect(hSession,5);
 	
 	} else {
 
@@ -264,7 +264,7 @@
 
 			case 'c':
 				lib3270_set_toggle(hSession,LIB3270_TOGGLE_CONNECT_ON_STARTUP,0);
-				lib3270_connect(hSession,5);
+				lib3270_session_connect(hSession,5);
 				break;
 			}
 
@@ -458,13 +458,13 @@ int main(int argc, char *argv[]) {
 				printf("Screen:\n[%s]\n",text);
 		}
 
-		lib3270_disconnect(h);
+		lib3270_session_disconnect(h);
 
 	}
 
 	lib3270_unregister_action_group_listener(h,LIB3270_ACTION_GROUP_ONLINE,online_listener);
 
-	lib3270_disconnect(h);
+	lib3270_session_disconnect(h);
 
 	{
 		const LIB3270_PROPERTY * property = lib3270_property_get_by_name("model-number");

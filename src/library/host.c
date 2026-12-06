@@ -74,7 +74,7 @@ static int check_for_auto_reconnect(H3270 *hSession, void GNUC_UNUSED(*userdata)
 
 			trace_event(hSession,"Reconnecting\n");
 			hSession->auto_reconnect_inprogress = 0; // Reset "in-progress" to allow reconnection.
-			lib3270_connect(hSession,hSession->connection.timeout);
+			lib3270_session_connect(hSession,hSession->connection.timeout);
 
 		} else if(hSession->connection.retry) {
 
@@ -116,7 +116,7 @@ int lib3270_activate_auto_reconnect(H3270 *hSession, unsigned long msec) {
 	return 0;
 }
 
-LIB3270_EXPORT int lib3270_disconnect(H3270 *hSession) {
+LIB3270_EXPORT int lib3270_session_disconnect(H3270 *hSession) {
 	debug("%s",__FUNCTION__);
 	return connection_close(hSession,0);
 }

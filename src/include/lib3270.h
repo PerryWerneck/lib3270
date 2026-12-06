@@ -97,29 +97,41 @@ typedef enum _lib3270_flag {
 
 
 /**
- * @brief 3270 program messages.
+ * @brief 3270 OIA program messages.
  *
+ * Text for the input-inhibited field of the Operator Information Area
+ * (the 3270 status line). The terminal shows an X plus the reason the
+ * keyboard will not accept input. The names follow the TN3270 status-line
+ * indicators: X SYSTEM, the clock (X Wait), X -f, and the protected,
+ * numeric, and overflow operator errors.
+ *
+ * lib3270_get_program_message_as_string() returns the text for each value.
+ * LIB3270_MESSAGE_USER and any greater value are reserved for the application.
+ *
+ * @see lib3270_get_program_message
+ * @see lib3270_get_program_message_as_string
+ * @see lib3270_get_lock_status
  */
 typedef enum _LIB3270_MESSAGE {
-	LIB3270_MESSAGE_NONE,				///< @brief No message
-	LIB3270_MESSAGE_SYSWAIT,			///< @brief --
-	LIB3270_MESSAGE_TWAIT,				///< @brief --
-	LIB3270_MESSAGE_CONNECTED,			///< @brief Connected
-	LIB3270_MESSAGE_DISCONNECTED,		///< @brief Disconnected from host
-	LIB3270_MESSAGE_AWAITING_FIRST,		///< @brief --
-	LIB3270_MESSAGE_MINUS,				///< @brief --
-	LIB3270_MESSAGE_PROTECTED,			///< @brief --
-	LIB3270_MESSAGE_NUMERIC,			///< @brief --
-	LIB3270_MESSAGE_OVERFLOW,			///< @brief --
-	LIB3270_MESSAGE_INHIBIT,			///< @brief --
-	LIB3270_MESSAGE_KYBDLOCK,			///< @brief Keyboard is locked
+	LIB3270_MESSAGE_NONE,				///< @brief No message. The terminal is ready for input.
+	LIB3270_MESSAGE_SYSWAIT,			///< @brief "X System". The host left the keyboard disabled: a Write arrived without the WCC keyboard-restore bit while a terminal wait was pending.
+	LIB3270_MESSAGE_TWAIT,				///< @brief "X Wait" (clock). Terminal wait after an AID key (Enter, Clear, PA, or PF); the host has yet to answer.
+	LIB3270_MESSAGE_CONNECTED,			///< @brief "X Connected". The session is connected to the host.
+	LIB3270_MESSAGE_DISCONNECTED,		///< @brief "X Not Connected". There is no host session.
+	LIB3270_MESSAGE_AWAITING_FIRST,		///< @brief "X". Connected, with the keyboard locked until the first host output or a WCC keyboard restore.
+	LIB3270_MESSAGE_MINUS,				///< @brief "X -f". The requested function is unavailable (minus function), such as a PF or PA key in SSCP-LU mode. Reset clears it.
+	LIB3270_MESSAGE_PROTECTED,			///< @brief "X Protected". Input was attempted in a protected field. Reset, then move to an unprotected field.
+	LIB3270_MESSAGE_NUMERIC,			///< @brief "X Numeric". A non-numeric character was entered in a numeric-only field.
+	LIB3270_MESSAGE_OVERFLOW,			///< @brief "X Overflow". The field cannot hold the character just typed or inserted.
+	LIB3270_MESSAGE_INHIBIT,			///< @brief "X Inhibit". Entry is inhibited, for example after a Query Reply is sent and until the host writes again.
+	LIB3270_MESSAGE_KYBDLOCK,			///< @brief "X". The keyboard is locked.
 
-	LIB3270_MESSAGE_X,					///< @brief --
-	LIB3270_MESSAGE_RESOLVING,			///< @brief Resolving hostname (running DNS query)
-	LIB3270_MESSAGE_CONNECTING,			///< @brief Connecting to host
+	LIB3270_MESSAGE_X,					///< @brief "X". Deferred unlock: the host restored the keyboard and the unlock delay is still running.
+	LIB3270_MESSAGE_RESOLVING,			///< @brief "X Resolving". The host name is being resolved (DNS query in progress).
+	LIB3270_MESSAGE_CONNECTING,			///< @brief "X Connecting". The TCP connection to the host is in progress.
 
-	LIB3270_MESSAGE_USER
- 
+	LIB3270_MESSAGE_USER				///< @brief First value an application may use for its own program messages.
+
 } LIB3270_MESSAGE;
 
 /**
@@ -262,32 +274,6 @@ typedef enum _lib3270_state {
 } LIB3270_STATE;
 
 /**
- * @brief Register a function interested in a state change.
- *
- * @param hSession	Session handle.
- * @param tx		State ID
- * @param func		Callback
- * @param data		Data
- *
- * @return State change identifier.
- *
- */
-LIB3270_EXPORT const void * lib3270_register_schange(H3270 *hSession, LIB3270_STATE tx, void (*func)(H3270 *, int, void *),void *data);
-
-/**
- * @brief Unregister a function interested in a state change.
- *
- * @param hSession	Session handle.
- * @param id		State change identifier.
- *
- * @return 0 if suceeds, non zero if fails (sets errno).
- *
- */
-LIB3270_EXPORT int lib3270_unregister_schange(H3270 *hSession, LIB3270_STATE tx, const void * id);
-
-LIB3270_EXPORT void lib3270_reset_callbacks(H3270 *hSession);
-
-/**
  * @brief Set host id for the connect/reconnect operations.
  *
  * @param h		Session handle.
@@ -339,47 +325,6 @@ LIB3270_EXPORT const char * lib3270_get_host_type_name(const H3270 *hSession);
  */
 LIB3270_EXPORT int lib3270_allow_connect(const H3270 *hSession);
 
- /// @brief Connect to defined host.
- ///
- /// This function starts the process of establishing a connection to remote
- /// host without blocking the calling thread. It sets up necessary parameters
- /// and begins the connection attempt, allowing other operations to proceed
- /// concurrently.
- ///
- /// @param hSession	Session handle.
- /// @param seconds		Seconds to wait for connection.
- ///
- /// @return 0 for success, non zero if fails (sets errno).
- ///
- /// @retval ENODATA	The host URL is empty.
- /// @retval EINVAL		The host URL is invalid.
- /// @retval EBUSY		Connection already in progress.
- /// @retval EISCONN	Session is connected.
- /// @retval -1			Unexpected error.
- LIB3270_EXPORT int lib3270_connect(H3270 *hSession, int seconds);
-
-/**
- * @brief Connect by URL
- *
- * @param hSession	Session handle.
- * @param url		Host URL
- * @param seconds	Seconds to wait for connection.
- *
- * @see lib3270_connect
- *
- * @return 0 for success, non zero if fails (sets errno).
- */
-LIB3270_EXPORT int lib3270_connect_url(H3270 *hSession, const char *url, int seconds);
-
-/**
- * @brief Disconnect from host.
- *
- * @param h		Session handle.
- *
- * @return -1 if failed (sets errno).
- *
- */
-LIB3270_EXPORT int lib3270_disconnect(H3270 *h);
 
 /**
  * @brief Get connection state.

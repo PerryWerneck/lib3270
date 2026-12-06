@@ -19,14 +19,13 @@
 
 #pragma once
 #include <lib3270/defs.h>
-#include <lib3270.h>	// for LIB3270_DIRECTION
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 /// @brief Character attributes.
-typedef enum _lib3270_attr {
+enum lib3270_attr {
 	LIB3270_ATTR_COLOR_BACKGROUND		= 0x00000,
 
 	LIB3270_ATTR_COLOR_BLUE				= 0x00001,
@@ -61,7 +60,7 @@ typedef enum _lib3270_attr {
 	LIB3270_ATTR_NUMERIC				= 0x20000,
 	LIB3270_ATTR_PROTECTED				= 0x40000,
 
-} LIB3270_ATTR;
+};
 
 typedef struct _lib3270_screen_contents {
 	unsigned short baddr;

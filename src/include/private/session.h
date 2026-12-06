@@ -39,6 +39,7 @@
  #include <private/toggle.h>
  #include <private/network.h>
  #include <private/mainloop.h>
+ #include <private/screen.h>
  
  #define LIB3270_FULL_MODEL_NAME_LENGTH	13
  #define LIB3270_LU_MAX					32
@@ -51,7 +52,6 @@
 
  typedef struct _lib3270_timer_context LIB3270_TIMER_CONTEXT;
  typedef struct _lib3270_poll_context LIB3270_POLL_CONTEXT;
- typedef struct _lib3270_charset_context LIB3270_CHARSET_CONTEXT;
  typedef struct _lib3270_remap_char LIB3270_REMAP_CHAR;
  typedef struct _lib3270_trace_context lib3270_trace_context;
  typedef struct _lib3270_log_context lib3270_log_context;
@@ -77,33 +77,6 @@
 	unsigned char cs;		///< @brief character set (GE flag, or 0..2)
 	unsigned char ic;		///< @brief input control (DBCS)
 	unsigned char db;		///< @brief DBCS state
- };
-
- struct lib3270_charset {
-
-	char					* host;			///< @brief Host charset name
-	char					* display;		///< @brief Display charset name
-	unsigned long			  cgcsgid;		///< @brief CGCSGID code
-	const char				* field_mark;	///< @brief Character for field mark;
-	const char				* blank;		///< @brief Character for blank attr.
-
- 	LIB3270_CHARSET_CONTEXT * context;	///< @brief Charset context.
-
-	const unsigned char (*asc2ebc)(const LIB3270_CHARSET_CONTEXT *context, const char *asc);
-	const char * (*ebc2asc)(const LIB3270_CHARSET_CONTEXT *context, unsigned short ebc);
-	const char * (*ebc2cg)(const LIB3270_CHARSET_CONTEXT *context, unsigned short ebc);
-
-	// Get program message.
-	const char * (*program_message)(const LIB3270_MESSAGE id);
-
-	// Convert linedraw chars
-	const char * (*ebc2ld)(const LIB3270_CHARSET_CONTEXT *context, unsigned short ebc);
-
-	// FIXME: Is this really necessary?
-	const char * (*ebc2uc)(const LIB3270_CHARSET_CONTEXT *context, unsigned short ebc);
-	
-	void (*finalize)(H3270 *session, LIB3270_CHARSET_CONTEXT * context);
-
  };
 
  struct _h3270 {
@@ -232,7 +205,7 @@
 		char *buffer;
 	} remap;
 
-	struct lib3270_charset	  charset;
+	lib3270_charset	  charset;
 
 	struct {
 		LIB3270_MESSAGE		  status;

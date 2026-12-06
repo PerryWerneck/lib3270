@@ -318,7 +318,7 @@
 
 	if(self->handler) {
 
-		lib3270_disconnect(self->handler);
+		lib3270_session_disconnect(self->handler);
 
 		if(lib3270_get_task_count(self->handler))
 		{
@@ -344,7 +344,7 @@
 	Tn3270SessionPrivate *self = tn3270_session_get_instance_private(TN3270_SESSION(object));
 
 	if(self->handler) {
-		lib3270_disconnect(self->handler);
+		lib3270_session_disconnect(self->handler);
 	}
 
 	G_OBJECT_CLASS (tn3270_session_parent_class)->finalize (object);
@@ -512,12 +512,12 @@
  int tn3270_session_connect(GObject *session, int timeout) {
 	g_return_val_if_fail(TN3270_IS_SESSION(session),-(errno = EINVAL));
 	Tn3270SessionPrivate *self = tn3270_session_get_instance_private(TN3270_SESSION(session));
-	return lib3270_connect(self->handler,timeout);
+	return lib3270_session_connect(self->handler,timeout);
  }
 
  int tn3270_session_disconnect(GObject *session) {
 	g_return_val_if_fail(TN3270_IS_SESSION(session),-(errno = EINVAL));
 	Tn3270SessionPrivate *self = tn3270_session_get_instance_private(TN3270_SESSION(session));
-	return lib3270_disconnect(self->handler);
+	return lib3270_session_disconnect(self->handler);
  }
 

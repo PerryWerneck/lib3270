@@ -22,14 +22,6 @@
  #include <config.h>
  #include <lib3270/defs.h>
 
- const LIB3270_INTERNAL char * ebc2iso8859[256];
-
- // EBCDIC-to-Unicode translation tables.
- // Each table maps EBCDIC codes X'41' through X'FE' to UCS-2.
- // Other codes are mapped programmatically.
- #define UT_SIZE	190
- #define UT_OFFSET	0x41
-
  /// @brief Set the ISO-8859-1 character set for the given session.
  /// @param hSession The session handle.
  /// @return 0 on success, error code on failure (sets errno).

@@ -56,20 +56,7 @@
 
 #include <uriparser/Uri.h>
 
- ///
- /// @param hSession The TN3270 session.
- /// @param seconds Timeout in seconds.
- /// @return 0 if suceeded, non zero if failed
- /// @retval 0 The connection is running.
- /// @retval EBUSY The session already has a connection.
- /// @retval -1 The connection has failed and an error popup was sent.
- ///
- /// This function starts the process of establishing a connection to remote
- /// host without blocking the calling thread. It sets up necessary parameters
- /// and begins the connection attempt, allowing other operations to proceed
- /// concurrently.
- ///
- LIB3270_EXPORT int lib3270_connect(H3270 *hSession, int seconds) {
+LIB3270_EXPORT int lib3270_session_connect(H3270 *hSession, int seconds) {
 
 	if(!(hSession->connection.url && *hSession->connection.url)) {
 		trace_event(hSession,"No URL to connect to\n");

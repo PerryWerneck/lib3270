@@ -20,6 +20,36 @@
 #pragma once
 
 #include <lib3270/screen.h>
+#include <lib3270.h>
+
+typedef struct _lib3270_charset_context LIB3270_CHARSET_CONTEXT;
+
+typedef struct _lib3270_charset {
+
+	char					* host;			///< @brief Host charset name
+	char					* display;		///< @brief Display charset name
+	unsigned long			  cgcsgid;		///< @brief CGCSGID code
+	const char				* field_mark;	///< @brief Character for field mark;
+	const char				* blank;		///< @brief Character for blank attr.
+
+ 	LIB3270_CHARSET_CONTEXT * context;	///< @brief Charset context.
+
+	const unsigned char (*asc2ebc)(const LIB3270_CHARSET_CONTEXT *context, const char *asc);
+	const char * (*ebc2asc)(const LIB3270_CHARSET_CONTEXT *context, unsigned short ebc);
+	const char * (*ebc2cg)(const LIB3270_CHARSET_CONTEXT *context, unsigned short ebc);
+
+	// Get program message.
+	const char * (*program_message)(const LIB3270_MESSAGE id);
+
+	// Convert linedraw chars
+	const char * (*ebc2ld)(const LIB3270_CHARSET_CONTEXT *context, unsigned short ebc);
+
+	// FIXME: Is this really necessary?
+	const char * (*ebc2uc)(const LIB3270_CHARSET_CONTEXT *context, unsigned short ebc);
+	
+	void (*finalize)(H3270 *session, LIB3270_CHARSET_CONTEXT * context);
+
+} lib3270_charset;
 
 /// @brief Display what's in the buffer.
 /// @param session The session handle.
@@ -39,7 +69,7 @@ LIB3270_INTERNAL void status_resolving(H3270 *session);
 /// @param userdata User data for the callback.
 /// @return 0 if ok, non-zero if error or aborted.
 /// @retval EINVAL Invalid arguments.
-LIB3270_INTERNAL int screen_enumerate_contents(H3270 *hSession, const struct lib3270_charset *charset, int bstart, int bend, int(*callback)(H3270 *, const lib3270_screen_contents *, void *), void *userdata);
+LIB3270_INTERNAL int screen_enumerate_contents(H3270 *hSession, const lib3270_charset *charset, int bstart, int bend, int(*callback)(H3270 *, const lib3270_screen_contents *, void *), void *userdata);
 
 /// @brief Enumerate buffer characters.
 /// @param session The session handle.
@@ -50,7 +80,7 @@ LIB3270_INTERNAL int screen_enumerate_contents(H3270 *hSession, const struct lib
 /// @param userdata User data for the callback.
 /// @return 0 if ok, non-zero if error or aborted.
 /// @retval EINVAL Invalid arguments.
-LIB3270_INTERNAL int screen_enumerate_chars(H3270 *hSession, const struct lib3270_charset *charset, int bstart, int bend, int(*callback)(H3270 *, const lib3270_screen_contents *, void *), void *userdata);
+LIB3270_INTERNAL int screen_enumerate_chars(H3270 *hSession, const lib3270_charset *charset, int bstart, int bend, int(*callback)(H3270 *, const lib3270_screen_contents *, void *), void *userdata);
 
 /// @brief Find the buffer address of the field attribute for a given buffer address without checking for terminal state.
 /// @param hSession	Session handle.

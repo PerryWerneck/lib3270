@@ -276,7 +276,63 @@ static int net_disconnect(H3270 *hSession, Context *context) {
 	return 0;
 }
 
- LIB3270_INTERNAL int connect_socket(H3270 *hSession, int sock, const struct sockaddr *addr, socklen_t addrlen) {
+LIB3270_INTERNAL int connect_addrinfo(H3270 *hSession, const struct addrinfo *ai, const char *hostname, const char *service) {
+
+	int rc = -1;
+	char host[NI_MAXHOST];
+
+	while(ai) {
+
+		if (getnameinfo(ai->ai_addr, ai->ai_addrlen, host, sizeof(host), NULL, 0, NI_NUMERICHOST) == 0) {
+			trace_network(
+				hSession,
+				"Connecting address %s for '%s:%s'\n",
+				host,
+				hostname,
+				service
+			);
+		} else {
+			trace_network(
+				hSession,
+				"Unable to get address for '%s:%s'\n",
+				hostname,
+				service
+			);
+		}
+
+		int sock = socket(ai->ai_family, ai->ai_socktype, ai->ai_protocol);
+		if(sock < 0) {
+
+			// Can't get socket.
+			rc = errno;
+			trace_network(
+				hSession,
+				"Cant get socket for connection to %s: %s\n",
+				host,
+				strerror(rc)
+			);
+
+		} else if(connect_socket(hSession, sock, ai->ai_addr, ai->ai_addrlen) == 0) {
+
+			// Connect socket suceeded, context replaced.
+			debug("%s: Connected socket %d",__FUNCTION__,sock);
+			return 0;
+
+		} else {
+
+			// Socket was rejected, close it.
+			debug("%s: Connect socket %d failed: %s",__FUNCTION__,sock,strerror(errno));
+			close(sock);
+
+		}
+	
+		ai = ai->ai_next;
+	}	
+
+	return rc;
+}
+
+LIB3270_INTERNAL int connect_socket(H3270 *hSession, int sock, const struct sockaddr *addr, socklen_t addrlen) {
 
 	// Set non blocking mode
 	if(set_blocking_mode(hSession,sock,0)) {
@@ -367,4 +423,4 @@ static int net_disconnect(H3270 *hSession, Context *context) {
 	debug("%s: Socket %d is connected, waiting...",__FUNCTION__,sock);
 	return 0;
 
- }
+}

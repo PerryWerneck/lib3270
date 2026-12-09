@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pw3270 5.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-12 21:25-0300\n"
+"POT-Creation-Date: 2026-12-09 16:18-0300\n"
 "PO-Revision-Date: 2023-04-21 08:40-0300\n"
 "Last-Translator: Perry Werneck <perry.werneck@gmail.com>\n"
 "Language-Team: Brazilian Portuguese <perry.werneck@gmail.com>\n"
@@ -19,357 +19,421 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1)\n"
 "X-Generator: Gtranslator 40.0\n"
 
-#: src/library/actions/table.c:112
+#: src/library/actions/table.c:115
 msgid "_Reconnect"
 msgstr "_Reconectar"
 
-#: src/library/actions/table.c:113
+#: src/library/actions/table.c:116
 msgid "Reconnect to the same host"
 msgstr "Reconecta ao mesmo servidor"
 
-#: src/library/actions/table.c:126
+#: src/library/actions/table.c:129
 msgid "_Disconnect"
 msgstr "_Desconectar"
 
-#: src/library/actions/table.c:127
+#: src/library/actions/table.c:130
 msgid "Disconnect from host"
 msgstr "Desconecta do servidor"
 
-#: src/library/actions/table.c:143
+#: src/library/actions/table.c:146
 msgid "Up"
 msgstr "Subir"
 
-#: src/library/actions/table.c:144
+#: src/library/actions/table.c:147
 msgid "Cursor up 1 position"
 msgstr "Cursor para cima 1 posição"
 
-#: src/library/actions/table.c:157
+#: src/library/actions/table.c:160
 msgid "Down"
 msgstr "Descer"
 
-#: src/library/actions/table.c:158
+#: src/library/actions/table.c:161
 msgid "Cursor down 1 position"
 msgstr "Move cursor uma posição para baixo"
 
-#: src/library/actions/table.c:171
+#: src/library/actions/table.c:174
 msgid "Left"
 msgstr "Esquerda"
 
-#: src/library/actions/table.c:172
+#: src/library/actions/table.c:175
 msgid "Cursor left 1 position"
 msgstr "Move o cursor 1 posição para a esquerda"
 
-#: src/library/actions/table.c:185
+#: src/library/actions/table.c:188
 msgid "Right"
 msgstr "Direita"
 
-#: src/library/actions/table.c:186
+#: src/library/actions/table.c:189
 msgid "Cursor right 1 position"
 msgstr "Move o cursor uma posição para a direita"
 
-#: src/library/actions/table.c:199
+#: src/library/actions/table.c:202
 msgid "New line"
 msgstr "Nova linha"
 
-#: src/library/actions/table.c:200
+#: src/library/actions/table.c:203
 msgid "Cursor to first field on next line or any lines after that"
 msgstr ""
 "Move o cursor para o primeiro campo da próxima linha ou qualquer linhas "
 "depois dela"
 
-#: src/library/actions/table.c:213
+#: src/library/actions/table.c:216
 msgid "Previous word"
 msgstr "Palavra anterior"
 
-#: src/library/actions/table.c:214
+#: src/library/actions/table.c:217
 msgid "Cursor to previous word"
 msgstr "Move o cursor para a palavra anterior"
 
-#: src/library/actions/table.c:227
+#: src/library/actions/table.c:230
 msgid "Next word"
 msgstr "Próxima palavra"
 
-#: src/library/actions/table.c:228
+#: src/library/actions/table.c:231
 msgid "Cursor to next unprotected word"
 msgstr "Move o cursor para a próxima palavra desprotegida"
 
-#: src/library/actions/table.c:241
+#: src/library/actions/table.c:244
 msgid "Paste from file"
 msgstr "Colar de um arquivo"
 
-#: src/library/actions/table.c:242
+#: src/library/actions/table.c:245
 msgid "Paste from text file"
 msgstr "Colar de um arquivo texto"
 
-#: src/library/actions/table.c:258 src/library/actions/table.c:259
+#: src/library/actions/table.c:261 src/library/actions/table.c:262
 msgid "Select all"
 msgstr "Selecionar tudo"
 
-#: src/library/actions/table.c:272 src/library/actions/table.c:273
+#: src/library/actions/table.c:275 src/library/actions/table.c:276
 msgid "Remove selection"
 msgstr "Remover seleção"
 
-#: src/library/actions/table.c:286 src/library/actions/table.c:287
+#: src/library/actions/table.c:289 src/library/actions/table.c:290
 msgid "Reselect"
 msgstr "Reselecionar"
 
-#: src/library/actions/table.c:300 src/library/actions/table.c:301
+#: src/library/actions/table.c:303 src/library/actions/table.c:304
 msgid "Select word"
 msgstr "Seleciona palavra"
 
-#: src/library/actions/table.c:314
+#: src/library/actions/table.c:317
 msgid "Select UP"
 msgstr "Seleciona para cima"
 
-#: src/library/actions/table.c:315
+#: src/library/actions/table.c:318
 msgid "Move cursor up and select"
 msgstr "Move cursor para cima selecionando"
 
-#: src/library/actions/table.c:328
+#: src/library/actions/table.c:331
 msgid "Select Down"
 msgstr "Seleciona para baixo"
 
-#: src/library/actions/table.c:329
+#: src/library/actions/table.c:332
 msgid "Move cursor down and select"
 msgstr "Move cursor para baixo selecionando"
 
-#: src/library/actions/table.c:342
+#: src/library/actions/table.c:345
 msgid "Select Left"
 msgstr "Seleciona à esquerda"
 
-#: src/library/actions/table.c:343
+#: src/library/actions/table.c:346
 msgid "Move cursor left and select"
 msgstr "Move cursor para a esquerda selecionando"
 
-#: src/library/actions/table.c:356
+#: src/library/actions/table.c:359
 msgid "Select right"
 msgstr "Seleciona a direita"
 
-#: src/library/actions/table.c:357
+#: src/library/actions/table.c:360
 msgid "Move cursor rigth and select"
 msgstr "Move cursor para a direita selecionando"
 
-#: src/library/actions/table.c:370
+#: src/library/actions/table.c:373
 msgid "Selection up"
 msgstr "Sobe a seleção"
 
-#: src/library/actions/table.c:371
+#: src/library/actions/table.c:374
 msgid "Move selection up"
 msgstr "Move seleção para cima"
 
-#: src/library/actions/table.c:384
+#: src/library/actions/table.c:387
 msgid "Selection down"
 msgstr "Desce a seleção"
 
-#: src/library/actions/table.c:385
+#: src/library/actions/table.c:388
 msgid "Move selection down"
 msgstr "Move seleção para baixo"
 
-#: src/library/actions/table.c:398
+#: src/library/actions/table.c:401
 msgid "Selection left"
 msgstr "Move seleção para a esquerda"
 
-#: src/library/actions/table.c:399
+#: src/library/actions/table.c:402
 msgid "Move selection left"
 msgstr "Move seleção para a esquerda"
 
-#: src/library/actions/table.c:412
+#: src/library/actions/table.c:415
 msgid "Selection right"
 msgstr "Move seleção para a direita"
 
-#: src/library/actions/table.c:413
+#: src/library/actions/table.c:416
 msgid "Move selection right"
 msgstr "Move seleção para a direita"
 
-#: src/library/actions/table.c:428
+#: src/library/actions/table.c:431
 msgid "Select field"
 msgstr "Seleciona campo"
 
-#: src/library/actions/table.c:429
+#: src/library/actions/table.c:432
 msgid "Select Field"
 msgstr "Selecionar campo"
 
-#: src/library/actions/table.c:443
+#: src/library/actions/table.c:446
 msgid "Field end"
 msgstr "Final do campo"
 
-#: src/library/actions/table.c:444
+#: src/library/actions/table.c:447
 msgid ""
 "Move the cursor to the first blank after the last non blank in the field"
 msgstr "Move o cursor para o primeiro branco após o último não branco no campo"
 
-#: src/library/actions/table.c:457
+#: src/library/actions/table.c:460
 msgid "First field"
 msgstr "Primeiro campo"
 
-#: src/library/actions/table.c:458
+#: src/library/actions/table.c:461
 msgid "Move to first unprotected field on screen"
 msgstr "Move para o primeiro campo desprotegido"
 
-#: src/library/actions/table.c:471
+#: src/library/actions/table.c:474
 msgid "Next field"
 msgstr "Próximo campo"
 
-#: src/library/actions/table.c:472
+#: src/library/actions/table.c:475
 msgid "Move to the next unprotected field on screen"
 msgstr "Move para o próximo campo desprotegido"
 
-#: src/library/actions/table.c:485
+#: src/library/actions/table.c:488
 msgid "Previous field"
 msgstr "Campo anterior"
 
-#: src/library/actions/table.c:486
+#: src/library/actions/table.c:489
 msgid "Move to the previous unprotected field on screen"
 msgstr "Move para o campo desprotegido anterior"
 
-#: src/library/actions/table.c:503
+#: src/library/actions/table.c:506
 msgid "Delete word"
 msgstr "Apaga palavra"
 
-#: src/library/actions/table.c:504
+#: src/library/actions/table.c:507
 msgid "Backspaces the cursor until it hits the front of a word"
 msgstr "Volta o cursor até que atinga o início de uma palavra"
 
-#: src/library/actions/table.c:517 src/library/actions/table.c:518
+#: src/library/actions/table.c:520 src/library/actions/table.c:521
 msgid "Delete field"
 msgstr "Apagar campo"
 
-#: src/library/actions/table.c:532
+#: src/library/actions/table.c:535
 msgid "Erase input"
 msgstr "Apagar campos"
 
-#: src/library/actions/table.c:533
+#: src/library/actions/table.c:536
 msgid "Erase all unprotected fields"
 msgstr "Apagar todos os campos desprotegidos"
 
-#: src/library/actions/table.c:546
+#: src/library/actions/table.c:549
 msgid "Erase EOF"
 msgstr "Erase EOF"
 
-#: src/library/actions/table.c:547
+#: src/library/actions/table.c:550
 msgid "Erase End Of Field"
 msgstr "Apaga até o final do campo"
 
-#: src/library/actions/table.c:560
+#: src/library/actions/table.c:563
 msgid "Erase EOL"
 msgstr "Erase EOL"
 
-#: src/library/actions/table.c:561
+#: src/library/actions/table.c:564
 msgid "Erase End Of Line"
 msgstr "Apaga até o final da linha"
 
-#: src/library/actions/table.c:574 src/library/actions/table.c:575
+#: src/library/actions/table.c:577 src/library/actions/table.c:578
 msgid "Erase"
 msgstr "Apagar"
 
-#: src/library/actions/table.c:588
+#: src/library/actions/table.c:591
 msgid "Clear"
 msgstr "Limpar"
 
-#: src/library/actions/table.c:589
+#: src/library/actions/table.c:592
 msgid "Clear AID key"
 msgstr "Clear AID"
 
-#: src/library/actions/table.c:605
+#: src/library/actions/table.c:608
 msgid "Enter"
 msgstr "Enter"
 
-#: src/library/actions/table.c:606
+#: src/library/actions/table.c:609
 msgid "Send an \"Enter\" action"
 msgstr "Envia um \"Enter\""
 
-#: src/library/actions/table.c:620
+#: src/library/actions/table.c:623
 msgid "Reset"
 msgstr "Reset"
 
-#: src/library/actions/table.c:621
+#: src/library/actions/table.c:624
 msgid "Reset keyboard lock"
 msgstr "Reinicia bloqueio de teclado"
 
-#: src/library/actions/table.c:635 src/library/actions/table.c:636
+#: src/library/actions/table.c:638 src/library/actions/table.c:639
 msgid "Delete"
 msgstr "Apagar"
 
-#: src/library/actions/table.c:649
+#: src/library/actions/table.c:652
 msgid "Dup"
 msgstr "Dup"
 
-#: src/library/actions/table.c:650
+#: src/library/actions/table.c:653
 msgid "DUP key"
 msgstr "Tecla \"DUP\""
 
-#: src/library/actions/table.c:663
+#: src/library/actions/table.c:666
 msgid "FM key"
 msgstr "Tecla \"FM\""
 
-#: src/library/actions/table.c:664
+#: src/library/actions/table.c:667
 msgid "Field Mark"
 msgstr "Field Mark"
 
-#: src/library/actions/table.c:677
+#: src/library/actions/table.c:680
 msgid "Back space"
 msgstr "Back space"
 
-#: src/library/actions/table.c:678
+#: src/library/actions/table.c:681
 msgid "3270-style backspace"
 msgstr "Backspace no estilo 3270"
 
-#: src/library/actions/table.c:691
+#: src/library/actions/table.c:694
 msgid "Attn"
 msgstr "Attn"
 
-#: src/library/actions/table.c:692
+#: src/library/actions/table.c:695
 msgid "ATTN key, per RFC 2355. Sends IP, regardless"
 msgstr "Tecla ATTN, pela RFC 2355."
 
-#: src/library/actions/table.c:705 src/library/actions/table.c:706
+#: src/library/actions/table.c:708 src/library/actions/table.c:709
 msgid "Break"
 msgstr "Break"
 
-#: src/library/actions/table.c:719 src/library/actions/table.c:720
+#: src/library/actions/table.c:722 src/library/actions/table.c:723
 msgid "Paste next"
 msgstr "Colar próximo"
 
-#: src/library/actions/table.c:733
+#: src/library/actions/table.c:736
 msgid "Sys Req"
 msgstr "Sys Req"
 
-#: src/library/actions/table.c:734
+#: src/library/actions/table.c:737
 msgid "Sys Request"
 msgstr "Sys Request"
 
-#: src/library/actions/table.c:751
+#: src/library/actions/table.c:754
 msgid "Test pattern"
 msgstr "Padrão de teste"
 
-#: src/library/actions/table.c:752
+#: src/library/actions/table.c:755
 msgid "Show test pattern"
 msgstr "Mostra o padrão de teste"
 
-#: src/library/actions/table.c:765
+#: src/library/actions/table.c:768
 msgid "Charset table"
 msgstr "Tabela de caracteres"
 
-#: src/library/actions/table.c:766
+#: src/library/actions/table.c:769
 msgid "Show charset table"
 msgstr "Mostra a tabela de caracteres"
 
-#: src/library/actions/table.c:782 src/library/actions/table.c:796
-#: src/library/actions/table.c:810
+#: src/library/actions/table.c:785 src/library/actions/table.c:799
+#: src/library/actions/table.c:813
 msgid "PA1"
 msgstr "PA1"
 
-#: src/library/actions/table.c:783
+#: src/library/actions/table.c:786
 msgid "Program Action 1"
 msgstr "Program Action 1"
 
-#: src/library/actions/table.c:797
+#: src/library/actions/table.c:800
 msgid "Program Action 2"
 msgstr "Program Action 2"
 
-#: src/library/actions/table.c:811
+#: src/library/actions/table.c:814
 msgid "Program Action 3"
 msgstr "Program Action 3"
+
+#: src/library/charset/utf-8.c:217
+#, fuzzy
+msgid "❌ System"
+msgstr "X Sistema"
+
+#: src/library/charset/utf-8.c:218
+#, fuzzy
+msgid "❌ Wait"
+msgstr "X Aguarde"
+
+#: src/library/charset/utf-8.c:219
+#, fuzzy
+msgid "❌ Connected"
+msgstr "X Desconectado"
+
+#: src/library/charset/utf-8.c:220
+#, fuzzy
+msgid "❌ Not Connected"
+msgstr "X Desconectado"
+
+#: src/library/charset/utf-8.c:221 src/library/charset/utf-8.c:227
+#: src/library/charset/utf-8.c:228
+msgid "❌"
+msgstr ""
+
+#: src/library/charset/utf-8.c:222
+msgid "❌ -f"
+msgstr ""
+
+#: src/library/charset/utf-8.c:223
+#, fuzzy
+msgid "❌ Protected"
+msgstr "X Protegido"
+
+#: src/library/charset/utf-8.c:224
+#, fuzzy
+msgid "❌ Numeric"
+msgstr "X Numérico"
+
+#: src/library/charset/utf-8.c:225
+#, fuzzy
+msgid "❌ Overflow"
+msgstr "X Estouro"
+
+#: src/library/charset/utf-8.c:226
+#, fuzzy
+msgid "❌ Inhibit"
+msgstr "X Inibido"
+
+#: src/library/charset/utf-8.c:229
+#, fuzzy
+msgid "❌ Resolving"
+msgstr "Resolvendo"
+
+#: src/library/charset/utf-8.c:230
+#, fuzzy
+msgid "❌ Connecting"
+msgstr "Conectando"
+
+#: src/library/charset/utf-8.c:237
+#, fuzzy
+msgid "❌ unknown"
+msgstr "Desconhecido"
 
 #: src/library/ft/ft.c:89
 msgid "No transfer in progress"
@@ -400,8 +464,8 @@ msgstr "Requisição falhou"
 msgid "Can't start file transfer."
 msgstr "Não foi possível iniciar transferência de arquivo."
 
-#: src/library/ft/ft.c:235 src/library/tls/openssl/connected.c:119
-#: src/library/tls/openssl/connected.c:203
+#: src/library/ft/ft.c:235 src/library/tls/openssl/connected.c:120
+#: src/library/tls/openssl/connected.c:204
 msgid "Disconnected from host."
 msgstr "Desconectado do servidor."
 
@@ -769,9 +833,9 @@ msgstr "%s: Faltando dígitos hexadecimais após \\x"
 #: src/library/os/linux/connect.c:74 src/library/os/linux/connect.c:117
 #: src/library/os/linux/connect.c:139 src/library/os/linux/connect.c:172
 #: src/library/os/linux/connect.c:212 src/library/os/linux/connect.c:238
-#: src/library/os/linux/connect.c:316 src/library/os/linux/connect.c:332
-#: src/library/os/windows/connect.c:71 src/library/connect.c:190
-#: src/library/tls/openssl/start.c:258 src/library/tls/openssl/start.c:276
+#: src/library/os/linux/connect.c:372 src/library/os/linux/connect.c:388
+#: src/library/os/windows/connect.c:71 src/library/connect.c:164
+#: src/library/tls/openssl/start.c:260 src/library/tls/openssl/start.c:278
 msgid "Connection error"
 msgstr "Erro de conexão"
 
@@ -822,9 +886,9 @@ msgid ""
 msgstr ""
 
 #: src/library/network/tools.c:206 src/library/os/darwin/event_dispatcher.c:132
-#: src/library/os/darwin/mainloop.c:254 src/library/os/linux/mainloop.c:254
+#: src/library/os/darwin/mainloop.c:254 src/library/os/linux/mainloop.c:255
 #: src/library/os/windows/event_dispatcher.c:127
-#: src/library/os/windows/resolv.c:243 src/library/telnet.c:300
+#: src/library/os/windows/resolv.c:243 src/library/telnet.c:299
 msgid "Network error"
 msgstr "Erro de rede"
 
@@ -841,29 +905,30 @@ msgstr "Não foi possível mudar o socket para o modo blocante."
 #: src/library/os/linux/connect.c:120 src/library/os/linux/connect.c:142
 #: src/library/os/linux/connect.c:175 src/library/os/linux/connect.c:215
 #: src/library/os/linux/connect.c:241 src/library/os/linux/insecure.c:117
-#: src/library/os/linux/insecure.c:172 src/library/os/linux/resolv.c:142
-#: src/library/os/linux/resolv.c:158 src/library/os/linux/resolv.c:193
-#: src/library/os/linux/resolv.c:286 src/library/os/linux/resolv.c:299
-#: src/library/os/linux/resolv.c:375 src/library/os/windows/connect.c:74
+#: src/library/os/linux/insecure.c:173 src/library/os/linux/resolv.c:139
+#: src/library/os/linux/resolv.c:155 src/library/os/linux/resolv.c:190
+#: src/library/os/linux/resolv.c:239 src/library/os/linux/resolv.c:252
+#: src/library/os/linux/resolv.c:328 src/library/os/windows/connect.c:74
 #: src/library/os/windows/eventhandler.c:135
 #: src/library/os/windows/eventhandler.c:167
 #: src/library/os/windows/mainloop.c:391 src/library/os/windows/mainloop.c:416
 #: src/library/os/windows/mainloop.c:436 src/library/os/windows/mainloop.c:454
 #: src/library/os/windows/resolv.c:246 src/library/os/windows/resolv.c:345
-#: src/library/connect.c:193 src/library/connect.c:260
-#: src/library/connect.c:274 src/library/session.c:189
-#: src/library/session.c:208 src/library/tls/openssl/connected.c:123
-#: src/library/tls/openssl/connected.c:148
-#: src/library/tls/openssl/connected.c:169
-#: src/library/tls/openssl/connected.c:207
-#: src/library/tls/openssl/connected.c:228
-#: src/library/tls/openssl/connected.c:249 src/library/tls/openssl/errors.c:68
-#: src/library/tls/openssl/start.c:124 src/library/tls/openssl/start.c:152
-#: src/library/tls/openssl/start.c:183 src/library/tls/openssl/start.c:261
-#: src/library/tls/openssl/start.c:279 src/library/tls/openssl/start.c:364
-#: src/library/tls/openssl/start.c:465 src/library/tls/wsc/start.c:231
-#: src/library/tls/wsc/start.c:265 src/library/tls/wsc/start.c:326
-#: src/library/tls/wsc/start.c:358 src/library/tls/wsc/start.c:382
+#: src/library/connect.c:167 src/library/connect.c:234
+#: src/library/connect.c:248 src/library/host.c:135 src/library/host.c:153
+#: src/library/session.c:191 src/library/session.c:210
+#: src/library/tls/openssl/connected.c:124
+#: src/library/tls/openssl/connected.c:149
+#: src/library/tls/openssl/connected.c:170
+#: src/library/tls/openssl/connected.c:208
+#: src/library/tls/openssl/connected.c:229
+#: src/library/tls/openssl/connected.c:250 src/library/tls/openssl/errors.c:68
+#: src/library/tls/openssl/start.c:126 src/library/tls/openssl/start.c:154
+#: src/library/tls/openssl/start.c:185 src/library/tls/openssl/start.c:263
+#: src/library/tls/openssl/start.c:281 src/library/tls/openssl/start.c:366
+#: src/library/tls/openssl/start.c:467 src/library/tls/wsc/start.c:231
+#: src/library/tls/wsc/start.c:265 src/library/tls/wsc/start.c:327
+#: src/library/tls/wsc/start.c:359 src/library/tls/wsc/start.c:383
 msgid "OK"
 msgstr ""
 
@@ -892,19 +957,19 @@ msgid "No handler for URL scheme."
 msgstr "Nenhum manipulador para o esquema de URL"
 
 #: src/library/os/darwin/event_dispatcher.c:133
-#: src/library/os/darwin/mainloop.c:255 src/library/os/linux/mainloop.c:255
+#: src/library/os/darwin/mainloop.c:255 src/library/os/linux/mainloop.c:256
 #: src/library/os/windows/event_dispatcher.c:128
 msgid "Select() failed when processing for events."
 msgstr "Select() falhou ao processar eventos."
 
 #: src/library/os/darwin/insecure.c:114 src/library/os/darwin/insecure.c:169
-#: src/library/os/linux/insecure.c:114 src/library/os/linux/insecure.c:169
+#: src/library/os/linux/insecure.c:114 src/library/os/linux/insecure.c:170
 #: src/library/os/windows/mainloop.c:433 src/library/os/windows/mainloop.c:451
-#: src/library/connect.c:257 src/library/connect.c:271
-#: src/library/tls/openssl/connected.c:147
-#: src/library/tls/openssl/connected.c:168
-#: src/library/tls/openssl/connected.c:227
-#: src/library/tls/openssl/connected.c:248
+#: src/library/connect.c:231 src/library/connect.c:245
+#: src/library/tls/openssl/connected.c:148
+#: src/library/tls/openssl/connected.c:169
+#: src/library/tls/openssl/connected.c:228
+#: src/library/tls/openssl/connected.c:249
 #, fuzzy
 msgid "Network I/O error"
 msgstr "Erro de rede"
@@ -915,18 +980,18 @@ msgstr "Erro de rede"
 msgid "Failed to receive data from the host"
 msgstr "Erro recebendo dados do servidor"
 
-#: src/library/os/darwin/insecure.c:170 src/library/os/linux/insecure.c:170
+#: src/library/os/darwin/insecure.c:170 src/library/os/linux/insecure.c:171
 #: src/library/os/windows/mainloop.c:452
 #, fuzzy
 msgid "Failed to send data to the host"
 msgstr "Erro ao enviar dados para o servidor"
 
-#: src/library/os/darwin/insecure.c:193 src/library/os/linux/insecure.c:193
+#: src/library/os/darwin/insecure.c:193 src/library/os/linux/insecure.c:194
 #: src/library/os/windows/insecure.c:173
 msgid "The session is not secure"
 msgstr "A sessão não é segura"
 
-#: src/library/os/darwin/insecure.c:194 src/library/os/linux/insecure.c:194
+#: src/library/os/darwin/insecure.c:194 src/library/os/linux/insecure.c:195
 #: src/library/os/windows/insecure.c:174
 msgid "No TLS/SSL support on this session"
 msgstr "Sem suporte TLS/SSL nessa sessão"
@@ -1005,62 +1070,62 @@ msgstr "Não foi possível obter o estado da conexão."
 msgid "Unexpected error activating keep alive for %s"
 msgstr "Erro inesperado gravando socket"
 
-#: src/library/os/linux/connect.c:317
+#: src/library/os/linux/connect.c:373
 msgid "setsockopt(SO_OOBINLINE) has failed"
 msgstr "setsockopt(SO_OOBINLINE) falhou"
 
-#: src/library/os/linux/connect.c:328
+#: src/library/os/linux/connect.c:384
 #, c-format
 msgid "Can't %s network keep-alive"
 msgstr "Não foi possível %s opção \"keep-alive\""
 
-#: src/library/os/linux/connect.c:328
+#: src/library/os/linux/connect.c:384
 msgid "enable"
 msgstr "habilitar"
 
-#: src/library/os/linux/connect.c:328
+#: src/library/os/linux/connect.c:384
 msgid "disable"
 msgstr "desabilitar"
 
-#: src/library/os/linux/connect.c:344
+#: src/library/os/linux/connect.c:400
 #, c-format
 msgid "setsockopt(%s)"
 msgstr "setsockopt(%s)"
 
-#: src/library/os/linux/resolv.c:139 src/library/os/linux/resolv.c:155
-#: src/library/os/linux/resolv.c:190 src/library/os/linux/resolv.c:283
-#: src/library/os/linux/resolv.c:296 src/library/os/linux/resolv.c:372
+#: src/library/os/linux/resolv.c:136 src/library/os/linux/resolv.c:152
+#: src/library/os/linux/resolv.c:187 src/library/os/linux/resolv.c:236
+#: src/library/os/linux/resolv.c:249 src/library/os/linux/resolv.c:325
 #, fuzzy
 msgid "DNS error"
 msgstr "Erro no socket"
 
-#: src/library/os/linux/resolv.c:140 src/library/os/linux/resolv.c:156
-#: src/library/os/linux/resolv.c:191
+#: src/library/os/linux/resolv.c:137 src/library/os/linux/resolv.c:153
+#: src/library/os/linux/resolv.c:188
 #, fuzzy
 msgid "Error resolving host name"
 msgstr "Erro ao resolver %s: %s"
 
-#: src/library/os/linux/resolv.c:141
+#: src/library/os/linux/resolv.c:138
 msgid "Unexpected number of bytes read from signalfd"
 msgstr ""
 
-#: src/library/os/linux/resolv.c:164
+#: src/library/os/linux/resolv.c:161
 #, c-format
 msgid "Received signal with unexpected si_code '%d' while connecting to %s"
 msgstr ""
 
-#: src/library/os/linux/resolv.c:284
+#: src/library/os/linux/resolv.c:237
 msgid "Unexpected response to cancel request"
 msgstr ""
 
-#: src/library/os/linux/resolv.c:297 src/library/os/linux/resolv.c:373
+#: src/library/os/linux/resolv.c:250 src/library/os/linux/resolv.c:326
 #, fuzzy
 msgid "Unable to resolve host name"
 msgstr "Não consegui encontrar o host selecionado."
 
 #: src/library/os/windows/eventhandler.c:132
-#: src/library/tls/openssl/start.c:121 src/library/tls/openssl/start.c:149
-#: src/library/tls/openssl/start.c:180
+#: src/library/tls/openssl/start.c:123 src/library/tls/openssl/start.c:151
+#: src/library/tls/openssl/start.c:182
 msgid "Internal error"
 msgstr "Erro interno"
 
@@ -1140,11 +1205,11 @@ msgstr "Operação falhou"
 msgid "Error connecting to host."
 msgstr "Erro enviando para o servidor"
 
-#: src/library/os/windows/resolv.c:342 src/library/tls/openssl/connected.c:122
-#: src/library/tls/openssl/connected.c:206 src/library/tls/openssl/errors.c:65
-#: src/library/tls/openssl/start.c:363 src/library/tls/wsc/start.c:228
-#: src/library/tls/wsc/start.c:262 src/library/tls/wsc/start.c:355
-#: src/library/tls/wsc/start.c:379
+#: src/library/os/windows/resolv.c:342 src/library/tls/openssl/connected.c:123
+#: src/library/tls/openssl/connected.c:207 src/library/tls/openssl/errors.c:65
+#: src/library/tls/openssl/start.c:365 src/library/tls/wsc/start.c:228
+#: src/library/tls/wsc/start.c:262 src/library/tls/wsc/start.c:356
+#: src/library/tls/wsc/start.c:380
 #, fuzzy
 msgid "TLS/SSL error"
 msgstr "Erro SSL"
@@ -1306,109 +1371,109 @@ msgstr ""
 msgid "Connected in TN3270E mode, 3270 mode"
 msgstr ""
 
-#: src/library/properties/signed.c:59 src/library/properties/signed.c:87
-#: src/library/properties/signed.c:111 src/library/telnet.c:1821
-#: src/library/telnet.c:1841
+#: src/library/properties/signed.c:59 src/library/properties/signed.c:95
+#: src/library/properties/signed.c:114 src/library/telnet.c:1816
+#: src/library/telnet.c:1836
 msgid "Unknown"
 msgstr "Desconhecido"
 
-#: src/library/properties/signed.c:67
+#: src/library/properties/signed.c:69
 msgid "X System"
 msgstr "X Sistema"
 
-#: src/library/properties/signed.c:68
+#: src/library/properties/signed.c:70
 msgid "X Wait"
 msgstr "X Aguarde"
 
-#: src/library/properties/signed.c:69
+#: src/library/properties/signed.c:71
 #, fuzzy
 msgid "X Connected"
 msgstr "X Desconectado"
 
-#: src/library/properties/signed.c:70
+#: src/library/properties/signed.c:72
 msgid "X Not Connected"
 msgstr "X Desconectado"
 
-#: src/library/properties/signed.c:71 src/library/properties/signed.c:77
-#: src/library/properties/signed.c:78
+#: src/library/properties/signed.c:73 src/library/properties/signed.c:79
+#: src/library/properties/signed.c:80
 msgid "X"
 msgstr "X"
 
-#: src/library/properties/signed.c:72
+#: src/library/properties/signed.c:74
 msgid "X -f"
 msgstr "X -f"
 
-#: src/library/properties/signed.c:73
+#: src/library/properties/signed.c:75
 msgid "X Protected"
 msgstr "X Protegido"
 
-#: src/library/properties/signed.c:74
+#: src/library/properties/signed.c:76
 msgid "X Numeric"
 msgstr "X Numérico"
 
-#: src/library/properties/signed.c:75
+#: src/library/properties/signed.c:77
 msgid "X Overflow"
 msgstr "X Estouro"
 
-#: src/library/properties/signed.c:76
+#: src/library/properties/signed.c:78
 msgid "X Inhibit"
 msgstr "X Inibido"
 
-#: src/library/properties/signed.c:79
+#: src/library/properties/signed.c:81
 #, fuzzy
 msgid "X Resolving"
 msgstr "Resolvendo"
 
-#: src/library/properties/signed.c:80
+#: src/library/properties/signed.c:82
 #, fuzzy
 msgid "X Connecting"
 msgstr "Conectando"
 
-#: src/library/properties/signed.c:99
+#: src/library/properties/signed.c:102
 #, fuzzy
 msgid "No secure connection"
 msgstr "Conexão _Segura."
 
-#: src/library/properties/signed.c:100
+#: src/library/properties/signed.c:103
 #, fuzzy
 msgid "Connection secure with CA check"
 msgstr "A conexão é segura ?"
 
-#: src/library/properties/signed.c:101
+#: src/library/properties/signed.c:104
 msgid "Connection secure, no CA, self-signed or expired CRL"
 msgstr ""
 
-#: src/library/properties/signed.c:102
+#: src/library/properties/signed.c:105
 #, fuzzy
 msgid "Negotiating SSL"
 msgstr "Negociação SSL"
 
-#: src/library/properties/signed.c:103
+#: src/library/properties/signed.c:106
 msgid "Verifying SSL (Getting CRL)"
 msgstr ""
 
-#: src/library/properties/signed.c:104
+#: src/library/properties/signed.c:107
 msgid "Undefined"
 msgstr "Indefinido"
 
 #. Property name.
-#: src/library/properties/signed.c:132
+#: src/library/properties/signed.c:135
 msgid "Connection state"
 msgstr "Estado da conexão"
 
 #. Property name.
 #. Property group.
-#: src/library/properties/signed.c:141
+#: src/library/properties/signed.c:144
 msgid "Cursor address"
 msgstr "Endereço do cursor"
 
 #. Property name.
-#: src/library/properties/signed.c:149
+#: src/library/properties/signed.c:152
 msgid "Latest program message"
 msgstr "Última mensagem de programa"
 
 #. Property name.
-#: src/library/properties/signed.c:157
+#: src/library/properties/signed.c:160
 msgid "ID of the session security state"
 msgstr "Identificação do estado de segurança da sessão"
 
@@ -1908,21 +1973,21 @@ msgstr "Reconectar automaticamente"
 msgid "Automatically reconnect to the host if it ever disconnects"
 msgstr "Reconecta automaticamente caso o servidor desconecte"
 
-#: src/library/connect.c:191
+#: src/library/connect.c:165
 msgid "Connection scheme initialization failed"
 msgstr ""
 
-#: src/library/connect.c:199
+#: src/library/connect.c:173
 #, c-format
 msgid "Initialization scheme '%s' in URL %s failed with error '%s'"
 msgstr ""
 
-#: src/library/connect.c:258
+#: src/library/connect.c:232
 #, fuzzy
 msgid "Unable to set socket receive timeout"
 msgstr "Não foi possível obter emissor do certificado"
 
-#: src/library/connect.c:272
+#: src/library/connect.c:246
 #, fuzzy
 msgid "Unable to set socket send timeout"
 msgstr "Incapaz de colar texto"
@@ -1974,6 +2039,24 @@ msgstr "A altura %d é menor que o número de linhas do modelo %d (%d)"
 msgid "Unknown 3270 Data Stream command: 0x%X"
 msgstr "Unknown 3270 Data Stream command: 0x%X"
 
+#: src/library/host.c:132 src/library/host.c:150
+#, fuzzy
+msgid "Logic error"
+msgstr "Erro no socket"
+
+#: src/library/host.c:133 src/library/host.c:151
+#, fuzzy
+msgid "Invalid network setup."
+msgstr "A conexão é segura ?"
+
+#: src/library/host.c:134
+msgid "The active network handler doesnt implements a write() call"
+msgstr ""
+
+#: src/library/host.c:152
+msgid "The active network handler doesnt implements an except() call"
+msgstr ""
+
 #: src/library/options.c:46
 msgid "IBM S/390"
 msgstr "IBM S/390"
@@ -1990,19 +2073,19 @@ msgstr "Outro (TSO)"
 msgid "Other (VM/CMS)"
 msgstr "Outro (VM/CMS)"
 
-#: src/library/paste.c:373
+#: src/library/paste.c:351
 msgid "Action failed"
 msgstr "Ação falhou"
 
-#: src/library/paste.c:374
+#: src/library/paste.c:352
 msgid "Unable to paste text"
 msgstr "Incapaz de colar texto"
 
-#: src/library/paste.c:375
+#: src/library/paste.c:353
 msgid "Keyboard is locked"
 msgstr "Teclado está bloqueado"
 
-#: src/library/paste.c:375
+#: src/library/paste.c:353
 msgid "Unexpected error"
 msgstr "Erro inesperado"
 
@@ -2096,169 +2179,55 @@ msgstr "Termo RPQ ADDRESS incompleto devido ao limite de espaço"
 msgid "RPQ ADDRESS term incomplete: getsockname failed"
 msgstr "Termo RPQ ADDRESS incompleto devido ao limite de espaço"
 
-#: src/library/session.c:174
+#: src/library/session.c:176
 msgid "Can't print"
 msgstr "Não é possível imprimir"
 
-#: src/library/session.c:174
+#: src/library/session.c:176
 msgid "Unable to print"
 msgstr "Incapaz de imprimir"
 
-#: src/library/session.c:182
+#: src/library/session.c:184
 #, fuzzy, c-format
 msgid "Cant save '%s'"
 msgstr "Não foi possível salvar arquivo %s"
 
-#: src/library/session.c:186 src/library/session.c:205
+#: src/library/session.c:188 src/library/session.c:207
 #, fuzzy
 msgid "Unsupported call"
 msgstr "Unsupported RPQ term"
 
-#: src/library/session.c:188
+#: src/library/session.c:190
 msgid "The save operation is not supported by this session."
 msgstr ""
 
-#: src/library/session.c:201
+#: src/library/session.c:203
 #, fuzzy, c-format
 msgid "Cant load '%s'"
 msgstr "Não foi possível carregar %s"
 
-#: src/library/session.c:207
+#: src/library/session.c:209
 msgid "The load operation is not supported by this session."
 msgstr ""
 
-#: src/library/telnet.c:762
-msgid "Warning"
-msgstr "Alerta"
-
-#: src/library/telnet.c:763
-msgid "EOR received when not in 3270 mode, ignored."
-msgstr "EOR recebido fora do modo 3270, ignorado."
-
-#. None of the LUs worked.
-#: src/library/telnet.c:963
-msgid "Cannot connect to specified LU"
-msgstr "Não foi possível conectar na LU pedida"
-
-#: src/library/telnet.c:1034
-msgid "TLS negotiation failure"
-msgstr "Negociação TLS falhou"
-
-#: src/library/telnet.c:1196
-msgid "Host rejected device type or request type"
-msgstr "Servidor rejeitou o tipo de dispositivo ou requisição"
-
-#. No more LUs to try.  Give up.
-#: src/library/telnet.c:1206
-msgid "Host rejected resource(s)"
-msgstr "Servidor rejeitou recurso(s)"
-
-#: src/library/telnet.c:1208
-msgid "Device type rejected"
-msgstr "Tipo de dispositivo rejeitado"
-
-#.
-#. * They've added something.  Abandon
-#. * TN3270E, they're brain dead.
-#.
-#: src/library/telnet.c:1266
-msgid "Host illegally added function(s)"
-msgstr "Host illegally added function(s)"
-
-#: src/library/telnet.c:1808
-msgid "Unconnected"
-msgstr "Não conectado"
-
-#: src/library/telnet.c:1809 src/library/telnet.c:1829
-msgid "Connecting"
-msgstr "Conectando"
-
-#: src/library/telnet.c:1810
-msgid "Pending"
-msgstr "Pendente"
-
-#: src/library/telnet.c:1811
-msgid "Connected initial"
-msgstr "Connected initial"
-
-#: src/library/telnet.c:1812
-msgid "TN3270 NVT"
-msgstr "TN3270 NVT"
-
-#: src/library/telnet.c:1813
-msgid "TN3270 3270"
-msgstr "TN3270 3270"
-
-#: src/library/telnet.c:1814
-msgid "TN3270E"
-msgstr "TN3270E"
-
-#: src/library/telnet.c:1815
-msgid "TN3270E NVT"
-msgstr "TN3270E NVT"
-
-#: src/library/telnet.c:1816
-msgid "TN3270E SSCP-LU"
-msgstr "TN3270E SSCP-LU"
-
-#: src/library/telnet.c:1817
-msgid "TN3270E 3270"
-msgstr "TN3270E 3270"
-
-#: src/library/telnet.c:1828
-msgid "Resolving"
-msgstr "Resolvendo"
-
-#: src/library/telnet.c:1830
-msgid "Half connect"
-msgstr "Half connect"
-
-#: src/library/telnet.c:1831
-msgid "Connect"
-msgstr "Conectar"
-
-#: src/library/telnet.c:1832
-msgid "3270 Mode"
-msgstr "Modo 3270"
-
-#: src/library/telnet.c:1833
-msgid "Line mode"
-msgstr "Line mode"
-
-#: src/library/telnet.c:1834
-msgid "Remodel"
-msgstr "Remodel"
-
-#: src/library/telnet.c:1835
-msgid "Printer"
-msgstr "Impressão"
-
-#: src/library/telnet.c:1836
-msgid "Exiting"
-msgstr "Saindo"
-
-#: src/library/telnet.c:1837
-msgid "Charset"
-msgstr "Tabela de caracteres"
-
-#: src/library/tls/openssl/connected.c:120
-#: src/library/tls/openssl/connected.c:204
+#: src/library/tls/openssl/connected.c:121
+#: src/library/tls/openssl/connected.c:205
 msgid "The secure connection has been closed cleanly."
 msgstr "A conexão segura foi fechada corretamente"
 
-#: src/library/tls/openssl/connected.c:144
+#: src/library/tls/openssl/connected.c:145
 msgid "System error occurred while receiving data securely"
 msgstr ""
 
-#: src/library/tls/openssl/connected.c:165
+#: src/library/tls/openssl/connected.c:166
 msgid "Error occurred while receiving data securely"
 msgstr ""
 
-#: src/library/tls/openssl/connected.c:224
+#: src/library/tls/openssl/connected.c:225
 msgid "System error occurred while sending data securely"
 msgstr ""
 
-#: src/library/tls/openssl/connected.c:245
+#: src/library/tls/openssl/connected.c:246
 msgid "Error occurred while sending data securely"
 msgstr ""
 
@@ -2679,60 +2648,60 @@ msgid ""
 "error"
 msgstr ""
 
-#: src/library/tls/openssl/start.c:122
+#: src/library/tls/openssl/start.c:124
 #, fuzzy
 msgid "Error creating SSL context"
 msgstr "Erro lendo do servidor"
 
-#: src/library/tls/openssl/start.c:123
+#: src/library/tls/openssl/start.c:125
 #, fuzzy
 msgid "Unexpected error getting global SSL context"
 msgstr "Erro inesperado gravando socket"
 
-#: src/library/tls/openssl/start.c:150
+#: src/library/tls/openssl/start.c:152
 #, fuzzy
 msgid "Error creating SSL connection"
 msgstr "Conexão _Segura."
 
-#: src/library/tls/openssl/start.c:151
+#: src/library/tls/openssl/start.c:153
 #, fuzzy
 msgid "Unexpected error on SSL_new()"
 msgstr "Erro inesperado na inicialização do sistema de segurança"
 
-#: src/library/tls/openssl/start.c:181
+#: src/library/tls/openssl/start.c:183
 #, fuzzy
 msgid "Error creating SSL negotiation thread"
 msgstr "Trace da negociação SSL"
 
-#: src/library/tls/openssl/start.c:259 src/library/tls/openssl/start.c:277
+#: src/library/tls/openssl/start.c:261 src/library/tls/openssl/start.c:279
 #, fuzzy
 msgid "Unable to set socket timeout"
 msgstr "Incapaz de colar texto"
 
-#: src/library/tls/openssl/start.c:306
+#: src/library/tls/openssl/start.c:308
 #, fuzzy
 msgid "Unexpected error associating network socket with TLS/SSL context"
 msgstr "Erro inesperado gravando socket"
 
-#: src/library/tls/openssl/start.c:340
+#: src/library/tls/openssl/start.c:342
 #, c-format
 msgid "The TLS/SSL handshake has failed with error %d"
 msgstr ""
 
-#: src/library/tls/openssl/start.c:377
+#: src/library/tls/openssl/start.c:379
 msgid "A fatal error occurred during the TLS/SSL handshake process."
 msgstr ""
 
-#: src/library/tls/openssl/start.c:387
+#: src/library/tls/openssl/start.c:389
 #, fuzzy
 msgid "TLS/SSL system error"
 msgstr "O erro do sistema operacional foi \"%s\""
 
-#: src/library/tls/openssl/start.c:388
+#: src/library/tls/openssl/start.c:390
 msgid "A system I/O error occurred during the SSL handshake process."
 msgstr ""
 
-#: src/library/tls/openssl/start.c:461
+#: src/library/tls/openssl/start.c:463
 msgid "FQDN validation error"
 msgstr ""
 
@@ -2751,40 +2720,40 @@ msgstr "Erro ao inicializar contexto TLS/SSL"
 msgid "Security handshake error"
 msgstr "Erro de segurança"
 
-#: src/library/tls/wsc/start.c:323
+#: src/library/tls/wsc/start.c:324
 #, fuzzy
 msgid "Security interface error"
 msgstr "Erro de segurança"
 
-#: src/library/tls/wsc/start.c:324
+#: src/library/tls/wsc/start.c:325
 #, fuzzy
 msgid "Failed to initialize security interface"
 msgstr "Erro ao inicializar operação CURL"
 
-#: src/library/tls/wsc/start.c:325
+#: src/library/tls/wsc/start.c:326
 msgid ""
 "Failed to initialize the Windows security interface. Please check your "
 "system configuration."
 msgstr ""
 
-#: src/library/tls/wsc/start.c:343
+#: src/library/tls/wsc/start.c:344
 #, fuzzy, c-format
 msgid ""
 "Failed to establish a secure TLS/SSL connection with the server at URL: %s."
 msgstr "Incapaz de negociar uma conexão segura com o host"
 
-#: src/library/tls/wsc/start.c:348
+#: src/library/tls/wsc/start.c:349
 #, c-format
 msgid ""
 "Windows error 0x%x creating security credentials. Please check your system "
 "configuration."
 msgstr ""
 
-#: src/library/tls/wsc/start.c:380
+#: src/library/tls/wsc/start.c:381
 msgid "Failed to create handshake thread"
 msgstr ""
 
-#: src/library/tls/wsc/start.c:381
+#: src/library/tls/wsc/start.c:382
 msgid ""
 "Failed to create a thread to perform the TLS/SSL handshake. Please check "
 "your system configuration."
@@ -2800,35 +2769,138 @@ msgstr "O erro do sistema foi \"%s\" (rc=%d)"
 msgid "SSL verification failed"
 msgstr "Negociação SSL falhou"
 
-#: src/gobject/callbacks.c:250 src/gobject/callbacks.c:270
+#: src/library/telnet.c:761
+msgid "Warning"
+msgstr "Alerta"
+
+#: src/library/telnet.c:762
+msgid "EOR received when not in 3270 mode, ignored."
+msgstr "EOR recebido fora do modo 3270, ignorado."
+
+#. None of the LUs worked.
+#: src/library/telnet.c:962
+msgid "Cannot connect to specified LU"
+msgstr "Não foi possível conectar na LU pedida"
+
+#: src/library/telnet.c:1033
+msgid "TLS negotiation failure"
+msgstr "Negociação TLS falhou"
+
+#: src/library/telnet.c:1195
+msgid "Host rejected device type or request type"
+msgstr "Servidor rejeitou o tipo de dispositivo ou requisição"
+
+#. No more LUs to try.  Give up.
+#: src/library/telnet.c:1205
+msgid "Host rejected resource(s)"
+msgstr "Servidor rejeitou recurso(s)"
+
+#: src/library/telnet.c:1207
+msgid "Device type rejected"
+msgstr "Tipo de dispositivo rejeitado"
+
+#.
+#. * They've added something.  Abandon
+#. * TN3270E, they're brain dead.
+#.
+#: src/library/telnet.c:1265
+msgid "Host illegally added function(s)"
+msgstr "Host illegally added function(s)"
+
+#: src/library/telnet.c:1803
+msgid "Unconnected"
+msgstr "Não conectado"
+
+#: src/library/telnet.c:1804 src/library/telnet.c:1824
+msgid "Connecting"
+msgstr "Conectando"
+
+#: src/library/telnet.c:1805
+msgid "Pending"
+msgstr "Pendente"
+
+#: src/library/telnet.c:1806
+msgid "Connected initial"
+msgstr "Connected initial"
+
+#: src/library/telnet.c:1807
+msgid "TN3270 NVT"
+msgstr "TN3270 NVT"
+
+#: src/library/telnet.c:1808
+msgid "TN3270 3270"
+msgstr "TN3270 3270"
+
+#: src/library/telnet.c:1809
+msgid "TN3270E"
+msgstr "TN3270E"
+
+#: src/library/telnet.c:1810
+msgid "TN3270E NVT"
+msgstr "TN3270E NVT"
+
+#: src/library/telnet.c:1811
+msgid "TN3270E SSCP-LU"
+msgstr "TN3270E SSCP-LU"
+
+#: src/library/telnet.c:1812
+msgid "TN3270E 3270"
+msgstr "TN3270E 3270"
+
+#: src/library/telnet.c:1823
+msgid "Resolving"
+msgstr "Resolvendo"
+
+#: src/library/telnet.c:1825
+msgid "Half connect"
+msgstr "Half connect"
+
+#: src/library/telnet.c:1826
+msgid "Connect"
+msgstr "Conectar"
+
+#: src/library/telnet.c:1827
+msgid "3270 Mode"
+msgstr "Modo 3270"
+
+#: src/library/telnet.c:1828
+msgid "Line mode"
+msgstr "Line mode"
+
+#: src/library/telnet.c:1829
+msgid "Remodel"
+msgstr "Remodel"
+
+#: src/library/telnet.c:1830
+msgid "Printer"
+msgstr "Impressão"
+
+#: src/library/telnet.c:1831
+msgid "Exiting"
+msgstr "Saindo"
+
+#: src/library/telnet.c:1832
+msgid "Charset"
+msgstr "Tabela de caracteres"
+
+#: src/gobject/callbacks.c:258
 #, fuzzy
 msgid "Initialization error"
 msgstr "Erro interno"
 
-#: src/gobject/callbacks.c:251 src/gobject/callbacks.c:271
+#: src/gobject/callbacks.c:259
 #, fuzzy
 msgid "Version mismatch"
 msgstr "Divergência de versão GTK"
 
-#: src/gobject/callbacks.c:252 src/gobject/callbacks.c:259
-#, c-format
-msgid ""
-"Invalid callback table, the release %s of %s can't be used (expecting "
-"revision %s)"
-msgstr ""
-
-#: src/gobject/callbacks.c:272 src/gobject/callbacks.c:278
+#: src/gobject/callbacks.c:260 src/gobject/callbacks.c:266
 #, c-format
 msgid "Unexpected callback table, the release %s of %s is invalid"
 msgstr ""
 
-#: src/gobject/object.c:112
+#: src/gobject/object.c:124
 msgid "Timer is enabled, usually activates when session is busy"
 msgstr ""
-
-#, fuzzy
-#~ msgid "Invalid connection scheme"
-#~ msgstr "A conexão é segura ?"
 
 #~ msgid "Cant open custom certificate directory."
 #~ msgstr "Não foi possível abrir o diretório de certificados personalizados"

@@ -27,7 +27,6 @@
  
  #include <sys/signalfd.h>
  #include <signal.h>           // Definition of SIG_* constants
- #include <sys/syscall.h>      // Definition of SYS_* constants
  #include <unistd.h>
  #include <sys/types.h>
  #include <sys/socket.h>

@@ -196,15 +196,15 @@
 	
 	Context *context = lib3270_new(Context);
 	memset(context,0,sizeof(Context));
+	clear_network_context(hSession,(LIB3270_NET_CONTEXT *) &context);
 
 	context->parent.disconnect = (void *) disconnect;
 	context->parent.finalize = (void *) finalize;
+	context->parent.except = (void *) enable_exception;
+	context->parent.write = (void *) on_write;
 
 	context->xio.read = hSession->poll.add(hSession,hSession->connection.sock,LIB3270_IO_FLAG_READ,(void *) on_input,context);
 	context->xio.except = hSession->poll.add(hSession,hSession->connection.sock,LIB3270_IO_FLAG_EXCEPTION,(void *) on_exception,context);
-
-	hSession->connection.except = (void *) enable_exception;
-	hSession->connection.write = (void *) on_write;
 
 	set_network_context(hSession, (LIB3270_NET_CONTEXT *) context);
 

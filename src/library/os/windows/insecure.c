@@ -175,12 +175,12 @@ static int disconnect(H3270 *hSession, Context *context) {
 
 	Context *context = lib3270_malloc(sizeof(Context));
 	memset(context,0,sizeof(Context));
+	clear_network_context(hSession,(LIB3270_NET_CONTEXT *) &context);
 
 	context->parent.disconnect = (void *) disconnect;
 	context->parent.finalize = (void *) finalize;
-
-	hSession->connection.except = (void *) enable_exception;
-	hSession->connection.write = (void *) on_write;
+	context->parent.except = (void *) enable_exception;
+	context->parent.write = (void *) on_write;
 
 	context->recv = win32_poll_add(hSession,hSession->connection.sock,FD_READ,(void *) on_input,context);
 

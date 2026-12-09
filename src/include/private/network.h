@@ -47,6 +47,11 @@
 	/// @brief Release context resources.
 	int (*finalize)(H3270 *hSession, struct _lib3270_net_context *context);
 
+	int (*except)(H3270 *hSession, struct _lib3270_net_context *context);
+
+	int (*write)(H3270 *hSession, const void *a , size_t v, struct _lib3270_net_context *context);
+
+
  } LIB3270_NET_CONTEXT;
 
  /// @brief Close connection to host.
@@ -100,6 +105,8 @@
  LIB3270_INTERNAL void setup_non_tls_context(H3270 *hSession);
  
  LIB3270_INTERNAL void set_network_context(H3270 *hSession, LIB3270_NET_CONTEXT *context);
+
+ LIB3270_INTERNAL void clear_network_context(H3270 *hSession, LIB3270_NET_CONTEXT *context);
 
  /// @brief Set SSL message for session.
  /// @param hSession Session handle.

@@ -513,6 +513,13 @@ void screen_update(H3270 *hSession, int bstart, int bend) {
 		NULL
 	);
 
+	debug("Starting=%s formatted = %s kybdlock=%s in_3270=%s",
+		(hSession->starting ? "yes" : "no"),
+		(hSession->formatted ? "yes" : "no"), 
+		(hSession->kybdlock ? "yes" : "no"), 
+		(lib3270_in_3270(hSession) ? "yes" : "no")
+	);
+
 	if(hSession->starting && hSession->formatted && !hSession->kybdlock && lib3270_in_3270(hSession)) {
 
 		hSession->starting = 0;

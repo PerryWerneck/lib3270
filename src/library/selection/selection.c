@@ -306,11 +306,18 @@ LIB3270_EXPORT char * lib3270_get_string_at_address(H3270 *hSession, int offset,
 	if(offset < 0)
 		offset = lib3270_cursor_get_address(hSession);
 
-	if(offset > (hSession->view.rows * hSession->view.cols)) {
+	size_t maxlen = (hSession->view.rows * hSession->view.cols);
+	if(offset > maxlen) {
 		errno = EOVERFLOW;
 		return NULL;
 	}
 
+	if(len < 0) {
+		len = maxlen;
+	}
+
+	debug("%s: offset=%d len=%d",__FUNCTION__,offset,len);
+	
 	struct string_context context;
 	memset(&context,0,sizeof(context));
 	context.len = len;

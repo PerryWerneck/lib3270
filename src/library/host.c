@@ -167,13 +167,6 @@ static int finalize(H3270 *hSession, struct _lib3270_net_context *context) {
 	return 0;
 }
 
- LIB3270_INTERNAL void clear_network_context(H3270 *hSession, LIB3270_NET_CONTEXT *context) {
-	context->disconnect = disconnect;
-	context->finalize = finalize;
-	context->except = except;
-	context->write = write;
- }
-
 LIB3270_INTERNAL void set_network_context(H3270 *hSession, LIB3270_NET_CONTEXT *context) {
 
 	if(hSession->connection.context) {
@@ -183,7 +176,7 @@ LIB3270_INTERNAL void set_network_context(H3270 *hSession, LIB3270_NET_CONTEXT *
 	if(!context) {
 
 		debug("%s: Setting empty network context",__FUNCTION__);
-		static const LIB3270_NET_CONTEXT offline_context = {
+		static LIB3270_NET_CONTEXT offline_context = {
 			.disconnect = disconnect,
 			.finalize = finalize,
 			.except = except,

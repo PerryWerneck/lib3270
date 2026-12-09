@@ -105,7 +105,6 @@
 
 	Context *context = lib3270_new(Context);
 	memset(context,0,sizeof(Context));
-	clear_network_context(hSession,(LIB3270_NET_CONTEXT *) &context);
 
 	context->hSession = hSession;
 	context->complete = complete;

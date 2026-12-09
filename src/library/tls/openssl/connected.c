@@ -284,7 +284,6 @@
  LIB3270_INTERNAL void openssl_tls_complete(H3270 *hSession, SSL *ssl) {
 
 	Context *context = lib3270_new(Context);
-	clear_network_context(hSession,(LIB3270_NET_CONTEXT *) context);
 
 	context->ssl = ssl;
 	context->hSession = hSession;

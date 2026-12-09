@@ -103,8 +103,6 @@
  
  LIB3270_INTERNAL void set_network_context(H3270 *hSession, LIB3270_NET_CONTEXT *context);
 
- LIB3270_INTERNAL void clear_network_context(H3270 *hSession, LIB3270_NET_CONTEXT *context);
-
  /// @brief Set SSL message for session.
  /// @param hSession Session handle.
  /// @param message The message to set.

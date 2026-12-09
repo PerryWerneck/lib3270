@@ -195,7 +195,6 @@
 	
 	Context *context = lib3270_new(Context);
 	memset(context,0,sizeof(Context));
-	clear_network_context(hSession,(LIB3270_NET_CONTEXT *) &context);
 
 	context->parent.disconnect = (void *) disconnect;
 	context->parent.finalize = (void *) finalize;

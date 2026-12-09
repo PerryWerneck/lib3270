@@ -107,7 +107,7 @@ int screen_init(H3270 *session) {
 	ctlr_model_changed(session);
 
 	// Finish screen initialization.
-	session->cbk.suspend(session);
+	session_suspend(session);
 
 	return 0;
 }

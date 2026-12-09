@@ -44,40 +44,27 @@
 #include <fcntl.h>
 
 #include <private/3270ds.h>
-//#include "resources.h"
-
-//#include "actionsc.h"
 #include <private/ansi.h>
-//#include "aplc.h"
 #include <private/ctlr.h>
 #include "ftc.h"
 #include <private/host.h>
-// #include "keypadc.h"
 #include "kybdc.h"
 #include <private/popup.h>
-// #include "printc.h"
-#include "screenc.h"
+// #include "screenc.h"
+#include <private/session.h>
 
-/*
-#if defined(X3270_DISPLAY)
-	#include "selectc.h"
-#endif
-*/
-
-#include <private/status.h>
-// #include "tablesc.h"
-#include "telnetc.h"
+// #include <private/status.h>
+// #include "telnetc.h"
 #include <private/toggle.h>
 #include <private/trace.h>
-//#include "utf8c.h"
-#include <private/util.h>
+// #include <private/util.h>
+
 #if defined(X3270_DBCS) /*[*/
 #include "widec.h"
 #endif /*]*/
-// #include "api.h"
 
 #include <lib3270/popup.h>
-#include <lib3270/selection.h>
+// #include <lib3270/selection.h>
 #include <private/log.h>
 #include <lib3270/toggle.h>
 
@@ -234,11 +221,8 @@ LIB3270_EXPORT int lib3270_set_string_at(H3270 *hSession, unsigned int row, unsi
 	if(row > hSession->view.rows || col > hSession->view.cols)
 		return - (errno = EOVERFLOW);
 
-	hSession->cbk.suspend(hSession);
-
 	hSession->cursor_addr = (row * hSession->view.cols) + col;
 	rc = set_string(hSession, str, length);
-	hSession->cbk.resume(hSession);
 
 	debug("%s rc=%d",__FUNCTION__,rc);
 
@@ -269,9 +253,7 @@ LIB3270_EXPORT int lib3270_set_string_at_address(H3270 *hSession, int baddr, con
 	if(hSession->selected && !lib3270_get_toggle(hSession,LIB3270_TOGGLE_KEEP_SELECTED))
 		lib3270_unselect(hSession);
 
-	hSession->cbk.suspend(hSession);
 	rc = set_string(hSession, str, length);
-	hSession->cbk.resume(hSession);
 
 	return rc;
 }
@@ -302,10 +284,8 @@ LIB3270_EXPORT int lib3270_set_field(H3270 *hSession, const char *text, int leng
 	if(hSession->selected && !lib3270_get_toggle(hSession,LIB3270_TOGGLE_KEEP_SELECTED))
 		lib3270_unselect(hSession);
 
-	hSession->cbk.suspend(hSession);
 	hSession->cursor_addr = ++addr;
 	numchars = set_string(hSession, (const unsigned char *) text, length);
-	hSession->cbk.resume(hSession);
 
 	if(numchars < 0)
 		return numchars;
@@ -343,9 +323,7 @@ LIB3270_EXPORT int lib3270_set_string(H3270 *hSession, const unsigned char *str,
 	if(hSession->selected && !lib3270_get_toggle(hSession,LIB3270_TOGGLE_KEEP_SELECTED))
 		lib3270_unselect(hSession);
 
-	hSession->cbk.suspend(hSession);
 	rc = set_string(hSession, str, length);
-	hSession->cbk.resume(hSession);
 
 	return rc;
 }

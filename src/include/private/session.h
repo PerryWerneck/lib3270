@@ -486,6 +486,12 @@
  /// @return The EBCDIC character code.
  LIB3270_INTERNAL const unsigned char asc2ebc(H3270 *session, const char *asc);
 
+__attribute__((always_inline)) inline void session_suspend(H3270 *hSession) {
+}
+
+__attribute__((always_inline)) inline void session_resume(H3270 *hSession) {
+}
+
  /// @brief Convert EBCDIC character code to upercase string.
  /// @param session The session handle
  /// @param ebc The EBCDIC character code.

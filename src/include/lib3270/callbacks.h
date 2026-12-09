@@ -56,8 +56,6 @@ typedef struct _lib3270_session_callbacks {
 
 	void (*set_timer)(H3270 *session, unsigned char on);
 	void (*erase)(H3270 *session);
-	void (*suspend)(H3270 *session);
-	void (*resume)(H3270 *session);
 	void (*set_selection)(H3270 *session, unsigned char on);
 	void (*ctlr_done)(H3270 *session);
 	void (*autostart)(H3270 *session);

@@ -495,9 +495,9 @@ int screen_enumerate_contents(H3270 *hSession, const lib3270_charset *charset, i
 	return send_buffer(hSession,&out,callback,userdata);
 }
 
-static int do_screen_update(H3270 *hSession, const lib3270_screen_contents *out, void *) {
-	debug("row=%02d col=%03d |%s|",(int) out->row, (int) out->col, out->asc);
-	hSession->cbk.update_screen(hSession,out);
+static int do_screen_update(H3270 *hSession, const lib3270_screen_contents *contents, void *) {
+	debug("row=%02d col=%03d |%s|",(int) contents->row, (int) contents->col, contents->asc);
+	hSession->cbk.update_screen(hSession,contents);
 	return 0;
 }
 
@@ -512,6 +512,24 @@ void screen_update(H3270 *hSession, int bstart, int bend) {
 		do_screen_update,
 		NULL
 	);
+
+	if(hSession->starting && hSession->formatted && !hSession->kybdlock && lib3270_in_3270(hSession)) {
+
+		hSession->starting = 0;
+
+		trace_event(hSession,"First screen\n");
+		trace_screen(hSession);
+
+#ifdef DEBUG
+		{
+			lib3270_autoptr(char) text = lib3270_get_string_at_address(hSession,0,-1,"\n");
+			debug("First screen:\n%s\n",text);
+		}
+#endif
+
+		hSession->cbk.autostart(hSession);
+
+	}
 
 }
 

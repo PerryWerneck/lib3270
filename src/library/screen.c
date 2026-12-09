@@ -503,6 +503,7 @@ static int do_screen_update(H3270 *hSession, const lib3270_screen_contents *out,
 
 void screen_update(H3270 *hSession, int bstart, int bend) {
 
+	debug("%s",__FUNCTION__);
 	screen_enumerate_contents(
 		hSession, 
 		&hSession->charset,

@@ -117,6 +117,13 @@
 	return 0;
  }
 
+ static int test_select(H3270 *hSession) {
+
+	lib3270_unselect(hSession);
+
+	return 0;
+ }
+
  int main(int argc, const char *argv[]) {
 
 	static const struct {
@@ -124,7 +131,8 @@
 		int (*exec)(H3270 *);
 	} testcases[] = {
 		{ "pattern", test_pattern},
-		{ "connect", test_connect}
+		{ "connect", test_connect},
+		{ "select", test_select}
 	};
 
 	size_t arg;

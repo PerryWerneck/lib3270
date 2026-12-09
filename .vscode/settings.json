@@ -9,6 +9,6 @@
 		"session.h": "c"
 	},
 	"C_Cpp.default.configurationProvider": "mesonbuild.mesonbuild",
-	"C_Cpp.default.compileCommands": "/home/perry/project/pw3270/lib3270.v6.bad/.build/compile_commands.json",
+	"C_Cpp.default.compileCommands": "/home/perry/project/pw3270/lib3270/.build/compile_commands.json",
 	"cmake.sourceDirectory": "/home/perry/project/pw3270/lib3270/subprojects/uriparser",
 }

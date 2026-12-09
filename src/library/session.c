@@ -327,9 +327,6 @@ static void session_init(H3270 *hSession, const char *model, const char *display
 
 	lib3270_set_charsets(hSession,display_charset,host_charset);
 
-	// Set an empty network context.
-	set_network_context(hSession,NULL);
-
 	// Set the defaults.
 	hSession->extended  			=  1;
 	hSession->typeahead				=  1;
@@ -412,6 +409,9 @@ static void session_init(H3270 *hSession, const char *model, const char *display
 	initialize_toggles(hSession);
 
 	lib3270_set_model_name(hSession,model);
+
+	// Set an empty network context.
+	set_network_context(hSession,NULL);
 
 }
 

@@ -182,6 +182,7 @@ int lib3270_set_model(H3270 *hSession, const char *model_name) {
 }
 
 int lib3270_set_model_number(H3270 *hSession, unsigned int model_number) {
+
 	if(hSession->connection.state != LIB3270_NOT_CONNECTED)
 		return errno = EISCONN;
 
@@ -225,7 +226,6 @@ int lib3270_set_model_number(H3270 *hSession, unsigned int model_number) {
 
 	ctlr_set_rows_cols(hSession, model_number, ovc, ovr);
 	ctlr_model_changed(hSession);
-	screen_update(hSession,0,hSession->view.rows*hSession->view.cols);
 
 	return 0;
 }

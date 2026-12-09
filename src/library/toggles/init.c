@@ -55,19 +55,22 @@
 #include <private/trace.h>
 #include <private/session.h>
 #include <private/toggle.h>
-#include <private/util.h>
+// #include <private/util.h>
 #include <private/log.h>
 #include <lib3270/memory.h>
 
 /*---[ Implement ]------------------------------------------------------------------------------------------------------------*/
 
 static void toggle_altscreen(H3270 *session, const struct lib3270_toggle *t, LIB3270_TOGGLE_TYPE GNUC_UNUSED(tt)) {
-	if(!session->screen_alt)
+	if(!session->screen_alt) {
 		set_viewsize(session,t->value ? 24 : session->max.rows,80);
+	}
 }
 
-static void toggle_redraw(H3270 *session, const struct lib3270_toggle GNUC_UNUSED(*t), LIB3270_TOGGLE_TYPE GNUC_UNUSED(tt)) {
-	session->cbk.display(session);
+static void toggle_redraw(H3270 *hSession, const struct lib3270_toggle GNUC_UNUSED(*t), LIB3270_TOGGLE_TYPE type) {
+	if(type != LIB3270_TOGGLE_TYPE_INITIAL) {
+		hSession->cbk.display(hSession);
+	}
 }
 
 /**
@@ -152,7 +155,6 @@ void initialize_toggles(H3270 *session) {
 		{
 			LIB3270_TOGGLE_RECTANGLE_SELECT,
 			toggle_rectselect
-
 		},
 		{
 			LIB3270_TOGGLE_MONOCASE,
@@ -166,7 +168,6 @@ void initialize_toggles(H3270 *session) {
 		{
 			LIB3270_TOGGLE_ALTSCREEN,
 			toggle_altscreen
-
 		},
 		{
 			LIB3270_TOGGLE_KEEP_ALIVE,

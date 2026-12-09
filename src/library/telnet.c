@@ -676,8 +676,6 @@ static int telnet_fsm(H3270 *hSession, unsigned char c) {
 	int	sl;
 #endif /*]*/
 
-	debug("%s(%d) data-state=%d",__FUNCTION__,(int) c, (int) hSession->telnet_state);
-	
 	switch (hSession->telnet_state) {
 	case TNS_DATA:	/* normal data processing */
 		if (c == IAC) {	/* got a telnet command */

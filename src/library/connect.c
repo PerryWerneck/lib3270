@@ -108,19 +108,6 @@ LIB3270_EXPORT int lib3270_session_connect(H3270 *hSession, int seconds) {
 
 	debug("%s(%s,%s,%u)",__FUNCTION__,hostname,port,seconds);
 
-	if(hSession->connection.context) {
-		debug("%s:%s (context: %p)",__FUNCTION__,strerror(EBUSY),hSession->connection.context);
-		trace_event(
-			hSession,
-			"Connection to %s:%s with %d seconds rejected: %s\n",
-				hostname,
-				port,
-				seconds,
-				strerror(EISCONN)
-		);
-		return errno = EISCONN;
-	}
-
 	//
 	// Prepare to connect.
 	//
@@ -329,12 +316,6 @@ LIB3270_EXPORT int lib3270_session_connect(H3270 *hSession, int seconds) {
 	if(!(hSession->connection.url && *hSession->connection.url)) {
 		debug("%s('%s')",__FUNCTION__,hSession->connection.url);
 		errno = ENODATA;
-		return 0;
-	}
-
-	// Do I have a connection context?
-	if(hSession->connection.context) {
-		errno = EBUSY;
 		return 0;
 	}
 

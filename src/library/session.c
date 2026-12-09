@@ -327,8 +327,8 @@ static void session_init(H3270 *hSession, const char *model, const char *display
 
 	lib3270_set_charsets(hSession,display_charset,host_charset);
 
-	hSession->connection.write = connection_write_offline;
-	hSession->connection.except = connection_except_offline;
+	// Set an empty network context.
+	set_network_context(hSession,NULL);
 
 	// Set the defaults.
 	hSession->extended  			=  1;

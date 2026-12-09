@@ -797,7 +797,7 @@ static int telnet_fsm(H3270 *hSession, unsigned char c) {
 			trace_dsn(hSession,"\n");
 			if (hSession->syncing) {
 				hSession->syncing = 0;
-				hSession->connection.except(hSession,hSession->connection.context);
+				hSession->connection.context->except(hSession,hSession->connection.context);
 			}
 			hSession->telnet_state = TNS_DATA;
 			break;
@@ -1502,20 +1502,17 @@ LIB3270_INTERNAL int lib3270_sock_send(H3270 *hSession, unsigned const char *buf
 }
 */
 
-/**
- * @brief Send out raw telnet data.
- *
- * We assume that there will always be enough space to buffer what we want to transmit,
- * so we don't handle EAGAIN or EWOULDBLOCK.
- *
- * @param hSession	Session handle.
- * @param buf		Buffer to send.
- * @param len		Buffer length
- *
- */
+
+/// @brief Send out raw telnet data, disconnect if failed.
+/// We assume that there will always be enough space to buffer what we want to transmit,
+/// so we don't handle EAGAIN or EWOULDBLOCK.
+///
+/// @param hSession	Session handle.
+/// @param buf		Buffer to send.
+/// @param len		Buffer length
 static void net_rawout(H3270 *hSession, unsigned const char *buf, size_t len) {
 
-	debug("Will send %d bytes (write=%p context=%p)",(int) len, hSession->connection.write, hSession->connection.context);
+	debug("Will send %d bytes (write=%p context=%p)",(int) len, hSession->connection.context->write, hSession->connection.context);
 
 	trace_netdata(hSession, '>', buf, len);
 
@@ -1523,14 +1520,9 @@ static void net_rawout(H3270 *hSession, unsigned const char *buf, size_t len) {
 
 	while (len) {
 
-		if(!(hSession->connection.write && hSession->connection.context)) {
-			debug("%s","Connection setup is incomplete");
-			return;
-		}
-
 		// Send the data, show popup and disconnect if failed.
 		debug("%s","sending");
-		int nw = hSession->connection.write(hSession, buf, len, hSession->connection.context);
+		int nw = hSession->connection.context->write(hSession, buf, len, hSession->connection.context);
 		if (nw > 0) {
 			// Data sent
 			hSession->ns_bsent += nw;

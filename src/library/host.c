@@ -121,31 +121,57 @@ LIB3270_EXPORT int lib3270_session_disconnect(H3270 *hSession) {
 	return connection_close(hSession,0);
 }
 
-static int connection_write_offline(H3270 *hSession, const void *a , size_t v, LIB3270_NET_CONTEXT *c) {
+static int write(H3270 *hSession, const void *a , size_t v, LIB3270_NET_CONTEXT *c) {
+
 	debug("%s: Write without connection setup",__FUNCTION__);
-	lib3270_log_write(hSession,"3270","Attempt to write when disconnected");
+	lib3270_log_write(hSession,"netmanager","The active network handler doesnt implements a write() call");
+
+	LIB3270_POPUP popup = {
+		.name		= "net-manager-error",
+		.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+		.title		= _("Logic error"),
+		.summary	= _( "Invalid network setup." ),
+		.body		= _( "The active network handler doesnt implements a write() call" ),
+		.label		= _("OK")
+	};
+
+	lib3270_popup_async(hSession, &popup);
+
 	return -ENOTCONN;
 }
 
-static int connection_except_offline(H3270 *hSession, LIB3270_NET_CONTEXT *c) {
+static int except(H3270 *hSession, LIB3270_NET_CONTEXT *c) {
 	debug("%s: Except without connection setup",__FUNCTION__);
-	debug("%s: Write without connection setup",__FUNCTION__);	lib3270_log_write(hSession,"3270","Attempt to activate exception handler on a disconnected session");
+	lib3270_log_write(hSession,"netmanager","The active network handler doesnt implements a except() call");
+
+	LIB3270_POPUP popup = {
+		.name		= "net-manager-error",
+		.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+		.title		= _("Logic error"),
+		.summary	= _( "Invalid network setup." ),
+		.body		= _( "The active network handler doesnt implements an except() call" ),
+		.label		= _("OK")
+	};
+
+	lib3270_session_disconnect(hSession);
+	lib3270_popup_async(hSession, &popup);
+
 	return -ENOTCONN;
 }
 
-static int offline_disconnect(H3270 *hSession, struct _lib3270_net_context *context) {
+static int disconnect(H3270 *hSession, struct _lib3270_net_context *context) {
 	return ENOTCONN;
 }
 
-static int offline_finalize(H3270 *hSession, struct _lib3270_net_context *context) {
+static int finalize(H3270 *hSession, struct _lib3270_net_context *context) {
 	return 0;
 }
 
  LIB3270_INTERNAL void clear_network_context(H3270 *hSession, LIB3270_NET_CONTEXT *context) {
-	context->disconnect = offline_disconnect;
-	context->finalize = offline_finalize;
-	context->except = connection_except_offline;
-	context->write = connection_write_offline;
+	context->disconnect = disconnect;
+	context->finalize = finalize;
+	context->except = except;
+	context->write = write;
  }
 
 LIB3270_INTERNAL void set_network_context(H3270 *hSession, LIB3270_NET_CONTEXT *context) {
@@ -154,14 +180,14 @@ LIB3270_INTERNAL void set_network_context(H3270 *hSession, LIB3270_NET_CONTEXT *
 		hSession->connection.context->finalize(hSession,hSession->connection.context);
 	}
 	
-	if(context) {
+	if(!context) {
 
 		debug("%s: Setting empty network context",__FUNCTION__);
 		static const LIB3270_NET_CONTEXT offline_context = {
-			.disconnect = offline_disconnect,
-			.finalize = offline_finalize,
-			.except = connection_except_offline,
-			.write = connection_write_offline
+			.disconnect = disconnect,
+			.finalize = finalize,
+			.except = except,
+			.write = write
 		};
 
 		context = &offline_context;
@@ -169,13 +195,8 @@ LIB3270_INTERNAL void set_network_context(H3270 *hSession, LIB3270_NET_CONTEXT *
 
 	hSession->connection.context = context;
 
-	// hSession->connection.write = connection_write_offline;
-	// hSession->connection.except = connection_except_offline;
-	// hSession->connection.context = context;
-
 }
  
-
 /// @brief Disconnect from host.
 /// @param hSession The tn3270 session
 /// @param failed Non zero if it was a failure.

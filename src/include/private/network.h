@@ -18,6 +18,7 @@
  */
 
  #pragma once
+ #define _GNU_SOURCE
  #include <config.h>
 
  #ifdef _WIN32
@@ -31,6 +32,7 @@
  #include <lib3270/defs.h>
  #include <lib3270/popup.h>
  #include <lib3270/ssl.h>
+ #include <netdb.h>
 
  #define NETWORK_BUFFER_LENGTH	16384
 
@@ -78,11 +80,22 @@
 	 /// @brief Connection completed, set socket session.
 	 /// @param hSession The tn3270 session.
 	 /// @param sock The socket to use.
-	 /// @return 
  	LIB3270_INTERNAL void set_connected_socket(H3270 *hSession, int sock);
 
+	/// @brief Try connect to host.
+	/// Try connecting to host, change network context on success.
+	/// @param hSession The tn3270 session.
+	/// @param sock The socket to connect.
+	/// @param addr The address to connect.
+	/// @param addrlen Length of addr.
+	/// @return 0 if ok (and the network context changed), error code if not.
 	LIB3270_INTERNAL int connect_socket(H3270 *hSession, int sock, const struct sockaddr *addr, socklen_t addrlen);
  
+	/// @brief Connect using addrinfo structure.
+	/// Try connecting to hosts in addr, change network context on success.
+	/// @return 0 if ok, non-zero if failed.
+	LIB3270_INTERNAL int connect_addrinfo(H3270 *hSession, const struct addrinfo *addr, const char *hostname, const char *service);
+
  #endif
 
  LIB3270_INTERNAL void set_connected_initial(H3270 *hSession);

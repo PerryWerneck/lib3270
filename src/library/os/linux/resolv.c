@@ -20,6 +20,7 @@
  #define _GNU_SOURCE
  #include <config.h>
 
+ #include <lib3270/defs.h>
  #include <private/network.h>
  #include <private/intl.h>
  #include <private/mainloop.h>
@@ -64,13 +65,15 @@
  /// @param context The current context
  /// @return 0 if ok
  static int cancel(H3270 *hSession, Context *context) {	
+	return gai_cancel(context->list[0]);
+ }
 
-	debug("%s: Cleaning resolver context %p",__FUNCTION__,context);
+ static int finalize(H3270 *hSession, Context *context) {
 
-	int rc = 0;
+	debug("%s: Releasing resolver context %p",__FUNCTION__,context);
 
 	if(context->sock != -1) {
-		rc = gai_cancel(context->list[0]);
+		close(context->sock);
 		context->sock = -1;
 	}
 
@@ -93,16 +96,10 @@
 		context->list[0] = NULL;
 	}
 
-	debug("%s: rc=%d",__FUNCTION__,rc);
+	debug("%s",__FUNCTION__);
 
-	return rc;
- }
-
- static int finalize(H3270 *hSession, Context *context) {
-
-	debug("%s: Releasing resolver context %p",__FUNCTION__,context);
-	cancel(hSession,context);
 	lib3270_free(context);
+
 	return 0;
 
  }
@@ -113,6 +110,62 @@
 		context->sock = -1;
 	}
 	connection_close(hSession,-1);
+ }
+
+ LIB3270_INTERNAL int connect_addrinfo(H3270 *hSession, const struct addrinfo *ai, const char *hostname, const char *service) {
+
+	int rc = -1;
+	char host[NI_MAXHOST];
+
+	while(ai) {
+
+		if (getnameinfo(ai->ai_addr, ai->ai_addrlen, host, sizeof(host), NULL, 0, NI_NUMERICHOST) == 0) {
+			trace_network(
+				hSession,
+				"Connecting address %s for '%s:%s'\n",
+				host,
+				hostname,
+				service
+			);
+		} else {
+			trace_network(
+				hSession,
+				"Unable to get address for '%s:%s'\n",
+				hostname,
+				service
+			);
+		}
+
+		int sock = socket(ai->ai_family, ai->ai_socktype, ai->ai_protocol);
+		if(sock < 0) {
+
+			// Can't get socket.
+			rc = errno;
+			trace_network(
+				hSession,
+				"Cant get socket for connection to %s: %s\n",
+				host,
+				strerror(rc)
+			);
+
+		} else if(connect_socket(hSession, sock, ai->ai_addr, ai->ai_addrlen) == 0) {
+
+			// Connect socket suceeded, context replaced.
+			debug("%s: Connected socket %d",__FUNCTION__,sock);
+			return 0;
+
+		} else {
+
+			// Socket was rejected, close it.
+			debug("%s: Connect socket %d failed: %s",__FUNCTION__,sock,strerror(errno));
+			close(sock);
+
+		}
+	
+		ai = ai->ai_next;
+	}	
+
+	return rc;
  }
 
  static void net_response(H3270 *hSession, int sock, LIB3270_IO_FLAG flag, Context *context) {
@@ -201,60 +254,16 @@
 
 				trace_network(hSession,"DNS request completed\n");
 
-				int error = -1;
+ 				int rc = connect_addrinfo(
+					hSession,
+					req->ar_result,
+					context->list[0]->ar_name,
+					context->list[0]->ar_service
+				);
 
-				for(struct addrinfo *ai = req->ar_result; ai; ai = ai->ai_next) {
-
-					char host[NI_MAXHOST];
-					if (getnameinfo(ai->ai_addr, ai->ai_addrlen, host, sizeof(host), NULL, 0, NI_NUMERICHOST) == 0) {
-						trace_network(
-							hSession,
-							"Connecting address %s for '%s:%s'\n",
-							host,
-							context->list[0]->ar_name,
-							context->list[0]->ar_service
-						);
-					} else {
-						trace_network(
-							hSession,
-							"Unable to get address for '%s:%s'\n",
-							context->list[0]->ar_name,
-							context->list[0]->ar_service
-						);
-					}
-
-					int sock = socket(ai->ai_family, ai->ai_socktype, ai->ai_protocol);
-					if(sock < 0) {
-						// Can't get socket.
-						error = errno;
-						trace_network(
-							hSession,
-							"Cant get socket for connection to %s: %s\n",
-							host,
-							strerror(error)
-						);
-						continue;
-					} else if(connect_socket(hSession, sock, ai->ai_addr, ai->ai_addrlen) == 0) {
-						// Connect socket suceeded, the context was replaced, release it.
-						debug("%s: Connected socket %d",__FUNCTION__,sock);
-						freeaddrinfo(req->ar_result);
-						req->ar_result = NULL;	
-						close(context->sock);
-						context->sock = -1;
-						finalize(hSession,context);
-						return;
-					} else {
-						// Socket was rejected, close it.
-						debug("%s: Connect socket %d failed: %s",__FUNCTION__,sock,strerror(errno));
-						close(sock);
-					}
-
+				if(!rc) {
+					return;
 				}
-
-				// Release resources
-				debug("%s: Releasing ar_result",__FUNCTION__);
-				freeaddrinfo(req->ar_result);
-				req->ar_result = NULL;	
 
 			}
 

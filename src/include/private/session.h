@@ -522,3 +522,8 @@ __attribute__((always_inline)) inline void session_resume(H3270 *hSession) {
 	return session->charset.ebc2ld(session->charset.context, ebc);
  }
 
+ /// @brief Execute callback on the main thread, copy parameters to a dynamically allocated buffer if necessary.
+ __attribute__((always_inline)) inline void post_callback(H3270 *hSession, void(*callback)(H3270 *, void *), void *parm, size_t parmlen) {
+	hSession->post(hSession,callback,parm,parmlen);
+ }
+

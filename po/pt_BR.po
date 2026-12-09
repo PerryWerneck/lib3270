@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pw3270 5.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 16:18-0300\n"
+"POT-Creation-Date: 2026-12-09 16:29-0300\n"
 "PO-Revision-Date: 2023-04-21 08:40-0300\n"
 "Last-Translator: Perry Werneck <perry.werneck@gmail.com>\n"
 "Language-Team: Brazilian Portuguese <perry.werneck@gmail.com>\n"
@@ -905,10 +905,10 @@ msgstr "Não foi possível mudar o socket para o modo blocante."
 #: src/library/os/linux/connect.c:120 src/library/os/linux/connect.c:142
 #: src/library/os/linux/connect.c:175 src/library/os/linux/connect.c:215
 #: src/library/os/linux/connect.c:241 src/library/os/linux/insecure.c:117
-#: src/library/os/linux/insecure.c:173 src/library/os/linux/resolv.c:139
-#: src/library/os/linux/resolv.c:155 src/library/os/linux/resolv.c:190
-#: src/library/os/linux/resolv.c:239 src/library/os/linux/resolv.c:252
-#: src/library/os/linux/resolv.c:328 src/library/os/windows/connect.c:74
+#: src/library/os/linux/insecure.c:173 src/library/os/linux/resolv.c:138
+#: src/library/os/linux/resolv.c:154 src/library/os/linux/resolv.c:189
+#: src/library/os/linux/resolv.c:238 src/library/os/linux/resolv.c:251
+#: src/library/os/linux/resolv.c:327 src/library/os/windows/connect.c:74
 #: src/library/os/windows/eventhandler.c:135
 #: src/library/os/windows/eventhandler.c:167
 #: src/library/os/windows/mainloop.c:391 src/library/os/windows/mainloop.c:416
@@ -1092,33 +1092,33 @@ msgstr "desabilitar"
 msgid "setsockopt(%s)"
 msgstr "setsockopt(%s)"
 
-#: src/library/os/linux/resolv.c:136 src/library/os/linux/resolv.c:152
-#: src/library/os/linux/resolv.c:187 src/library/os/linux/resolv.c:236
-#: src/library/os/linux/resolv.c:249 src/library/os/linux/resolv.c:325
+#: src/library/os/linux/resolv.c:135 src/library/os/linux/resolv.c:151
+#: src/library/os/linux/resolv.c:186 src/library/os/linux/resolv.c:235
+#: src/library/os/linux/resolv.c:248 src/library/os/linux/resolv.c:324
 #, fuzzy
 msgid "DNS error"
 msgstr "Erro no socket"
 
-#: src/library/os/linux/resolv.c:137 src/library/os/linux/resolv.c:153
-#: src/library/os/linux/resolv.c:188
+#: src/library/os/linux/resolv.c:136 src/library/os/linux/resolv.c:152
+#: src/library/os/linux/resolv.c:187
 #, fuzzy
 msgid "Error resolving host name"
 msgstr "Erro ao resolver %s: %s"
 
-#: src/library/os/linux/resolv.c:138
+#: src/library/os/linux/resolv.c:137
 msgid "Unexpected number of bytes read from signalfd"
 msgstr ""
 
-#: src/library/os/linux/resolv.c:161
+#: src/library/os/linux/resolv.c:160
 #, c-format
 msgid "Received signal with unexpected si_code '%d' while connecting to %s"
 msgstr ""
 
-#: src/library/os/linux/resolv.c:237
+#: src/library/os/linux/resolv.c:236
 msgid "Unexpected response to cancel request"
 msgstr ""
 
-#: src/library/os/linux/resolv.c:250 src/library/os/linux/resolv.c:326
+#: src/library/os/linux/resolv.c:249 src/library/os/linux/resolv.c:325
 #, fuzzy
 msgid "Unable to resolve host name"
 msgstr "Não consegui encontrar o host selecionado."

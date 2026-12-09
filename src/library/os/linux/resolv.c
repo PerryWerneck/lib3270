@@ -46,13 +46,11 @@
 
  typedef struct {
 	LIB3270_NET_CONTEXT parent;
-	int sock;
-	sigset_t sigs;
+	H3270 *hSession;
 	struct addrinfo hints;
 	struct gaicb *list[1];
 
 	void *timer;
-	void *resolved;
 
 	char *hostname;
 	char *service;
@@ -71,21 +69,11 @@
 
 	debug("%s: Releasing resolver context %p",__FUNCTION__,context);
 
-	if(context->sock != -1) {
-		close(context->sock);
-		context->sock = -1;
-	}
-
 	if(context->timer) {
 		hSession->timer.remove(hSession,context->timer);
 		context->timer = NULL;
 	}
 	
-	if(context->resolved) {
-		hSession->poll.remove(hSession,context->resolved);
-		context->resolved = NULL;
-	}
-
 	if(context->list[0]) {
 		if(context->list[0]->ar_result) {
 			freeaddrinfo(context->list[0]->ar_result);
@@ -103,118 +91,110 @@
 
  }
 
- static void failed(H3270 *hSession, Context *context) {
-	if(context->sock != -1) {
-		close(context->sock);
-		context->sock = -1;
-	}
-	connection_close(hSession,-1);
- }
+//  static void net_response(H3270 *hSession, int sock, LIB3270_IO_FLAG flag, Context *context) {
 
- static void net_response(H3270 *hSession, int sock, LIB3270_IO_FLAG flag, Context *context) {
+// 	debug("%s: GOT response on context %p socket %d",__FUNCTION__,context,context->sock);
 
-	debug("%s: GOT response on context %p socket %d",__FUNCTION__,context,context->sock);
+//     struct signalfd_siginfo ssi;
+//     ssize_t rret;
 
-    struct signalfd_siginfo ssi;
-    ssize_t rret;
+// 	while(1) {
 
-	while(1) {
+//  		while ((rret = read(sock, &ssi, sizeof(ssi))) == -1 && errno == EINTR);
 
- 		while ((rret = read(sock, &ssi, sizeof(ssi))) == -1 && errno == EINTR);
+//     	if (rret == -1) {
 
-    	if (rret == -1) {
+//         	if (errno == EAGAIN || errno == EWOULDBLOCK)
+//             	return;
 
-        	if (errno == EAGAIN || errno == EWOULDBLOCK)
-            	return;
+// 	    } else if (rret != sizeof(ssi)) {
 
-	    } else if (rret != sizeof(ssi)) {
+// 			LIB3270_POPUP popup = {
+// 				.name		= "dns-error",
+// 				.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+// 				.title		= _("DNS error"),
+// 				.summary	= _("Error resolving host name"),
+// 				.body		= _("Unexpected number of bytes read from signalfd"),
+// 				.label		= _("OK")
+// 			};
 
-			LIB3270_POPUP popup = {
-				.name		= "dns-error",
-				.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
-				.title		= _("DNS error"),
-				.summary	= _("Error resolving host name"),
-				.body		= _("Unexpected number of bytes read from signalfd"),
-				.label		= _("OK")
-			};
+// 			connection_close(hSession,-1);
+// 			lib3270_popup(hSession, &popup, 0);
 
-			failed(hSession,context);
-			lib3270_popup(hSession, &popup, 0);
+// 			return;
 
-			return;
+// 		}  else if (ssi.ssi_code != SI_ASYNCNL) {
 
-		}  else if (ssi.ssi_code != SI_ASYNCNL) {
+// 			LIB3270_POPUP template = {
+// 				.name		= "dns-error",
+// 				.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+// 				.title		= _("DNS error"),
+// 				.summary	= _("Error resolving host name"),
+// 				.body		= "",
+// 				.label		= _("OK")
+// 			};
 
-			LIB3270_POPUP template = {
-				.name		= "dns-error",
-				.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
-				.title		= _("DNS error"),
-				.summary	= _("Error resolving host name"),
-				.body		= "",
-				.label		= _("OK")
-			};
+// 			lib3270_autoptr(LIB3270_POPUP) popup =
+// 				lib3270_popup_clone_printf(
+// 					&template,
+// 					_("Received signal with unexpected si_code '%d' while connecting to %s"),
+// 					ssi.ssi_code,
+// 					hSession->connection.url
+// 				);
 
-			lib3270_autoptr(LIB3270_POPUP) popup =
-				lib3270_popup_clone_printf(
-					&template,
-					_("Received signal with unexpected si_code '%d' while connecting to %s"),
-					ssi.ssi_code,
-					hSession->connection.url
-				);
+// 			connection_close(hSession,-1);
+// 			lib3270_popup(hSession, popup, 0);
 
-			failed(hSession,context);
-			lib3270_popup(hSession, popup, 0);
+// 			return;
 
-			return;
+// 		}
 
-		}
+// 		// Handle DNS response
+// 		struct gaicb *req = (void *) ssi.ssi_ptr;
+// 		{
+// 			int rc = gai_error(req);
+// 			if(rc != 0) {
 
-		// Handle DNS response
-		struct gaicb *req = (void *) ssi.ssi_ptr;
-		{
-			int rc = gai_error(req);
-			if(rc != 0) {
+// 				if(rc == EAI_INPROGRESS) {
+// 					trace_network(hSession,"DNS request still in progress\n");
+// 					continue;
+// 				}
 
-				if(rc == EAI_INPROGRESS) {
-					trace_network(hSession,"DNS request still in progress\n");
-					continue;
-				}
+// 				LIB3270_POPUP popup = {
+// 					.name		= "dns-error",
+// 					.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+// 					.title		= _("DNS error"),
+// 					.summary	= _("Error resolving host name"),
+// 					.body		= gai_strerror(rc),
+// 					.label		= _("OK")
+// 				};
 
-				LIB3270_POPUP popup = {
-					.name		= "dns-error",
-					.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
-					.title		= _("DNS error"),
-					.summary	= _("Error resolving host name"),
-					.body		= gai_strerror(rc),
-					.label		= _("OK")
-				};
+// 				connection_close(hSession,-1);
+// 				lib3270_popup(hSession, &popup, 0);
+// 				return;
 
-				failed(hSession,context);
-				lib3270_popup(hSession, &popup, 0);
-				return;
+// 			} else {
 
-			} else {
+// 				trace_network(hSession,"DNS request completed\n");
 
-				trace_network(hSession,"DNS request completed\n");
+//  				int rc = connect_addrinfo(
+// 					hSession,
+// 					req->ar_result,
+// 					context->list[0]->ar_name,
+// 					context->list[0]->ar_service
+// 				);
 
- 				int rc = connect_addrinfo(
-					hSession,
-					req->ar_result,
-					context->list[0]->ar_name,
-					context->list[0]->ar_service
-				);
+// 				if(!rc) {
+// 					return;
+// 				}
 
-				if(!rc) {
-					return;
-				}
+// 			}
 
-			}
+// 		}
 
-		}
+// 	}
 
-	}
-
- }
+//  }
 
  static int net_timeout(H3270 *hSession, Context *context) {
 
@@ -223,7 +203,7 @@
 	context->timer = NULL;
 
 	int rc = gai_cancel(context->list[0]);
-	failed(hSession,context);
+	connection_close(hSession,-1);
 
 	debug("gai_cancel() = %d",rc);
 
@@ -257,6 +237,66 @@
 	return 0;
  }
 
+ struct dns_state {
+	int err;
+ };
+
+ static int popup_failure(H3270 *hSession, struct dns_state *args) {
+
+	LIB3270_POPUP popup = {
+		.name		= "dns-error",
+		.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+		.title		= _("DNS error"),
+		.summary	= _("Unable to resolve host name"),
+		.body		= gai_strerror(args->err),
+		.label		= _("OK")
+	};
+
+	connection_close(hSession,-1);
+	lib3270_popup(hSession, &popup, 0);
+
+	return 0;
+ }
+
+ // Callback executed in a separate thread when DNS resolution completes
+ static void on_dns_resolver_complete(union sigval sv) {
+
+	debug("%s",__FUNCTION__);
+
+    Context *context = (Context *) sv.sival_ptr;
+
+	struct dns_state state;
+	state.err = gai_error(context->list[0]);
+
+	if (state.err == 0) {
+
+		// DNS Resolved
+		debug("%s: DNS resolution complete",__FUNCTION__);
+		
+		connect_addrinfo(
+			context->hSession,
+			context->list[0]->ar_result,
+			context->list[0]->ar_name,
+			context->list[0]->ar_service
+		);
+		
+	} else {
+
+		// DNS Resolution failed.
+		debug("%s: DNS Resolution failed: %s",__FUNCTION__,gai_strerror(state.err));
+
+		// Forward action to main thread.
+		post_callback(
+			context->hSession,
+			(void(*)(H3270 *, void *)) popup_failure,
+			&state,
+			sizeof(state)
+		);
+
+	}
+
+ }
+
  ///
  /// @brief Asynchronously resolves the hostname to an IP address.
  ///
@@ -279,6 +319,7 @@
 	// Allocate and setup context
 	Context *context = lib3270_malloc(sizeof(Context) + strlen(hostname) + strlen(service) + 3);
 	memset(context,0,sizeof(Context));
+	context->hSession = hSession;
 	context->hostname = (char *) (context + 1);
 	strcpy(context->hostname,hostname);
 	context->service = context->hostname + strlen(hostname) + 1;
@@ -301,22 +342,17 @@
 	context->hints.ai_protocol		= 0;			// Any protocol
 	context->list[0]->ar_request 	= &context->hints;
 
-	// Setup signal handler.
-	sigemptyset(&context->sigs);
-	sigaddset(&context->sigs, SIGRTMIN);
-	sigprocmask(SIG_BLOCK, &context->sigs, NULL);
-	context->sock = signalfd(-1, &context->sigs, SFD_NONBLOCK | SFD_CLOEXEC);
-
 	struct sigevent sev;
-	sev.sigev_notify = SIGEV_SIGNAL;
-	sev.sigev_signo = SIGRTMIN;
-	sev.sigev_value.sival_ptr = context->list[0];
+	memset(&sev,0,sizeof(sev));
+	sev.sigev_notify = SIGEV_THREAD;
+    sev.sigev_notify_function = on_dns_resolver_complete;
+    sev.sigev_value.sival_ptr = context; // Passed to callback via sv.sival_ptr
 
 	// Send request.
 	int ret = getaddrinfo_a(GAI_NOWAIT, context->list, 1, &sev);
 	if(ret) {
 
-		failed(hSession,context);
+		connection_close(hSession,-1);
 
 		LIB3270_POPUP popup = {
 			.name		= "dns-error",
@@ -334,7 +370,6 @@
 	}
 
 	context->timer = hSession->timer.add(hSession,timeout*1000,(void *) net_timeout,context);
-	context->resolved = hSession->poll.add(hSession,context->sock,LIB3270_IO_FLAG_READ,(void *) net_response, context);
 
 	return (LIB3270_NET_CONTEXT *) context;
  }

@@ -63,7 +63,9 @@
  };
 
  typedef struct {
-	void (*callback)(void *);
+	H3270 *hSession;
+	void (*callback)(H3270 *hSession, void *);
+	void *parm;
  } PostData;
 
  static void * win32_timer_add(H3270 *hSession, unsigned long interval_ms, int (*proc)(H3270 *session, void *userdata), void *userdata) {
@@ -98,10 +100,14 @@
 	lib3270_free(context);
  }
 
- static void win32_post(H3270 *hSession, void(*callback)(void *), void *parm, size_t parmlen) {
+ static void win32_post(H3270 *hSession, void(*callback)(H3270 *session, void *), void *parm, size_t parmlen) {
 	PostData *pd = (PostData *) lib3270_malloc(sizeof(PostData)+parmlen+1);
+	pd->hSession = hSession;
 	pd->callback = callback;
-	memcpy((pd+1),parm,parmlen);
+	if(parm && parmlen) {
+		pd->parm = (void *) (pd+1);
+		memcpy(pd->parm,parm,parmlen);
+	}
 	if(!PostMessage(hSession->hwnd,WM_POST_CALLBACK,0,(LPARAM) pd)) {
 		lib3270_autoptr(char) windows_error = lib3270_win32_strerror(GetLastError());
 		lib3270_log_write(hSession,"win32","Error posting callback: %s",windows_error);
@@ -471,7 +477,7 @@
 	case WM_POST_CALLBACK:
 		{
 			PostData *pd = (PostData *) lParam;
-			pd->callback((void *) (pd+1));
+			pd->callback(pd->hSession,pd->parm);
 			lib3270_free(pd);
 		}
 		return 0;

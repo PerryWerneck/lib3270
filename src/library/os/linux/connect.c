@@ -332,6 +332,7 @@ LIB3270_INTERNAL int connect_addrinfo(H3270 *hSession, const struct addrinfo *ai
 	return rc;
 }
 
+
 LIB3270_INTERNAL int connect_socket(H3270 *hSession, int sock, const struct sockaddr *addr, socklen_t addrlen) {
 
 	// Set non blocking mode

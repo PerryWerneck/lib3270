@@ -349,10 +349,11 @@
  typedef struct {
 	H3270 *hSession;
 	void (*callback)(H3270 *hSession, void *);
+	void *parm;
  } PostData;
 
  static void post_complete(PostData *pd) {
-	pd->callback(pd->hSession,(pd+1));
+	pd->callback(pd->hSession,pd->parm);
 	lib3270_free(pd);
  }
 
@@ -364,7 +365,11 @@
 	PostData *pd = (PostData *) lib3270_malloc(sizeof(PostData)+parmlen+1);
 	pd->hSession = hSession;
 	pd->callback = callback;
-	memcpy((pd+1),parm,parmlen);
+
+	if(parm && parmlen) {
+		pd->parm = (void *) (pd+1);
+		memcpy(pd->parm,parm,parmlen);
+	}
 
 	g_idle_add_once((void *) post_complete, pd);
 

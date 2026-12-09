@@ -89,13 +89,12 @@
 
  }
 
- static int test_connect(H3270 *hSession, const char *host) {
+ static int test_connect(H3270 *hSession) {
 
-	lib3270_set_url(hSession,host);
 	int rc = lib3270_connect(hSession,30);
 
  	if(rc) {
-		printf("lib3270_connect(%s) failed with rc=%d\n",host,rc);
+		printf("lib3270_connect failed with rc=%d\n",rc);
 		return rc;
 	}
 
@@ -124,7 +123,7 @@
 	lib3270_log_open_file(hSession,"lib3270.log",86400);
 
 	// test_charset(hSession,"ISO-8859-1");
-	test_connect(hSession,"tn3270://_not_found_:3270");
+	test_connect(hSession);
 
 	return 0;
  }

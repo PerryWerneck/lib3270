@@ -676,6 +676,8 @@ static int telnet_fsm(H3270 *hSession, unsigned char c) {
 	int	sl;
 #endif /*]*/
 
+	debug("%s(%d) data-state=%d",__FUNCTION__,(int) c, (int) hSession->telnet_state);
+	
 	switch (hSession->telnet_state) {
 	case TNS_DATA:	/* normal data processing */
 		if (c == IAC) {	/* got a telnet command */
@@ -869,7 +871,7 @@ static int telnet_fsm(H3270 *hSession, unsigned char c) {
 
 		hSession->telnet_state = TNS_DATA;
 		break;
-	case TNS_DO:	/* telnet PLEASE DO OPTION command */
+	case TNS_DO:	// telnet PLEASE DO OPTION command 
 		trace_dsn(hSession,"%s\n", opt(c));
 		switch (c) {
 		case TELOPT_BINARY:
@@ -1513,6 +1515,8 @@ LIB3270_INTERNAL int lib3270_sock_send(H3270 *hSession, unsigned const char *buf
  */
 static void net_rawout(H3270 *hSession, unsigned const char *buf, size_t len) {
 
+	debug("Will send %d bytes (write=%p context=%p)",(int) len, hSession->connection.write, hSession->connection.context);
+
 	trace_netdata(hSession, '>', buf, len);
 
 	// TODO: Enqueue output buffer, send when socket is available.
@@ -1520,10 +1524,12 @@ static void net_rawout(H3270 *hSession, unsigned const char *buf, size_t len) {
 	while (len) {
 
 		if(!(hSession->connection.write && hSession->connection.context)) {
+			debug("%s","Connection setup is incomplete");
 			return;
 		}
 
 		// Send the data, show popup and disconnect if failed.
+		debug("%s","sending");
 		int nw = hSession->connection.write(hSession, buf, len, hSession->connection.context);
 		if (nw > 0) {
 			// Data sent

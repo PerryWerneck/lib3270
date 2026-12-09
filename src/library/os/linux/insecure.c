@@ -158,6 +158,7 @@
 
  static int on_write(H3270 *hSession, const void *buffer, size_t length, Context *context) {
 
+	debug("Sending %d bytes",(int) length);
 	ssize_t bytes = send(hSession->connection.sock,buffer,length,0);
 
 	if(bytes >= 0)

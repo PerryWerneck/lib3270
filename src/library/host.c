@@ -122,37 +122,16 @@ LIB3270_EXPORT int lib3270_session_disconnect(H3270 *hSession) {
 }
 
 int connection_write_offline(H3270 *hSession, const void *a , size_t v, LIB3270_NET_CONTEXT *c) {
+	debug("%s: Write without connection setup",__FUNCTION__);
 	lib3270_log_write(hSession,"3270","Attempt to write when disconnected");
 	return -ENOTCONN;
 }
 
 int connection_except_offline(H3270 *hSession, LIB3270_NET_CONTEXT *c) {
-	lib3270_log_write(hSession,"3270","Attempt to activate exception handler on a disconnected session");
+	debug("%s: Except without connection setup",__FUNCTION__);
+	debug("%s: Write without connection setup",__FUNCTION__);	lib3270_log_write(hSession,"3270","Attempt to activate exception handler on a disconnected session");
 	return -ENOTCONN;
 }
-
-/*
-static void set_disconnected(H3270 *hSession) {
-
-	set_cstate(hSession,LIB3270_NOT_CONNECTED);
-	hSession->cbk.cursor(hSession,LIB3270_POINTER_LOCKED & 0x03);
-	hSession->kybdlock = LIB3270_KL_NOT_CONNECTED;
-	hSession->starting	= 0;
-	hSession->ssl.state	= LIB3270_SSL_UNDEFINED;
-	hSession->ever_3270 = 0;
-
-	set_status(hSession,LIB3270_FLAG_UNDERA,False);
-
-	notify_new_state(hSession,LIB3270_STATE_CONNECT, False);
-
-	message_changed(hSession,LIB3270_MESSAGE_DISCONNECTED);
-
-	hSession->cbk.update_connect(hSession,0);
-
-	hSession->cbk.update_ssl(hSession,hSession->ssl.state);
-
-}
-*/
 
 LIB3270_INTERNAL void set_network_context(H3270 *hSession, LIB3270_NET_CONTEXT *context) {
 	if(hSession->connection.context) {

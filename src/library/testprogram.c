@@ -33,61 +33,45 @@
  #include <lib3270/memory.h>
  #include <lib3270/contents.h>
  #include <lib3270/charset.h>
+ #include <lib3270/log.h>
+
+ #ifdef HAVE_UNISTD_H
+	#include <unistd.h>
+ #endif // HAVE_UNISTD_H
+
+ #ifndef _WIN32
+	#include <signal.h>
+ #endif // !_WIN32
 
  #include <private/session.h>
 
-//  static char enabled = 1;
+#if !defined(_WIN32)
+ static int enabled = 1;
+ static void handle_signal(int sig) {
+ 	enabled = 0;
+ }
+ #endif // !_WIN32
 
-//  static void run(H3270 *hSession) {
-// #ifdef _WIN32
-// 	BOOL bRet;
-// 	MSG msg;
-// 	while( (bRet = GetMessage( &msg, NULL, 0, 0 )) != 0) { 
-// 		if (bRet == -1) {
-// 			exit(-1);
-// 		} else {
-// 			TranslateMessage(&msg); 
-// 			DispatchMessage(&msg); 
-// 		}
-// 	} 
-// #else
-// 	while(enabled) {
-// 		if(lib3270_mainloop_run(hSession,1) < 0) {
-// 			break;
-// 		}
-// 	}
-// #endif
-
-//  }
-
-//  static int test_charset(H3270 *hSession, const char *charset) {
-
-// 	printf("\n------------------------- Testing charset: %s\n",charset);
-// 	int rc = lib3270_set_display_charset(hSession,charset);
-// 	if(rc) {
-// 		printf("lib3270_set_display_charset(%s) failed with rc=%d\n",charset,rc);
-// 		return rc;
-// 	}
-
-// 	lib3270_screen_load_pattern(hSession);
-
-// 	unsigned int cols = lib3270_screen_get_width(hSession);
-
-// 	lib3270_autoptr(LIB3270_ICONV) iconv = lib3270_iconv_new(charset,"UTF-8");
-
-// 	for(unsigned int row = 0; row < lib3270_screen_get_height(hSession); row++) {
-
-// 		int baddr = lib3270_translate_to_address(hSession,row+1,1);
-// 		lib3270_autoptr(char) line = lib3270_get_string_at_address(hSession,baddr,cols,0);
-// 		lib3270_autoptr(char) text = lib3270_iconv_from_host(iconv, line, cols);
-
-// 		printf("%03d %05d |%s|\n",row,baddr,text);
-
-// 	}
-
-// 	return 0;
-
-//  }
+ static void run(H3270 *hSession) {
+#ifdef _WIN32
+	BOOL bRet;
+	MSG msg;
+	while( (bRet = GetMessage( &msg, NULL, 0, 0 )) != 0) { 
+		if (bRet == -1) {
+			exit(-1);
+		} else {
+			TranslateMessage(&msg); 
+			DispatchMessage(&msg); 
+		}
+	} 
+#else
+	while(enabled) {
+		if(lib3270_mainloop_run(hSession,1) < 0) {
+			break;
+		}
+	}
+#endif
+ }
 
  static int test_pattern(H3270 *hSession) {
 
@@ -108,13 +92,39 @@
 
  }
 
+ static int test_connect(H3270 *hSession) {
+
+	lib3270_session_connect(hSession,60);
+
+#if !defined(_WIN32)
+	signal(SIGINT,handle_signal);
+	signal(SIGTERM,handle_signal);
+	signal(SIGQUIT,handle_signal);
+	signal(SIGHUP,handle_signal);
+#endif // !_WIN32
+
+	run(hSession);
+
+#if !defined(_WIN32)
+	signal(SIGINT,SIG_DFL);
+	signal(SIGTERM,SIG_DFL);
+	signal(SIGQUIT,SIG_DFL);
+	signal(SIGHUP,SIG_DFL);
+#endif // !_WIN32
+
+	lib3270_session_disconnect(hSession);
+
+	return 0;
+ }
+
  int main(int argc, const char *argv[]) {
 
 	static const struct {
 		const char *name;
 		int (*exec)(H3270 *);
 	} testcases[] = {
-		{ "pattern", test_pattern}
+		{ "pattern", test_pattern},
+		{ "connect", test_connect}
 	};
 
 	size_t arg;
@@ -128,6 +138,18 @@
 #endif // _WIN32
 
 	lib3270_autoptr(H3270) hSession = lib3270_session_new(NULL,0,NULL,NULL);
+
+	lib3270_set_toggle(hSession,LIB3270_TOGGLE_DS_TRACE,1);
+	lib3270_set_toggle(hSession,LIB3270_TOGGLE_NETWORK_TRACE,1);
+	lib3270_set_toggle(hSession,LIB3270_TOGGLE_EVENT_TRACE,1);
+	lib3270_set_toggle(hSession,LIB3270_TOGGLE_SCREEN_TRACE,1);
+	lib3270_set_toggle(hSession,LIB3270_TOGGLE_SSL_TRACE,1);
+
+	unlink("lib3270.trace");
+	lib3270_trace_open_file(hSession,"lib3270.trace");
+
+	unlink("lib3270.log");
+	lib3270_log_open_file(hSession,"lib3270.log",86400);
 
 	for(arg = 0; arg < argc; arg++) {
 
@@ -148,7 +170,7 @@
 
 //  static int test_connect(H3270 *hSession, const char *host) {
 
-// 	lib3270_set_url(hSession,host);
+// 	lib3270_session_set_url(hSession,host);
 // 	int rc = lib3270_session_connect(hSession,30);
 
 //  	if(rc) {
@@ -221,8 +243,8 @@
 
 	if(argc == 1) {
 
-		// lib3270_set_url(hSession,"tn3270s://127.0.0.1:4270");
-		lib3270_set_url(hSession,"tn3270://127.0.0.1:3270");
+		// lib3270_session_set_url(hSession,"tn3270s://127.0.0.1:4270");
+		lib3270_session_set_url(hSession,"tn3270://127.0.0.1:3270");
 	
 		lib3270_trace_open_file(hSession,"lib3270.trace");
 		lib3270_log_open_file(hSession,"lib3270.log",86400);
@@ -246,7 +268,7 @@
 
 			switch(c) {
 			case 'u':
-				lib3270_set_url(hSession,optarg);
+				lib3270_session_set_url(hSession,optarg);
 				break;
 
 			case 't':
@@ -365,16 +387,16 @@ int main(int argc, char *argv[]) {
 
 	lib3270_ssl_set_crl_download(h,0);
 
-	if(lib3270_set_url(h,NULL))
-		lib3270_set_url(h,"tn3270://127.0.0.1");
-	//lib3270_set_url(h,"tn3270://localhost:3270");
+	if(lib3270_session_set_url(h,NULL))
+		lib3270_session_set_url(h,"tn3270://127.0.0.1");
+	//lib3270_session_set_url(h,"tn3270://localhost:3270");
 
 	int long_index =0;
 	int opt;
 	while((opt = getopt_long(argc, argv, "C:U:t:r", options, &long_index )) != -1) {
 		switch(opt) {
 		case 'U':
-			lib3270_set_url(h,optarg);
+			lib3270_session_set_url(h,optarg);
 			break;
 
 		case 'D':

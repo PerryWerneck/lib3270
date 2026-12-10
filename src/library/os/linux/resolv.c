@@ -40,6 +40,7 @@
  #include <lib3270/popup.h>
  #include <private/trace.h>
  #include <lib3270/memory.h>
+ #include <private/session.h>
  #include <malloc.h>
 
  #include <internals.h>
@@ -288,7 +289,7 @@
 		debug("%s: DNS Resolution failed: %s",__FUNCTION__,gai_strerror(state.err));
 
 		// Forward action to main thread.
-		post_callback(
+		post_action(
 			context->hSession,
 			(void(*)(H3270 *, void *)) popup_failure,
 			&state,

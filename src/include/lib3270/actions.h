@@ -86,10 +86,8 @@ LIB3270_EXPORT const void * lib3270_register_action_group_listener(H3270 *hSessi
  * @param group		The group to listen.
  * @param id		ID of the listener to remove.
  *
- * @return 0 if ok, error code if not.
- *
  */
-LIB3270_EXPORT int lib3270_unregister_action_group_listener(H3270 *hSession, LIB3270_ACTION_GROUP group, const void *id);
+LIB3270_EXPORT void lib3270_unregister_action_group_listener(H3270 *hSession, LIB3270_ACTION_GROUP group, const void *id);
 
 /**
  *

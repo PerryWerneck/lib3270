@@ -43,6 +43,8 @@
  #include <dlfcn.h>
  #include <sys/eventfd.h>
  #include <private/log.h>
+ #include <poll.h>
+ #include <stdlib.h>
 
  #ifdef HAVE_UNISTD_H
 	#include <unistd.h>
@@ -85,7 +87,7 @@
 	void (*call)(H3270 *, int, LIB3270_IO_FLAG, void *);
  } input_t;
 
- static void * default_timer_add(H3270 *session, unsigned long interval_ms, int (*proc)(H3270 *session, void *userdata), void *userdata) {
+ static void * timer_add(H3270 *session, unsigned long interval_ms, int (*proc)(H3270 *session, void *userdata), void *userdata) {
 
 	timeout_t *t_new = lib3270_new(timeout_t);
 	timeout_t *t = NULL;
@@ -137,7 +139,7 @@
 
  }
 
- static void default_timer_remove(H3270 *session, void *timer) {
+ static void timer_remove(H3270 *session, void *timer) {
 
 	debug("%s: session=%p timer=%p", __FUNCTION__, session, timer);
 
@@ -150,7 +152,7 @@
 
  }
 
- static void * default_poll_add(H3270 *hSession, int fd, LIB3270_IO_FLAG flag, void(*proc)(H3270 *, int, LIB3270_IO_FLAG, void *), void *userdata ) {
+ static void * poll_add(H3270 *hSession, int fd, LIB3270_IO_FLAG flag, void(*proc)(H3270 *, int, LIB3270_IO_FLAG, void *), void *userdata ) {
 
 	mutex_lock(hSession);
 
@@ -176,191 +178,221 @@
 
  }
 
- static void default_poll_remove(H3270 *hSession, void *id) {
-
-	debug("%s: Removing pool %p",__FUNCTION__,id);
-
-	if(id) {
-		mutex_lock(hSession);
-		lib3270_linked_list_delete_node( (lib3270_linked_list *) hSession->poll.context,id);
-		hSession->poll.context->changed = 1;
-		hSession->poll.context->count--;
-		mutex_unlock(hSession);
+ static void poll_remove(H3270 *hSession, input_t *input) {
+	if(input) {
+		input->enabled = 0;
+		input->fd = -1;
 		hSession->event.wakeup(hSession,hSession->event.context);
 	}
-
  }
+
+ static void read_efd(H3270 *hSession, int efd, LIB3270_IO_FLAG, void *) {
+	uint64_t count = 0;
+	if(read(efd, &count, sizeof(uint64_t)) != sizeof(uint64_t)) {
+		lib3270_log_write(hSession,"mainloop","Error '%s' reading event fd",strerror(errno));
+	} 
+	debug("%s: Read value %u from efd",__FUNCTION__,(unsigned int) count);
+ }
+
+ static void setup_poll(struct pollfd *pfd, input_t *input) {
+	pfd->fd = input->fd;
+	pfd->revents = 0;
+	pfd->events = 0;
+
+	if(input->flag & LIB3270_IO_FLAG_READ) {
+		pfd->events |= POLLIN;
+	}
+
+	if(input->flag & LIB3270_IO_FLAG_WRITE) {
+		pfd->events |= POLLOUT;
+	}
+
+	if(input->flag & LIB3270_IO_FLAG_EXCEPTION) {
+		pfd->events |= POLLHUP|POLLERR;
+	}
+
+}
 
  static	int	dispatcher(H3270 *hSession, LIB3270_EVENT_CONTEXT *context, int block) {
 
-	int ns;
-	struct timeval now, twait, *tp;
-	int events;
-
-	fd_set rfds, wfds, xfds;
-
-	input_t *ip;
+	size_t fdcount = hSession->poll.context->count+1;
+	struct pollfd *fds = lib3270_malloc(sizeof(struct pollfd)*fdcount);
+	input_t **inputs = lib3270_malloc(sizeof(input_t)*fdcount);
 	int processed_any = 0;
+	struct timeval now, twait;
 
- retry:
+	input_t evfd = {
+		.fd = context->efd,
+		.flag = LIB3270_IO_FLAG_READ,
+		.call = read_efd
+	};
 
-	hSession->poll.context->changed = 0;
-
-	// If we've processed any input, then don't block again.
-	if(processed_any)
-		block = 0;
-
-	events = 0;
-
-	FD_ZERO(&rfds);
-	FD_ZERO(&wfds);
-	FD_ZERO(&xfds);
-
-	if(context->efd > 0) {
-		FD_SET(context->efd, &rfds);
-	}
-
-	mutex_lock(hSession);
-	for (ip = (input_t *) hSession->poll.context->first; ip != (input_t *)NULL; ip = (input_t *) ip->next) {
-		if(!ip->enabled) {
-			debug("Socket %d is disabled",ip->fd);
-			continue;
-		}
-
-		if(ip->flag & LIB3270_IO_FLAG_READ) {
-			FD_SET(ip->fd, &rfds);
-			events++;
-		}
-
-		if(ip->flag & LIB3270_IO_FLAG_WRITE) {
-			FD_SET(ip->fd, &wfds);
-			events++;
-		}
-
-		if(ip->flag & LIB3270_IO_FLAG_EXCEPTION) {
-			FD_SET(ip->fd, &xfds);
-			events++;
-		}
-	}
-	mutex_unlock(hSession);
-
-	if (block) {
-		if (hSession->timer.context->first) {
-			(void) gettimeofday(&now, (void *)NULL);
-			twait.tv_sec = ((timeout_t *) hSession->timer.context->first)->tv.tv_sec - now.tv_sec;
-			twait.tv_usec = ((timeout_t *) hSession->timer.context->first)->tv.tv_usec - now.tv_usec;
-			if (twait.tv_usec < 0L) {
-				twait.tv_sec--;
-				twait.tv_usec += MILLION;
-			}
-			if (twait.tv_sec < 0L)
-				twait.tv_sec = twait.tv_usec = 0L;
-			tp = &twait;
-		} else {
-			twait.tv_sec = 1;
-			twait.tv_usec = 0L;
-			tp = &twait;
-		}
-	} else {
-		twait.tv_sec  = 0;
-		twait.tv_usec = 10L;
-		tp = &twait;
-
-		if(!events)
-			return processed_any;
-	}
-
-	debug("%s: ---------------------------------------- Will wait",__FUNCTION__);
-	ns = select(FD_SETSIZE, &rfds, &wfds, &xfds, tp);
-	debug("%s: select exits with %d",__FUNCTION__,ns);
-
-	if (ns < 0 && errno != EINTR) {
-		lib3270_popup_dialog(	hSession,
-		                        LIB3270_NOTIFY_ERROR,
-		                        _( "Network error" ),
-		                        _( "Select() failed when processing for events." ),
-		                        "%s",
-		                        strerror(errno));
-	} else {
-
-		if(context->efd > 0 && FD_ISSET(context->efd, &rfds)) {
-			debug("%s: Wake-up received",__FUNCTION__);
-			uint64_t count;
-			read(context->efd, &count, sizeof(uint64_t));
-		}
-
-		for (ip = (input_t *) hSession->poll.context->first; ip != (input_t *) NULL; ip = (input_t *) ip->next) {
-			if((ip->flag & LIB3270_IO_FLAG_READ) && FD_ISSET(ip->fd, &rfds)) {
-				(*ip->call)(hSession,ip->fd,LIB3270_IO_FLAG_READ,ip->userdata);
-				processed_any = 1;
-				if (hSession->poll.context->changed)
-					goto retry;
-			}
-
-			if((ip->flag & LIB3270_IO_FLAG_WRITE) && FD_ISSET(ip->fd, &wfds)) {
-				(*ip->call)(hSession,ip->fd,LIB3270_IO_FLAG_WRITE,ip->userdata);
-				processed_any = 1;
-				if (hSession->poll.context->changed)
-					goto retry;
-			}
-
-			if((ip->flag & LIB3270_IO_FLAG_EXCEPTION) && FD_ISSET(ip->fd, &xfds)) {
-				(*ip->call)(hSession,ip->fd,LIB3270_IO_FLAG_EXCEPTION,ip->userdata);
-				processed_any = 1;
-				if (hSession->poll.context->changed)
-					goto retry;
-			}
-		}
-
-	}
-
-	// See what's expired.
-	if (hSession->timer.context->first) {
-		struct timeout *t;
-		(void) gettimeofday(&now, (void *)NULL);
+	do {
 
 		mutex_lock(hSession);
-		t = (struct timeout *) hSession->timer.context->first;
+
+		unsigned long poll_timeout = 0;
+		// Compute pool timeout
+		if (block) {
+
+			if (hSession->timer.context->first) {
+				(void) gettimeofday(&now, (void *)NULL);
+				twait.tv_sec = ((timeout_t *) hSession->timer.context->first)->tv.tv_sec - now.tv_sec;
+				twait.tv_usec = ((timeout_t *) hSession->timer.context->first)->tv.tv_usec - now.tv_usec;
+				if (twait.tv_usec < 0L) {
+					twait.tv_sec--;
+					twait.tv_usec += MILLION;
+				}
+				if (twait.tv_sec < 0L)
+					twait.tv_sec = twait.tv_usec = 0L;
+			} else {
+				twait.tv_sec = 1;
+				twait.tv_usec = 0L;
+			}
+
+			poll_timeout = ( ((uint64_t)twait.tv_sec) * 1000 + (twait.tv_usec + 500) / 1000);
+
+		}
+
+		// Load FDs
+		size_t sockets = 0;
+		{
+			size_t fdlen = hSession->poll.context->count+1;
+			if(fdcount < fdlen) {
+				// Realloc
+				fdcount = fdlen;
+				fds = lib3270_realloc(fds,sizeof(struct pollfd)*fdcount);
+				inputs = lib3270_realloc(inputs,sizeof(input_t)*fdcount);
+			}
+
+			// Load events
+			if(evfd.fd > 0) {
+				// Add eventfd
+				inputs[sockets] = &evfd;
+				setup_poll(&fds[sockets],inputs[sockets]);
+				sockets++;
+			}
+
+			input_t *ip = (input_t *) hSession->poll.context->first;
+			while(ip) {
+
+				if(ip->fd == -1) {
+					// Remove
+					ip = (input_t *) lib3270_linked_list_delete_node((lib3270_linked_list *) hSession->poll.context,ip);
+					hSession->poll.context->count--;
+					if(!ip) {
+						break;
+					}
+				}
+
+				if(ip->enabled) {
+					inputs[sockets] = ip;
+					setup_poll(&fds[sockets],inputs[sockets]);
+					sockets++;
+					if(sockets > fdlen) {
+						debug("%s: Overflow in the socket list",__FUNCTION__);
+						abort();
+					}
+				}
+
+				ip = (input_t *) ip->next;
+			}
+
+		}
+
 		mutex_unlock(hSession);
 
-		while(t) {
+		// Wait
+		int nSocks = poll(fds, sockets, poll_timeout);
 
-			if (t->tv.tv_sec < now.tv_sec ||(t->tv.tv_sec == now.tv_sec && t->tv.tv_usec < now.tv_usec)) {
+		// Process socks.
+		if(nSocks > 0) {
+			size_t sock;
+			for(sock = 0; sock < sockets && nSocks; sock++) {
 
-				t->in_play = 1;
-				debug("do_timer: timer=%p session=%p", t, hSession);
-				t->in_play = 1;
-				(*t->call)(hSession,t->userdata);
-				t->in_play = 0;
-
-				mutex_lock(hSession);
-				lib3270_linked_list_delete_node((lib3270_linked_list *) hSession->timer.context,t);
-				mutex_unlock(hSession);
+				if(!fds[sock].revents) {
+					continue;
+				}
 
 				processed_any = 1;
+				block = 0;
+				
+				nSocks--;
 
-			} else {
+				if(inputs[sock]->fd < 0 || !inputs[sock]->enabled) {
+					continue;
+				}
 
-				break;
+				LIB3270_IO_FLAG flag = (LIB3270_IO_FLAG) 0;
+
+				if(fds[sock].revents & POLLIN) {
+					flag |= LIB3270_IO_FLAG_READ;
+				}
+				if(fds[sock].revents & POLLOUT) {
+					flag |= LIB3270_IO_FLAG_WRITE;
+				}
+
+				if(fds[sock].revents & (POLLHUP|POLLERR)) {
+					flag |= LIB3270_IO_FLAG_EXCEPTION;
+				}
+
+				inputs[sock]->call(
+					hSession,
+					inputs[sock]->fd,
+					flag,
+					inputs[sock]->userdata
+				);
 
 			}
+
+		} else if(nSocks < 0) {
+			block = 0;
+			processed_any = -1;
+		}
+
+		if (hSession->timer.context->first) {
+			struct timeout *t;
+			(void) gettimeofday(&now, (void *)NULL);
 
 			mutex_lock(hSession);
 			t = (struct timeout *) hSession->timer.context->first;
 			mutex_unlock(hSession);
-	
+
+			while(t) {
+
+				if (t->tv.tv_sec < now.tv_sec ||(t->tv.tv_sec == now.tv_sec && t->tv.tv_usec < now.tv_usec)) {
+
+					t->in_play = 1;
+					debug("do_timer: timer=%p session=%p", t, hSession);
+					t->in_play = 1;
+					(*t->call)(hSession,t->userdata);
+					t->in_play = 0;
+
+					mutex_lock(hSession);
+					t = lib3270_linked_list_delete_node((lib3270_linked_list *) hSession->timer.context,t);
+					mutex_unlock(hSession);
+
+					processed_any = 1;
+
+				} else {
+
+					break;
+
+				}
+		
+			}
 		}
 
-	}
+	} while(block);
 
-	if (hSession->poll.context->changed)
-		goto retry;
+	lib3270_free(fds);
+	lib3270_free(inputs);
 
-	return processed_any;
+ 	return processed_any;
 
  }
 
- static int default_wait(H3270 *hSession, int seconds) {
+ static int wait(H3270 *hSession, int seconds) {
 	time_t end = time(0) + seconds;
 	while(time(0) < end) {
 		event_dispatcher(hSession,1);
@@ -368,15 +400,16 @@
 	return 0;
  }
 
- static int default_run(H3270 *hSession, const char *name, int(*callback)(H3270 *, void *), void *parm) {
+ static int run(H3270 *hSession, const char *name, int(*callback)(H3270 *, void *), void *parm) {
 	return callback(hSession,parm);
  }
 
- static	void default_post(H3270 *hSession, void(*callback)(H3270 *,void *), void *parm, size_t) {
+ static	void post(H3270 *hSession, void(*callback)(H3270 *,void *), void *parm, size_t) {
 	callback(hSession,parm);
  }
 
- static void default_popup(H3270 *session, const LIB3270_POPUP *popup) {
+ static void popup(H3270 *session, const LIB3270_POPUP *popup) {
+	// No async popup on default mainloop, just forward to the sync version.
 	session->cbk.popup(session,popup,0);
  }
 
@@ -408,6 +441,7 @@
 		debug("%s: Wakeup mainloop is not available",__FUNCTION__);
 		return ENAVAIL;
 	}
+	context->increment++;
 	if(write(context->efd, &context->increment, sizeof(uint64_t)) == sizeof(uint64_t)) {
 		debug("%s: Wakeup mainloop",__FUNCTION__);
 		return 0;
@@ -429,8 +463,9 @@
 
 	debug("%s: Internal mainloop implementation enabled",__FUNCTION__);
 
-	hSession->event.context = lib3270_malloc(sizeof(struct _lib3270_event_context));
+	hSession->event.context = lib3270_new(struct _lib3270_event_context);
 	pthread_mutex_init(&hSession->event.context->guard,NULL);
+
 	hSession->event.context->efd = eventfd(0, EFD_NONBLOCK);
 	hSession->event.context->increment = 0;
 	hSession->event.dispatcher = dispatcher;
@@ -439,23 +474,22 @@
 	hSession->event.wakeup = wakeup;
 	hSession->event.finalize = finalize;
 
- 	hSession->timer.add = default_timer_add;
- 	hSession->timer.remove = default_timer_remove;
-	hSession->timer.context = lib3270_malloc(sizeof(struct _lib3270_timer_context));
+ 	hSession->timer.add = timer_add;
+ 	hSession->timer.remove = timer_remove;
+	hSession->timer.context = lib3270_new(struct _lib3270_timer_context);
 	hSession->timer.finalize = timer_finalize;
 	memset(hSession->timer.context,0,sizeof(struct _lib3270_timer_context));
 
- 	hSession->poll.add = default_poll_add;
- 	hSession->poll.remove = default_poll_remove;
-	hSession->poll.context = lib3270_malloc(sizeof(struct _lib3270_poll_context));
+ 	hSession->poll.add = poll_add;
+ 	hSession->poll.remove = (void *) poll_remove;
+	hSession->poll.context = lib3270_new(struct _lib3270_poll_context);
 	hSession->poll.finalize = poll_finalize;
 	memset(hSession->poll.context,0,sizeof(struct _lib3270_poll_context));
 
- 	hSession->run = default_run;
-	hSession->post = default_post;
-
- 	hSession->wait = default_wait;
-	hSession->popup = default_popup;
+ 	hSession->mainloop.run = run;
+	hSession->mainloop.post = post;
+ 	hSession->mainloop.wait = wait;
+	hSession->mainloop.popup = popup;
 
  }
 

@@ -99,9 +99,7 @@ LIB3270_EXPORT const void * lib3270_register_action_group_listener(H3270 *hSessi
 	return NULL;
 }
 
-LIB3270_EXPORT int lib3270_unregister_action_group_listener(H3270 *hSession, LIB3270_ACTION_GROUP group, const void *id) {
+LIB3270_EXPORT void lib3270_unregister_action_group_listener(H3270 *hSession, LIB3270_ACTION_GROUP group, const void *id) {
 	if(group < (sizeof(hSession->listeners.actions)/sizeof(hSession->listeners.actions[0])))
-		return lib3270_linked_list_delete_node(&hSession->listeners.actions[group], id);
-
-	return errno = EINVAL;
+		lib3270_linked_list_delete_node(&hSession->listeners.actions[group], id);
 }

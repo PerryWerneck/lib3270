@@ -472,11 +472,11 @@
 	hSession->event.wakeup = wakeup;
 	hSession->event.finalize = event_finalize;
 
-	hSession->run = run;
-	hSession->post = post;
+	hSession->mainloop.run = run;
+	hSession->mainloop.post = post;
 
-	hSession->wait = wait;
-	hSession->popup = popup;
+	hSession->mainloop.wait = wait;
+	hSession->mainloop.popup = popup;
 
 	debug("%s: GLib mainloop implementation enabled",__FUNCTION__);
 

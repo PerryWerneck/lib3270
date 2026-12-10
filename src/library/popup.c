@@ -68,7 +68,7 @@ LIB3270_EXPORT void lib3270_popup_async(H3270 *hSession, const LIB3270_POPUP *po
 		lib3270_log_write(hSession,"popup","%s - %s",popup->name,popup->summary ? popup->summary : "");
 	}
 
-	hSession->popup(hSession,popup);
+	async_popup(hSession,popup);
 
 }
 

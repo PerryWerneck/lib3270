@@ -60,8 +60,7 @@ LIB3270_EXPORT const void * lib3270_register_schange(H3270 *hSession, LIB3270_ST
 /// @brief Unregister a function interested in a state change.
 /// @param hSession	Session handle.
 /// @param id		State change identifier.
-/// @return 0 if suceeds, non zero if fails (sets errno).
-LIB3270_EXPORT int lib3270_unregister_schange(H3270 *hSession, LIB3270_STATE tx, const void * id);
+LIB3270_EXPORT void lib3270_unregister_schange(H3270 *hSession, LIB3270_STATE tx, const void * id);
 
 /// @brief Restore the built-in session callbacks.
 ///

@@ -502,7 +502,7 @@
 		// Now we can go back to the main thread, start the network I/O and free context.
 		pthread_mutex_unlock(&ssl_guard);
 
-		context->hSession->post(
+		context->hSession->mainloop.post(
 			context->hSession,
 			(void(*)(H3270 *, void *)) complete,
 			context,

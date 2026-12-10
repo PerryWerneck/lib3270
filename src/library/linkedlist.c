@@ -79,13 +79,15 @@ void * lib3270_linked_list_append_node(lib3270_linked_list *head, size_t szBlock
 
 }
 
-int lib3270_linked_list_delete_node(lib3270_linked_list *head, const void *node) {
+void * lib3270_linked_list_delete_node(lib3270_linked_list *head, const void *node) {
 
 	struct lib3270_linked_list_node * current;
 
 	for(current = head->first; current; current = current->next) {
 
 		if(current == node) {
+
+			void *next = current->next;
 
 			if(current->prev)
 				current->prev->next = current->next;
@@ -99,29 +101,13 @@ int lib3270_linked_list_delete_node(lib3270_linked_list *head, const void *node)
 
 			lib3270_free(current);
 
-			/*
-			#ifdef DEBUG
-			{
-				struct lib3270_linked_list_node * dCurrent;
-
-				debug("%s: head=%p first=%p last=%p", __FUNCTION__, head, head->first, head->last);
-
-				for(dCurrent = head->first; dCurrent; dCurrent = dCurrent->next)
-				{
-					debug("node=%p prev=%p next=%p",dCurrent,dCurrent->prev,dCurrent->next);
-				}
-
-			}
-			#endif // DEBUG
-			*/
-
-			return 0;
+			return next;
 
 		}
 
 	}
 
-	return errno = ENOENT;
+	return NULL;
 }
 
 void lib3270_linked_list_free(lib3270_linked_list *head) {

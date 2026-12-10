@@ -54,8 +54,8 @@ LIB3270_EXPORT const void * lib3270_register_toggle_listener(H3270 *hSession, LI
 
 }
 
-LIB3270_EXPORT int lib3270_unregister_toggle_listener(H3270 *hSession, LIB3270_TOGGLE_ID tx, const void *id) {
-	return lib3270_linked_list_delete_node(&hSession->listeners.toggle[tx], id);
+LIB3270_EXPORT void lib3270_unregister_toggle_listener(H3270 *hSession, LIB3270_TOGGLE_ID tx, const void *id) {
+	lib3270_linked_list_delete_node(&hSession->listeners.toggle[tx], id);
 }
 
 /**
@@ -77,8 +77,8 @@ LIB3270_EXPORT const void * lib3270_register_schange(H3270 *hSession, LIB3270_ST
 	return (void *) st;
 }
 
-LIB3270_EXPORT int lib3270_unregister_schange(H3270 *hSession, LIB3270_STATE tx, const void * id) {
-	return lib3270_linked_list_delete_node(&hSession->listeners.state[tx], id);
+LIB3270_EXPORT void lib3270_unregister_schange(H3270 *hSession, LIB3270_STATE tx, const void * id) {
+	lib3270_linked_list_delete_node(&hSession->listeners.state[tx], id);
 }
 
 

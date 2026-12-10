@@ -129,17 +129,21 @@
 
 #endif // !_WIN32
 
-	/// @brief Block current thread for a given amount of time, keep the main loop running.
-	int 	(*wait)(H3270 *session, int seconds);
+	struct {
 
-	/// @brief Execute callback on background thread, wait for thread to finish keeping main loop active.
-	int		(*run)(H3270 *session, const char *name, int(*callback)(H3270 *, void *), void *parm);
+		/// @brief Block current thread for a given amount of time, keep the main loop running.
+		int 	(*wait)(H3270 *session, int seconds);
 
-	/// @brief Execute callback on the main thread, copy parameters to a dynamically allocated buffer if necessary.
-	void	(*post)(H3270 *session, void(*callback)(H3270 *session, void *), void *parm, size_t parmlen);
+		/// @brief Execute callback on background thread, wait for thread to finish keeping main loop active.
+		int		(*run)(H3270 *session, const char *name, int(*callback)(H3270 *, void *), void *parm);
 
-	/// @brief Show async popup dialog.
-	void	(*popup)(H3270 *session, const LIB3270_POPUP *popup);
+		/// @brief Execute callback on the main thread, copy parameters to a dynamically allocated buffer if necessary.
+		void	(*post)(H3270 *session, void(*callback)(H3270 *session, void *), void *parm, size_t parmlen);
+
+		/// @brief Show async popup dialog.
+		void	(*popup)(H3270 *session, const LIB3270_POPUP *popup);
+
+	} mainloop;
 
 	/// @brief The connection & network info for this session.
 	struct {
@@ -532,8 +536,8 @@ __attribute__((always_inline)) inline void session_resume(H3270 *hSession) {
  }
 
  /// @brief Execute callback on the main thread, copy parameters to a dynamically allocated buffer if necessary.
- __attribute__((always_inline)) inline void post_callback(H3270 *hSession, void(*callback)(H3270 *, void *), void *parm, size_t parmlen) {
-	hSession->post(hSession,callback,parm,parmlen);
+ __attribute__((always_inline)) inline void mainloop_post(H3270 *hSession, void(*callback)(H3270 *, void *), void *parm, size_t parmlen) {
+	hSession->mainloop.post(hSession,callback,parm,parmlen);
  }
 
  __attribute__((always_inline)) inline void mutex_lock(H3270 *hSession) {
@@ -548,6 +552,15 @@ __attribute__((always_inline)) inline void session_resume(H3270 *hSession) {
 	return hSession->event.dispatcher(hSession,hSession->event.context,wait);
  }
 
-  __attribute__((always_inline)) inline int event_wakeup(H3270 *hSession, int wait) {
+ __attribute__((always_inline)) inline int event_wakeup(H3270 *hSession, int wait) {
 	return hSession->event.wakeup(hSession,hSession->event.context);
  }
+
+ __attribute__((always_inline)) inline void async_popup(H3270 *hSession, const LIB3270_POPUP *popup) {
+	hSession->mainloop.popup(hSession,popup);
+ }
+
+ __attribute__((always_inline)) inline void post_action(H3270 *hSession, void(*callback)(H3270 *, void *), void *parm, size_t parmlen) {
+	hSession->mainloop.post(hSession,callback,parm,parmlen);
+ }
+ 

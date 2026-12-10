@@ -379,6 +379,7 @@
 		context->efd = -1;
 	}
 	pthread_mutex_destroy(&context->guard);
+	lib3270_free(context);
  }
 
  static int	wakeup(H3270 *session,LIB3270_EVENT_CONTEXT *context) {

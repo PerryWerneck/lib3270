@@ -64,6 +64,8 @@
 
  LIB3270_INTERNAL void win32_poll_finalize(H3270 *hSession) {
 
+	#error Refactor
+	
 	assert(WaitForSingleObject( controller.mutex, INFINITE ) == WAIT_OBJECT_0);
 
 	// TODO: Remove all session handlers from list.

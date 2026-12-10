@@ -85,14 +85,14 @@ void lib3270_session_free(H3270 *h) {
 		h->timer.context = NULL;
 	}
 
-#ifdef _WIN32
-	win32_poll_finalize(h);
-#else
 	if(h->poll.context) {
 		h->poll.finalize(h,h->poll.context);
 		h->poll.context = NULL;
 	}
-#endif
+
+	if(h->event.finalize) {
+		h->event.finalize(h,h->event.context);
+	}
 
 	// Do we have pending tasks?
 	if(h->tasks) {

@@ -56,6 +56,7 @@
 
  struct _lib3270_poll_context {
 	LIB3270_LINKED_LIST
+	size_t count;
 	unsigned int changed;
  };
 
@@ -149,12 +150,12 @@
 
  }
 
- static void * default_poll_add(H3270 *session, int fd, LIB3270_IO_FLAG flag, void(*proc)(H3270 *, int, LIB3270_IO_FLAG, void *), void *userdata ) {
+ static void * default_poll_add(H3270 *hSession, int fd, LIB3270_IO_FLAG flag, void(*proc)(H3270 *, int, LIB3270_IO_FLAG, void *), void *userdata ) {
 
-	mutex_lock(session);
+	mutex_lock(hSession);
 
 	input_t *ip = (input_t *) lib3270_linked_list_append_node(
-									(lib3270_linked_list *) session->poll.context,
+									(lib3270_linked_list *) hSession->poll.context,
 									sizeof(input_t), 
 									userdata
 								);
@@ -163,9 +164,10 @@
 	ip->fd						= fd;
 	ip->flag					= flag;
 	ip->call					= proc;
-	session->poll.context->changed = 1;
+	hSession->poll.context->changed = 1;
+	hSession->poll.context->count++;
 
-	mutex_unlock(session);
+	mutex_unlock(hSession);
 
 	return ip;
 
@@ -177,6 +179,7 @@
 		mutex_lock(hSession);
 		lib3270_linked_list_delete_node( (lib3270_linked_list *) hSession->poll.context,id);
 		hSession->poll.context->changed = 1;
+		hSession->poll.context->count--;
 		mutex_unlock(hSession);
 	}
 

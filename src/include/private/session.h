@@ -541,7 +541,7 @@ __attribute__((always_inline)) inline void session_resume(H3270 *hSession) {
  }
 
  __attribute__((always_inline)) inline void mutex_unlock(H3270 *hSession) {
-	hSession->event.lock(hSession,hSession->event.context);
+	hSession->event.unlock(hSession,hSession->event.context);
  }
 
  __attribute__((always_inline)) inline int event_dispatcher(H3270 *hSession, int wait) {

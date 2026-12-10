@@ -44,6 +44,10 @@
  #include <sys/eventfd.h>
  #include <private/log.h>
 
+ #ifdef HAVE_UNISTD_H
+	#include <unistd.h>
+ #endif // HAVE_UNISTD_H
+
  #define MILLION 1000000L
 
  //
@@ -178,7 +182,7 @@
 
  }
 
- static	int	event_dispatcher(H3270 *hSession, LIB3270_EVENT_CONTEXT *context, int block) {
+ static	int	dispatcher(H3270 *hSession, LIB3270_EVENT_CONTEXT *context, int block) {
 
 	int ns;
 	struct timeval now, twait, *tp;
@@ -320,9 +324,9 @@
 
 			}
 
-			pthread_mutex_lock(hSession);
+			mutex_lock(hSession);
 			t = (struct timeout *) hSession->timer.context->first;
-			pthread_mutex_unlock(hSession);
+			mutex_unlock(hSession);
 	
 		}
 
@@ -369,7 +373,7 @@
 	return hSession->event.dispatcher(hSession,hSession->event.context,block);
  }
 
- static void event_finalize(H3270 *session, LIB3270_EVENT_CONTEXT * context) {
+ static void finalize(H3270 *session, LIB3270_EVENT_CONTEXT * context) {
 	if(context->efd > 0) {
 		close(context->efd);
 		context->efd = -1;
@@ -377,7 +381,7 @@
 	pthread_mutex_destroy(&context->guard);
  }
 
- static int	event_wakeup(H3270 *session,LIB3270_EVENT_CONTEXT *context) {
+ static int	wakeup(H3270 *session,LIB3270_EVENT_CONTEXT *context) {
 	if(context->efd < 0) {
 		debug("%s: Wakeup mainloop is not available",__FUNCTION__);
 		return ENAVAIL;
@@ -390,11 +394,11 @@
 	return errno;
  }
 
- static int	event_lock(H3270 *, LIB3270_EVENT_CONTEXT *context) {
+ static void lock(H3270 *, LIB3270_EVENT_CONTEXT *context) {
 	pthread_mutex_lock(&context->guard);
  }
 
- static int	event_unlock(H3270 *, LIB3270_EVENT_CONTEXT *context) {
+ static void unlock(H3270 *, LIB3270_EVENT_CONTEXT *context) {
 	pthread_mutex_unlock(&context->guard);
  }
 
@@ -407,11 +411,11 @@
 	pthread_mutex_init(&hSession->event.context->guard,NULL);
 	hSession->event.context->efd = eventfd(0, EFD_NONBLOCK);
 	hSession->event.context->increment = 0;
-	hSession->event.dispatcher = event_dispatcher;
-	hSession->event.lock = event_lock;
-	hSession->event.unlock = event_unlock;
-	hSession->event.wakeup = event_wakeup;
-	hSession->event.finalize = event_finalize;
+	hSession->event.dispatcher = dispatcher;
+	hSession->event.lock = lock;
+	hSession->event.unlock = unlock;
+	hSession->event.wakeup = wakeup;
+	hSession->event.finalize = finalize;
 
  	hSession->timer.add = default_timer_add;
  	hSession->timer.remove = default_timer_remove;

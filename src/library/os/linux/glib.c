@@ -375,7 +375,7 @@
 
  }
 
- static int event_dispatcher(H3270 *, LIB3270_EVENT_CONTEXT *, int block) {
+ static int dispatcher(H3270 *, LIB3270_EVENT_CONTEXT *, int block) {
 
 	void * (*g_main_context_get_thread_default)() =
 		glibmethods[G_MAIN_CONTEXT_GET_THREAD_DEFAULT];
@@ -432,14 +432,14 @@
  static void event_finalize(H3270 *session, LIB3270_EVENT_CONTEXT * context) {
  }
 
- static int	event_wakeup(H3270 *,LIB3270_EVENT_CONTEXT *) {
+ static int	wakeup(H3270 *,LIB3270_EVENT_CONTEXT *) {
 	return 0;
  }
 
- static void event_lock(H3270 *, LIB3270_EVENT_CONTEXT *) {
+ static void lock(H3270 *, LIB3270_EVENT_CONTEXT *) {
  }
 
- static void event_unlock(H3270 *, LIB3270_EVENT_CONTEXT *) {
+ static void unlock(H3270 *, LIB3270_EVENT_CONTEXT *) {
  }
 
  LIB3270_INTERNAL int setup_glib_mainloop(H3270 *hSession) {
@@ -466,10 +466,10 @@
 	hSession->poll.add = poll_add;
 	hSession->poll.remove = source_remove;
 
-	hSession->event.dispatcher = event_dispatcher;
-	hSession->event.lock = event_lock;
-	hSession->event.unlock = event_unlock;
-	hSession->event.wakeup = event_wakeup;
+	hSession->event.dispatcher = dispatcher;
+	hSession->event.lock = lock;
+	hSession->event.unlock = unlock;
+	hSession->event.wakeup = wakeup;
 	hSession->event.finalize = event_finalize;
 
 	hSession->run = run;

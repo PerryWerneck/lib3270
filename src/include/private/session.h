@@ -52,6 +52,7 @@
 
  typedef struct _lib3270_timer_context LIB3270_TIMER_CONTEXT;
  typedef struct _lib3270_poll_context LIB3270_POLL_CONTEXT;
+ typedef struct _lib3270_event_context LIB3270_EVENT_CONTEXT;
  typedef struct _lib3270_remap_char LIB3270_REMAP_CHAR;
  typedef struct _lib3270_trace_context lib3270_trace_context;
  typedef struct _lib3270_log_context lib3270_log_context;
@@ -109,6 +110,7 @@
 	} poll;
 
 #else
+
 	struct {
 		void *	(*add)(H3270 *session, int sock, LIB3270_IO_FLAG flag, void(*proc)(H3270 *, int, LIB3270_IO_FLAG, void *), void *userdata );
 		void	(*remove)(H3270 *session, void *id);
@@ -116,7 +118,14 @@
 		LIB3270_POLL_CONTEXT * context;
 	} poll;
 
-	int		(*event_dispatcher)(H3270 *session,int wait);
+	struct {
+		int	(*dispatcher)(H3270 *session,LIB3270_EVENT_CONTEXT *context,int wait);
+		int	(*wakeup)(H3270 *session,LIB3270_EVENT_CONTEXT *context);
+		void (*lock)(H3270 *session,LIB3270_EVENT_CONTEXT *context);
+		void (*unlock)(H3270 *session,LIB3270_EVENT_CONTEXT *context);
+		void (*finalize)(H3270 *session, LIB3270_EVENT_CONTEXT * context);
+		LIB3270_EVENT_CONTEXT *context;
+	} event;
 
 #endif // !_WIN32
 
@@ -527,3 +536,18 @@ __attribute__((always_inline)) inline void session_resume(H3270 *hSession) {
 	hSession->post(hSession,callback,parm,parmlen);
  }
 
+ __attribute__((always_inline)) inline void mutex_lock(H3270 *hSession) {
+	hSession->event.lock(hSession,hSession->event.context);
+ }
+
+ __attribute__((always_inline)) inline void mutex_unlock(H3270 *hSession) {
+	hSession->event.lock(hSession,hSession->event.context);
+ }
+
+ __attribute__((always_inline)) inline int event_dispatcher(H3270 *hSession, int wait) {
+	return hSession->event.dispatcher(hSession,hSession->event.context,wait);
+ }
+
+  __attribute__((always_inline)) inline int event_wakeup(H3270 *hSession, int wait) {
+	return hSession->event.wakeup(hSession,hSession->event.context);
+ }

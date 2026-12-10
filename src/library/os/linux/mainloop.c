@@ -41,7 +41,7 @@
  #include <pthread.h>
  #include <string.h>
  #include <dlfcn.h>
- #include <stdint.h>
+ #include <sys/eventfd.h>
  #include <private/log.h>
 
  #define MILLION 1000000L
@@ -49,7 +49,6 @@
  //
  // Default mainloop implementation.
  //
- static pthread_mutex_t guard = PTHREAD_MUTEX_INITIALIZER;
 
  struct _lib3270_poll_context {
 	LIB3270_LINKED_LIST
@@ -58,6 +57,12 @@
 
  struct _lib3270_timer_context {
 	LIB3270_LINKED_LIST
+ };
+
+ struct _lib3270_event_context {
+	int efd;
+	uint64_t increment;
+ 	pthread_mutex_t guard;
  };
 
  typedef struct timeout {
@@ -87,7 +92,7 @@
 
 	debug("%s: timer=%p session=%p interval=%lu", __FUNCTION__, t_new, session, interval_ms);
 
-	pthread_mutex_lock(&guard);
+	mutex_lock(session);
 
 	gettimeofday(&t_new->tv, NULL);
 	t_new->tv.tv_sec += interval_ms / 1000L;
@@ -121,7 +126,7 @@
 		prev->next = (struct lib3270_linked_list_node *) t_new;
 	}
 
-	pthread_mutex_unlock(&guard);
+	mutex_unlock(session);
 
 	return t_new;
 
@@ -132,17 +137,17 @@
 	debug("%s: session=%p timer=%p", __FUNCTION__, session, timer);
 
 	if(timer) {
-		pthread_mutex_lock(&guard);
+		mutex_lock(session);
 		if(!((timeout_t *)timer)->in_play)
 			lib3270_linked_list_delete_node( (lib3270_linked_list *) session->timer.context,timer);
-		pthread_mutex_unlock(&guard);
+		mutex_unlock(session);
 	}
 
  }
 
  static void * default_poll_add(H3270 *session, int fd, LIB3270_IO_FLAG flag, void(*proc)(H3270 *, int, LIB3270_IO_FLAG, void *), void *userdata ) {
 
-	pthread_mutex_lock(&guard);
+	mutex_lock(session);
 
 	input_t *ip = (input_t *) lib3270_linked_list_append_node(
 									(lib3270_linked_list *) session->poll.context,
@@ -156,7 +161,7 @@
 	ip->call					= proc;
 	session->poll.context->changed = 1;
 
-	pthread_mutex_unlock(&guard);
+	mutex_unlock(session);
 
 	return ip;
 
@@ -165,15 +170,16 @@
  static void default_poll_remove(H3270 *hSession, void *id) {
 
 	if(id) {
-		pthread_mutex_lock(&guard);
+		mutex_lock(hSession);
 		lib3270_linked_list_delete_node( (lib3270_linked_list *) hSession->poll.context,id);
 		hSession->poll.context->changed = 1;
-		pthread_mutex_unlock(&guard);
+		mutex_unlock(hSession);
 	}
 
  }
 
- static int default_event_dispatcher(H3270 *hSession, int block) {
+ static	int	event_dispatcher(H3270 *hSession, LIB3270_EVENT_CONTEXT *context, int block) {
+
 	int ns;
 	struct timeval now, twait, *tp;
 	int events;
@@ -197,7 +203,7 @@
 	FD_ZERO(&wfds);
 	FD_ZERO(&xfds);
 
-	pthread_mutex_lock(&guard);
+	mutex_lock(hSession);
 	for (ip = (input_t *) hSession->poll.context->first; ip != (input_t *)NULL; ip = (input_t *) ip->next) {
 		if(!ip->enabled) {
 			debug("Socket %d is disabled",ip->fd);
@@ -219,7 +225,7 @@
 			events++;
 		}
 	}
-	pthread_mutex_unlock(&guard);
+	mutex_unlock(hSession);
 
 	if (block) {
 		if (hSession->timer.context->first) {
@@ -288,9 +294,9 @@
 		struct timeout *t;
 		(void) gettimeofday(&now, (void *)NULL);
 
-		pthread_mutex_lock(&guard);
+		mutex_lock(hSession);
 		t = (struct timeout *) hSession->timer.context->first;
-		pthread_mutex_unlock(&guard);
+		mutex_unlock(hSession);
 
 		while(t) {
 
@@ -302,9 +308,9 @@
 				(*t->call)(hSession,t->userdata);
 				t->in_play = 0;
 
-				pthread_mutex_lock(&guard);
+				mutex_lock(hSession);
 				lib3270_linked_list_delete_node((lib3270_linked_list *) hSession->timer.context,t);
-				pthread_mutex_unlock(&guard);
+				mutex_unlock(hSession);
 
 				processed_any = 1;
 
@@ -314,9 +320,9 @@
 
 			}
 
-			pthread_mutex_lock(&guard);
+			pthread_mutex_lock(hSession);
 			t = (struct timeout *) hSession->timer.context->first;
-			pthread_mutex_unlock(&guard);
+			pthread_mutex_unlock(hSession);
 	
 		}
 
@@ -332,7 +338,7 @@
  static int default_wait(H3270 *hSession, int seconds) {
 	time_t end = time(0) + seconds;
 	while(time(0) < end) {
-		hSession->event_dispatcher(hSession,1);
+		event_dispatcher(hSession,1);
 	}
 	return 0;
  }
@@ -360,13 +366,52 @@
  }
 
  LIB3270_EXPORT int lib3270_mainloop_run(H3270 *hSession, int block) {
-	return hSession->event_dispatcher(hSession,block);
+	return hSession->event.dispatcher(hSession,hSession->event.context,block);
+ }
+
+ static void event_finalize(H3270 *session, LIB3270_EVENT_CONTEXT * context) {
+	if(context->efd > 0) {
+		close(context->efd);
+		context->efd = -1;
+	}
+	pthread_mutex_destroy(&context->guard);
+ }
+
+ static int	event_wakeup(H3270 *session,LIB3270_EVENT_CONTEXT *context) {
+	if(context->efd < 0) {
+		debug("%s: Wakeup mainloop is not available",__FUNCTION__);
+		return ENAVAIL;
+	}
+	if(write(context->efd, &context->increment, sizeof(uint64_t)) == sizeof(uint64_t)) {
+		debug("%s: Wakeup mainloop",__FUNCTION__);
+		return 0;
+	}
+	debug("%s: Error '%s' waking up main loop",__FUNCTION__,strerror(errno));
+	return errno;
+ }
+
+ static int	event_lock(H3270 *, LIB3270_EVENT_CONTEXT *context) {
+	pthread_mutex_lock(&context->guard);
+ }
+
+ static int	event_unlock(H3270 *, LIB3270_EVENT_CONTEXT *context) {
+	pthread_mutex_unlock(&context->guard);
  }
 
  /// @brief Set default mainloop implementation.
  LIB3270_INTERNAL void setup_default_mainloop(H3270 *hSession) {
 
 	debug("%s: Internal mainloop implementation enabled",__FUNCTION__);
+
+	hSession->event.context = lib3270_malloc(sizeof(struct _lib3270_event_context));
+	pthread_mutex_init(&hSession->event.context->guard,NULL);
+	hSession->event.context->efd = eventfd(0, EFD_NONBLOCK);
+	hSession->event.context->increment = 0;
+	hSession->event.dispatcher = event_dispatcher;
+	hSession->event.lock = event_lock;
+	hSession->event.unlock = event_unlock;
+	hSession->event.wakeup = event_wakeup;
+	hSession->event.finalize = event_finalize;
 
  	hSession->timer.add = default_timer_add;
  	hSession->timer.remove = default_timer_remove;
@@ -380,7 +425,6 @@
 	hSession->poll.finalize = poll_finalize;
 	memset(hSession->poll.context,0,sizeof(struct _lib3270_poll_context));
 
- 	hSession->event_dispatcher = default_event_dispatcher;
  	hSession->run = default_run;
 	hSession->post = default_post;
 

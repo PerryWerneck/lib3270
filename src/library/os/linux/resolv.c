@@ -273,12 +273,14 @@
 		// DNS Resolved
 		debug("%s: DNS resolution complete",__FUNCTION__);
 		
-		connect_addrinfo(
+		int rc = connect_addrinfo(
 			context->hSession,
 			context->list[0]->ar_result,
 			context->list[0]->ar_name,
 			context->list[0]->ar_service
 		);
+
+		debug("%s: connect_addrinfo response was %d",__FUNCTION__,rc);
 		
 	} else {
 

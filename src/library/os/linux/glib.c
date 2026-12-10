@@ -34,15 +34,15 @@
  #ifndef _WIN32
 
  #include <lib3270/defs.h>
- #include <lib3270.h>
+ //#include <lib3270.h>
  #include <lib3270/memory.h>
- #include <lib3270/toggle.h>
+ //#include <lib3270/toggle.h>
  #include <lib3270/popup.h>
  #include <private/mainloop.h>
  #include <private/session.h>
- #include <private/linkedlist.h>
- #include <private/intl.h>
- #include <pthread.h>
+ //#include <private/linkedlist.h>
+ //#include <private/intl.h>
+ //#include <pthread.h>
  #include <string.h>
  #include <dlfcn.h>
  #include <stdint.h>
@@ -128,7 +128,7 @@
 	lib3270_free(timer);
  }
 
- static void * gui_timer_add(H3270 *hSession, unsigned long interval_ms, int (*proc)(H3270 *session, void *userdata), void *userdata) {
+ static void * timer_add(H3270 *hSession, unsigned long interval_ms, int (*proc)(H3270 *session, void *userdata), void *userdata) {
 
 	unsigned int (*g_timeout_add_full)(int priority, unsigned int interval, void *function, void *data, void *notify) 
 		= glibmethods[G_TIMEOUT_ADD_FULL];
@@ -151,7 +151,7 @@
 	return (void *) rc;
  }
 
- static void gui_source_remove(H3270 *session, void *id) {
+ static void source_remove(H3270 *session, void *id) {
 	debug("----------------- %s: %p",__FUNCTION__,id);
 	int (*g_source_remove)(unsigned int id) = glibmethods[G_SOURCE_REMOVE];
 	g_source_remove((intptr_t) id);
@@ -195,7 +195,7 @@
 	return ps->enabled;
  }
 
- static void * gui_poll_add(H3270 *session, int fd, LIB3270_IO_FLAG flag, void(*proc)(H3270 *, int, LIB3270_IO_FLAG, void *), void *userdata ) {
+ static void * poll_add(H3270 *session, int fd, LIB3270_IO_FLAG flag, void(*proc)(H3270 *, int, LIB3270_IO_FLAG, void *), void *userdata ) {
 	
 	void (*g_io_channel_set_buffered)(void *channel,int buffered) 
 		= glibmethods[G_IO_CHANNEL_SET_BUFFERED];
@@ -244,7 +244,7 @@
 	return (void *) id;
  }
 
- static int gui_wait_complete(void *loop) {
+ static int wait_complete(void *loop) {
 	void (*g_main_loop_quit)(void *loop) =
 		glibmethods[G_MAIN_LOOP_QUIT];
 
@@ -252,7 +252,7 @@
 	return 0;
  }
 
- static int gui_wait(H3270 *hSession, int seconds) {
+ static int wait(H3270 *hSession, int seconds) {
 	void * (*g_main_context_get_thread_default)() =
 		glibmethods[G_MAIN_CONTEXT_GET_THREAD_DEFAULT];
 
@@ -273,7 +273,7 @@
 	g_timeout_add_full(
 			0, 								// G_PRIORITY_DEFAULT, 
 			seconds * 1000L,				// Interval 
-			(void *) gui_wait_complete, 	// Func
+			(void *) wait_complete, 	// Func
 			(void *) loop, 					// data
 			(void *) NULL 					// cleanup
 	);
@@ -291,14 +291,14 @@
 	int(*callback)(H3270 *, void *);
  } ThreadData;
 
- static void * gui_thread_complete(ThreadData *data) {
+ static void * thread_complete(ThreadData *data) {
 	void (*g_main_loop_quit)(void *loop) =
 		glibmethods[G_MAIN_LOOP_QUIT];
 	g_main_loop_quit(data->mainloop);
 	return 0;
  }
 
- static void * gui_thread(ThreadData *data) {
+ static void * thread(ThreadData *data) {
 
 	unsigned int (*g_idle_add_once)(void *function, void * data) =
 		glibmethods[G_IDLE_ADD_ONCE];
@@ -306,12 +306,12 @@
 
 	intptr_t rc = data->callback(data->hSession,data->parm);
 
-	g_idle_add_once((void *) gui_thread_complete, data);
+	g_idle_add_once((void *) thread_complete, data);
 
 	return (void *) rc;
  }
 
- static int gui_run(H3270 *hSession, const char *name, int(*callback)(H3270 *, void *), void *parm) {
+ static int run(H3270 *hSession, const char *name, int(*callback)(H3270 *, void *), void *parm) {
 
 	void * (*g_thread_new)(const char *name, void *(*func)(void *), void *data) =
 		glibmethods[G_THREAD_NEW];
@@ -337,12 +337,12 @@
 	td.callback = callback;
 	td.mainloop = g_main_loop_new(g_main_context_get_thread_default(), 0);
 
-	void *thread = g_thread_new(name,(void *(*)(void *)) gui_thread,&td);
+	void *thd = g_thread_new(name,(void *(*)(void *)) thread,&td);
 
 	g_main_loop_run(td.mainloop);
 	g_main_loop_unref(td.mainloop);
 
-	return (intptr_t) g_thread_join(thread);
+	return (intptr_t) g_thread_join(thd);
 
  }
  
@@ -357,7 +357,7 @@
 	lib3270_free(pd);
  }
 
- static	void gui_post(H3270 *hSession, void(*callback)(H3270 *session, void *), void *parm, size_t parmlen) {
+ static	void post(H3270 *hSession, void(*callback)(H3270 *session, void *), void *parm, size_t parmlen) {
 
 	unsigned int (*g_idle_add_once)(void *function, void * data) =
 		glibmethods[G_IDLE_ADD_ONCE];
@@ -375,7 +375,7 @@
 
  }
 
- static int gui_event_dispatcher(H3270 *hSession, int block) {
+ static int event_dispatcher(H3270 *, LIB3270_EVENT_CONTEXT *, int block) {
 
 	void * (*g_main_context_get_thread_default)() =
 		glibmethods[G_MAIN_CONTEXT_GET_THREAD_DEFAULT];
@@ -397,7 +397,7 @@
 	lib3270_free(popup);
  }	
 
- static void gui_popup(H3270 *hSession, const LIB3270_POPUP *origin) {
+ static void popup(H3270 *hSession, const LIB3270_POPUP *origin) {
  
 	unsigned int (*g_idle_add_once)(void *function, void * data) =
 		glibmethods[G_IDLE_ADD_ONCE];
@@ -429,6 +429,19 @@
 
  }
 
+ static void event_finalize(H3270 *session, LIB3270_EVENT_CONTEXT * context) {
+ }
+
+ static int	event_wakeup(H3270 *,LIB3270_EVENT_CONTEXT *) {
+	return 0;
+ }
+
+ static void event_lock(H3270 *, LIB3270_EVENT_CONTEXT *) {
+ }
+
+ static void event_unlock(H3270 *, LIB3270_EVENT_CONTEXT *) {
+ }
+
  LIB3270_INTERNAL int setup_glib_mainloop(H3270 *hSession) {
 
 	if(glibstate == GLIB_NOT_AVAILABLE) {
@@ -447,18 +460,23 @@
 	}
 
 	// Set glib mainloop implementation.
-	hSession->timer.add = gui_timer_add;
-	hSession->timer.remove = gui_source_remove;
+	hSession->timer.add = timer_add;
+	hSession->timer.remove = source_remove;
 
-	hSession->poll.add = gui_poll_add;
-	hSession->poll.remove = gui_source_remove;
+	hSession->poll.add = poll_add;
+	hSession->poll.remove = source_remove;
 
-	hSession->event_dispatcher = gui_event_dispatcher;
-	hSession->run = gui_run;
-	hSession->post = gui_post;
+	hSession->event.dispatcher = event_dispatcher;
+	hSession->event.lock = event_lock;
+	hSession->event.unlock = event_unlock;
+	hSession->event.wakeup = event_wakeup;
+	hSession->event.finalize = event_finalize;
 
-	hSession->wait = gui_wait;
-	hSession->popup = gui_popup;
+	hSession->run = run;
+	hSession->post = post;
+
+	hSession->wait = wait;
+	hSession->popup = popup;
 
 	debug("%s: GLib mainloop implementation enabled",__FUNCTION__);
 

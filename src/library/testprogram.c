@@ -176,21 +176,6 @@
 
  }
 
-//  static int test_connect(H3270 *hSession, const char *host) {
-
-// 	lib3270_session_set_url(hSession,host);
-// 	int rc = lib3270_session_connect(hSession,30);
-
-//  	if(rc) {
-// 		printf("lib3270_session_connect(%s) failed with rc=%d\n",host,rc);
-// 		return rc;
-// 	}
-
-// 	run(hSession);
-
-// 	return 0;
-//  }
-
 //  int main(int argc, const char *argv[]) {
 
 // #ifdef _WIN32

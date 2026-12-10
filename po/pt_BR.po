@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pw3270 5.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 16:29-0300\n"
+"POT-Creation-Date: 2026-12-10 16:02-0300\n"
 "PO-Revision-Date: 2023-04-21 08:40-0300\n"
 "Last-Translator: Perry Werneck <perry.werneck@gmail.com>\n"
 "Language-Team: Brazilian Portuguese <perry.werneck@gmail.com>\n"
@@ -833,9 +833,9 @@ msgstr "%s: Faltando dígitos hexadecimais após \\x"
 #: src/library/os/linux/connect.c:74 src/library/os/linux/connect.c:117
 #: src/library/os/linux/connect.c:139 src/library/os/linux/connect.c:172
 #: src/library/os/linux/connect.c:212 src/library/os/linux/connect.c:238
-#: src/library/os/linux/connect.c:372 src/library/os/linux/connect.c:388
+#: src/library/os/linux/connect.c:373 src/library/os/linux/connect.c:389
 #: src/library/os/windows/connect.c:71 src/library/connect.c:164
-#: src/library/tls/openssl/start.c:260 src/library/tls/openssl/start.c:278
+#: src/library/tls/openssl/start.c:266 src/library/tls/openssl/start.c:284
 msgid "Connection error"
 msgstr "Erro de conexão"
 
@@ -886,7 +886,7 @@ msgid ""
 msgstr ""
 
 #: src/library/network/tools.c:206 src/library/os/darwin/event_dispatcher.c:132
-#: src/library/os/darwin/mainloop.c:254 src/library/os/linux/mainloop.c:255
+#: src/library/os/darwin/mainloop.c:254
 #: src/library/os/windows/event_dispatcher.c:127
 #: src/library/os/windows/resolv.c:243 src/library/telnet.c:299
 msgid "Network error"
@@ -905,30 +905,29 @@ msgstr "Não foi possível mudar o socket para o modo blocante."
 #: src/library/os/linux/connect.c:120 src/library/os/linux/connect.c:142
 #: src/library/os/linux/connect.c:175 src/library/os/linux/connect.c:215
 #: src/library/os/linux/connect.c:241 src/library/os/linux/insecure.c:117
-#: src/library/os/linux/insecure.c:173 src/library/os/linux/resolv.c:138
-#: src/library/os/linux/resolv.c:154 src/library/os/linux/resolv.c:189
-#: src/library/os/linux/resolv.c:238 src/library/os/linux/resolv.c:251
-#: src/library/os/linux/resolv.c:327 src/library/os/windows/connect.c:74
-#: src/library/os/windows/eventhandler.c:135
-#: src/library/os/windows/eventhandler.c:167
-#: src/library/os/windows/mainloop.c:391 src/library/os/windows/mainloop.c:416
-#: src/library/os/windows/mainloop.c:436 src/library/os/windows/mainloop.c:454
+#: src/library/os/linux/insecure.c:173 src/library/os/linux/resolv.c:219
+#: src/library/os/linux/resolv.c:232 src/library/os/linux/resolv.c:253
+#: src/library/os/linux/resolv.c:366 src/library/os/windows/connect.c:74
 #: src/library/os/windows/resolv.c:246 src/library/os/windows/resolv.c:345
+#: src/library/os/windows/eventhandler.c:137
+#: src/library/os/windows/eventhandler.c:169
+#: src/library/os/windows/mainloop.c:397 src/library/os/windows/mainloop.c:422
+#: src/library/os/windows/mainloop.c:442 src/library/os/windows/mainloop.c:460
 #: src/library/connect.c:167 src/library/connect.c:234
-#: src/library/connect.c:248 src/library/host.c:135 src/library/host.c:153
-#: src/library/session.c:191 src/library/session.c:210
-#: src/library/tls/openssl/connected.c:124
+#: src/library/connect.c:248 src/library/tls/openssl/connected.c:124
 #: src/library/tls/openssl/connected.c:149
 #: src/library/tls/openssl/connected.c:170
 #: src/library/tls/openssl/connected.c:208
 #: src/library/tls/openssl/connected.c:229
 #: src/library/tls/openssl/connected.c:250 src/library/tls/openssl/errors.c:68
-#: src/library/tls/openssl/start.c:126 src/library/tls/openssl/start.c:154
-#: src/library/tls/openssl/start.c:185 src/library/tls/openssl/start.c:263
-#: src/library/tls/openssl/start.c:281 src/library/tls/openssl/start.c:366
-#: src/library/tls/openssl/start.c:467 src/library/tls/wsc/start.c:231
+#: src/library/tls/openssl/start.c:128 src/library/tls/openssl/start.c:156
+#: src/library/tls/openssl/start.c:187 src/library/tls/openssl/start.c:269
+#: src/library/tls/openssl/start.c:287 src/library/tls/openssl/start.c:372
+#: src/library/tls/openssl/start.c:473 src/library/tls/wsc/start.c:231
 #: src/library/tls/wsc/start.c:265 src/library/tls/wsc/start.c:327
 #: src/library/tls/wsc/start.c:359 src/library/tls/wsc/start.c:383
+#: src/library/host.c:135 src/library/host.c:153 src/library/session.c:191
+#: src/library/session.c:210
 msgid "OK"
 msgstr ""
 
@@ -957,14 +956,14 @@ msgid "No handler for URL scheme."
 msgstr "Nenhum manipulador para o esquema de URL"
 
 #: src/library/os/darwin/event_dispatcher.c:133
-#: src/library/os/darwin/mainloop.c:255 src/library/os/linux/mainloop.c:256
+#: src/library/os/darwin/mainloop.c:255
 #: src/library/os/windows/event_dispatcher.c:128
 msgid "Select() failed when processing for events."
 msgstr "Select() falhou ao processar eventos."
 
 #: src/library/os/darwin/insecure.c:114 src/library/os/darwin/insecure.c:169
 #: src/library/os/linux/insecure.c:114 src/library/os/linux/insecure.c:170
-#: src/library/os/windows/mainloop.c:433 src/library/os/windows/mainloop.c:451
+#: src/library/os/windows/mainloop.c:439 src/library/os/windows/mainloop.c:457
 #: src/library/connect.c:231 src/library/connect.c:245
 #: src/library/tls/openssl/connected.c:148
 #: src/library/tls/openssl/connected.c:169
@@ -975,13 +974,13 @@ msgid "Network I/O error"
 msgstr "Erro de rede"
 
 #: src/library/os/darwin/insecure.c:115 src/library/os/linux/insecure.c:115
-#: src/library/os/windows/mainloop.c:434
+#: src/library/os/windows/mainloop.c:440
 #, fuzzy
 msgid "Failed to receive data from the host"
 msgstr "Erro recebendo dados do servidor"
 
 #: src/library/os/darwin/insecure.c:170 src/library/os/linux/insecure.c:171
-#: src/library/os/windows/mainloop.c:452
+#: src/library/os/windows/mainloop.c:458
 #, fuzzy
 msgid "Failed to send data to the host"
 msgstr "Erro ao enviar dados para o servidor"
@@ -1060,7 +1059,7 @@ msgid "Unable to get connection state."
 msgstr "Não foi possível obter o estado da conexão."
 
 #: src/library/os/linux/connect.c:132 src/library/os/linux/connect.c:165
-#: src/library/os/windows/mainloop.c:379 src/library/os/windows/mainloop.c:404
+#: src/library/os/windows/mainloop.c:385 src/library/os/windows/mainloop.c:410
 #, fuzzy, c-format
 msgid "Failed to establish connection to %s"
 msgstr "Não foi possível obter o estado da conexão."
@@ -1070,77 +1069,43 @@ msgstr "Não foi possível obter o estado da conexão."
 msgid "Unexpected error activating keep alive for %s"
 msgstr "Erro inesperado gravando socket"
 
-#: src/library/os/linux/connect.c:373
+#: src/library/os/linux/connect.c:374
 msgid "setsockopt(SO_OOBINLINE) has failed"
 msgstr "setsockopt(SO_OOBINLINE) falhou"
 
-#: src/library/os/linux/connect.c:384
+#: src/library/os/linux/connect.c:385
 #, c-format
 msgid "Can't %s network keep-alive"
 msgstr "Não foi possível %s opção \"keep-alive\""
 
-#: src/library/os/linux/connect.c:384
+#: src/library/os/linux/connect.c:385
 msgid "enable"
 msgstr "habilitar"
 
-#: src/library/os/linux/connect.c:384
+#: src/library/os/linux/connect.c:385
 msgid "disable"
 msgstr "desabilitar"
 
-#: src/library/os/linux/connect.c:400
+#: src/library/os/linux/connect.c:401
 #, c-format
 msgid "setsockopt(%s)"
 msgstr "setsockopt(%s)"
 
-#: src/library/os/linux/resolv.c:135 src/library/os/linux/resolv.c:151
-#: src/library/os/linux/resolv.c:186 src/library/os/linux/resolv.c:235
-#: src/library/os/linux/resolv.c:248 src/library/os/linux/resolv.c:324
+#: src/library/os/linux/resolv.c:216 src/library/os/linux/resolv.c:229
+#: src/library/os/linux/resolv.c:250 src/library/os/linux/resolv.c:363
 #, fuzzy
 msgid "DNS error"
 msgstr "Erro no socket"
 
-#: src/library/os/linux/resolv.c:136 src/library/os/linux/resolv.c:152
-#: src/library/os/linux/resolv.c:187
-#, fuzzy
-msgid "Error resolving host name"
-msgstr "Erro ao resolver %s: %s"
-
-#: src/library/os/linux/resolv.c:137
-msgid "Unexpected number of bytes read from signalfd"
-msgstr ""
-
-#: src/library/os/linux/resolv.c:160
-#, c-format
-msgid "Received signal with unexpected si_code '%d' while connecting to %s"
-msgstr ""
-
-#: src/library/os/linux/resolv.c:236
+#: src/library/os/linux/resolv.c:217
 msgid "Unexpected response to cancel request"
 msgstr ""
 
-#: src/library/os/linux/resolv.c:249 src/library/os/linux/resolv.c:325
+#: src/library/os/linux/resolv.c:230 src/library/os/linux/resolv.c:251
+#: src/library/os/linux/resolv.c:364
 #, fuzzy
 msgid "Unable to resolve host name"
 msgstr "Não consegui encontrar o host selecionado."
-
-#: src/library/os/windows/eventhandler.c:132
-#: src/library/tls/openssl/start.c:123 src/library/tls/openssl/start.c:151
-#: src/library/tls/openssl/start.c:182
-msgid "Internal error"
-msgstr "Erro interno"
-
-#: src/library/os/windows/eventhandler.c:133
-msgid "Requested connection is already on the watch list."
-msgstr ""
-
-#: src/library/os/windows/eventhandler.c:164
-#, fuzzy
-msgid "Unexpected network error"
-msgstr "Erro inesperado"
-
-#: src/library/os/windows/eventhandler.c:165
-msgid "Unable to watch socket, WSAEventSelect has failed."
-msgstr ""
 
 #: src/library/os/windows/http.c:99
 msgid "Can't open HTTP session"
@@ -1190,16 +1155,6 @@ msgstr "Pesquisa LDAP não produziu atributos."
 msgid "LDAPSearch did not produce any values."
 msgstr "Pesquisa LDAP não produziu valores."
 
-#: src/library/os/windows/mainloop.c:388
-#, fuzzy
-msgid "Network connection failed"
-msgstr "Conexão falhou"
-
-#: src/library/os/windows/mainloop.c:413
-#, fuzzy
-msgid "Name resolution failed"
-msgstr "Operação falhou"
-
 #: src/library/os/windows/resolv.c:244
 #, fuzzy
 msgid "Error connecting to host."
@@ -1207,7 +1162,7 @@ msgstr "Erro enviando para o servidor"
 
 #: src/library/os/windows/resolv.c:342 src/library/tls/openssl/connected.c:123
 #: src/library/tls/openssl/connected.c:207 src/library/tls/openssl/errors.c:65
-#: src/library/tls/openssl/start.c:365 src/library/tls/wsc/start.c:228
+#: src/library/tls/openssl/start.c:371 src/library/tls/wsc/start.c:228
 #: src/library/tls/wsc/start.c:262 src/library/tls/wsc/start.c:356
 #: src/library/tls/wsc/start.c:380
 #, fuzzy
@@ -1253,6 +1208,35 @@ msgid ""
 "WinSock error %d (check it in https://docs.microsoft.com/en-us/windows/win32/"
 "winsock/windows-sockets-error-codes-2)"
 msgstr ""
+
+#: src/library/os/windows/eventhandler.c:134
+#: src/library/tls/openssl/start.c:125 src/library/tls/openssl/start.c:153
+#: src/library/tls/openssl/start.c:184
+msgid "Internal error"
+msgstr "Erro interno"
+
+#: src/library/os/windows/eventhandler.c:135
+msgid "Requested connection is already on the watch list."
+msgstr ""
+
+#: src/library/os/windows/eventhandler.c:166
+#, fuzzy
+msgid "Unexpected network error"
+msgstr "Erro inesperado"
+
+#: src/library/os/windows/eventhandler.c:167
+msgid "Unable to watch socket, WSAEventSelect has failed."
+msgstr ""
+
+#: src/library/os/windows/mainloop.c:394
+#, fuzzy
+msgid "Network connection failed"
+msgstr "Conexão falhou"
+
+#: src/library/os/windows/mainloop.c:419
+#, fuzzy
+msgid "Name resolution failed"
+msgstr "Operação falhou"
 
 #. Property name.
 #: src/library/properties/boolean.c:62
@@ -2039,24 +2023,6 @@ msgstr "A altura %d é menor que o número de linhas do modelo %d (%d)"
 msgid "Unknown 3270 Data Stream command: 0x%X"
 msgstr "Unknown 3270 Data Stream command: 0x%X"
 
-#: src/library/host.c:132 src/library/host.c:150
-#, fuzzy
-msgid "Logic error"
-msgstr "Erro no socket"
-
-#: src/library/host.c:133 src/library/host.c:151
-#, fuzzy
-msgid "Invalid network setup."
-msgstr "A conexão é segura ?"
-
-#: src/library/host.c:134
-msgid "The active network handler doesnt implements a write() call"
-msgstr ""
-
-#: src/library/host.c:152
-msgid "The active network handler doesnt implements an except() call"
-msgstr ""
-
 #: src/library/options.c:46
 msgid "IBM S/390"
 msgstr "IBM S/390"
@@ -2178,37 +2144,6 @@ msgstr "Termo RPQ ADDRESS incompleto devido ao limite de espaço"
 #, fuzzy
 msgid "RPQ ADDRESS term incomplete: getsockname failed"
 msgstr "Termo RPQ ADDRESS incompleto devido ao limite de espaço"
-
-#: src/library/session.c:176
-msgid "Can't print"
-msgstr "Não é possível imprimir"
-
-#: src/library/session.c:176
-msgid "Unable to print"
-msgstr "Incapaz de imprimir"
-
-#: src/library/session.c:184
-#, fuzzy, c-format
-msgid "Cant save '%s'"
-msgstr "Não foi possível salvar arquivo %s"
-
-#: src/library/session.c:188 src/library/session.c:207
-#, fuzzy
-msgid "Unsupported call"
-msgstr "Unsupported RPQ term"
-
-#: src/library/session.c:190
-msgid "The save operation is not supported by this session."
-msgstr ""
-
-#: src/library/session.c:203
-#, fuzzy, c-format
-msgid "Cant load '%s'"
-msgstr "Não foi possível carregar %s"
-
-#: src/library/session.c:209
-msgid "The load operation is not supported by this session."
-msgstr ""
 
 #: src/library/tls/openssl/connected.c:121
 #: src/library/tls/openssl/connected.c:205
@@ -2648,60 +2583,60 @@ msgid ""
 "error"
 msgstr ""
 
-#: src/library/tls/openssl/start.c:124
+#: src/library/tls/openssl/start.c:126
 #, fuzzy
 msgid "Error creating SSL context"
 msgstr "Erro lendo do servidor"
 
-#: src/library/tls/openssl/start.c:125
+#: src/library/tls/openssl/start.c:127
 #, fuzzy
 msgid "Unexpected error getting global SSL context"
 msgstr "Erro inesperado gravando socket"
 
-#: src/library/tls/openssl/start.c:152
+#: src/library/tls/openssl/start.c:154
 #, fuzzy
 msgid "Error creating SSL connection"
 msgstr "Conexão _Segura."
 
-#: src/library/tls/openssl/start.c:153
+#: src/library/tls/openssl/start.c:155
 #, fuzzy
 msgid "Unexpected error on SSL_new()"
 msgstr "Erro inesperado na inicialização do sistema de segurança"
 
-#: src/library/tls/openssl/start.c:183
+#: src/library/tls/openssl/start.c:185
 #, fuzzy
 msgid "Error creating SSL negotiation thread"
 msgstr "Trace da negociação SSL"
 
-#: src/library/tls/openssl/start.c:261 src/library/tls/openssl/start.c:279
+#: src/library/tls/openssl/start.c:267 src/library/tls/openssl/start.c:285
 #, fuzzy
 msgid "Unable to set socket timeout"
 msgstr "Incapaz de colar texto"
 
-#: src/library/tls/openssl/start.c:308
+#: src/library/tls/openssl/start.c:314
 #, fuzzy
 msgid "Unexpected error associating network socket with TLS/SSL context"
 msgstr "Erro inesperado gravando socket"
 
-#: src/library/tls/openssl/start.c:342
+#: src/library/tls/openssl/start.c:348
 #, c-format
 msgid "The TLS/SSL handshake has failed with error %d"
 msgstr ""
 
-#: src/library/tls/openssl/start.c:379
+#: src/library/tls/openssl/start.c:385
 msgid "A fatal error occurred during the TLS/SSL handshake process."
 msgstr ""
 
-#: src/library/tls/openssl/start.c:389
+#: src/library/tls/openssl/start.c:395
 #, fuzzy
 msgid "TLS/SSL system error"
 msgstr "O erro do sistema operacional foi \"%s\""
 
-#: src/library/tls/openssl/start.c:390
+#: src/library/tls/openssl/start.c:396
 msgid "A system I/O error occurred during the SSL handshake process."
 msgstr ""
 
-#: src/library/tls/openssl/start.c:463
+#: src/library/tls/openssl/start.c:469
 msgid "FQDN validation error"
 msgstr ""
 
@@ -2883,6 +2818,55 @@ msgstr "Saindo"
 msgid "Charset"
 msgstr "Tabela de caracteres"
 
+#: src/library/host.c:132 src/library/host.c:150
+#, fuzzy
+msgid "Logic error"
+msgstr "Erro no socket"
+
+#: src/library/host.c:133 src/library/host.c:151
+#, fuzzy
+msgid "Invalid network setup."
+msgstr "A conexão é segura ?"
+
+#: src/library/host.c:134
+msgid "The active network handler doesnt implements a write() call"
+msgstr ""
+
+#: src/library/host.c:152
+msgid "The active network handler doesnt implements an except() call"
+msgstr ""
+
+#: src/library/session.c:176
+msgid "Can't print"
+msgstr "Não é possível imprimir"
+
+#: src/library/session.c:176
+msgid "Unable to print"
+msgstr "Incapaz de imprimir"
+
+#: src/library/session.c:184
+#, fuzzy, c-format
+msgid "Cant save '%s'"
+msgstr "Não foi possível salvar arquivo %s"
+
+#: src/library/session.c:188 src/library/session.c:207
+#, fuzzy
+msgid "Unsupported call"
+msgstr "Unsupported RPQ term"
+
+#: src/library/session.c:190
+msgid "The save operation is not supported by this session."
+msgstr ""
+
+#: src/library/session.c:203
+#, fuzzy, c-format
+msgid "Cant load '%s'"
+msgstr "Não foi possível carregar %s"
+
+#: src/library/session.c:209
+msgid "The load operation is not supported by this session."
+msgstr ""
+
 #: src/gobject/callbacks.c:258
 #, fuzzy
 msgid "Initialization error"
@@ -2901,6 +2885,10 @@ msgstr ""
 #: src/gobject/object.c:124
 msgid "Timer is enabled, usually activates when session is busy"
 msgstr ""
+
+#, fuzzy
+#~ msgid "Error resolving host name"
+#~ msgstr "Erro ao resolver %s: %s"
 
 #~ msgid "Cant open custom certificate directory."
 #~ msgstr "Não foi possível abrir o diretório de certificados personalizados"

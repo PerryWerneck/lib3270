@@ -274,17 +274,6 @@ typedef enum _lib3270_state {
 } LIB3270_STATE;
 
 /**
- * @brief Set host id for the connect/reconnect operations.
- *
- * @param h		Session handle.
- * @param url	URL of host to set in the format tn3270://hostname:service or tn3270s://hostname:service
- *
- * @return 0
- *
- */
-LIB3270_EXPORT int lib3270_set_url(H3270 *h, const char *url);
-
-/**
  * @brief Get the URL of the predefined tn3270 host.
  *
  * @param hSession	Session handle.

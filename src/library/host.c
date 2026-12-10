@@ -400,7 +400,7 @@ LIB3270_EXPORT const char * lib3270_get_default_host(const H3270 GNUC_UNUSED(*hS
 
 }
 
-LIB3270_EXPORT int lib3270_set_url(H3270 *hSession, const char *url) {
+LIB3270_EXPORT int lib3270_session_set_url(H3270 *hSession, const char *url) {
 
 	FAIL_IF_ONLINE(hSession);
 

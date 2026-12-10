@@ -36,6 +36,7 @@
 #include <lib3270/ssl.h>
 #include <lib3270/trace.h>
 #include <lib3270/memory.h>
+#include <lib3270/session.h>
 
 #include <uriparser/Uri.h>
 
@@ -79,7 +80,7 @@ LIB3270_EXPORT const LIB3270_STRING_PROPERTY * lib3270_get_string_properties_lis
 			.icon = "network-server",												// Property icon.
 			.description = N_( "URL of the current host" ),							// Property description.
 			.get = lib3270_get_url,													// Get value.
-			.set = lib3270_set_url													// Set value.
+			.set = lib3270_session_set_url													// Set value.
 		},
 
 		{

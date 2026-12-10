@@ -169,11 +169,15 @@
 
 	mutex_unlock(hSession);
 
+	debug("%s: Added pool %p with fd %d",__FUNCTION__,ip,fd);
+
 	return ip;
 
  }
 
  static void default_poll_remove(H3270 *hSession, void *id) {
+
+	debug("%s: Removing pool %p",__FUNCTION__,id);
 
 	if(id) {
 		mutex_lock(hSession);
@@ -209,6 +213,10 @@
 	FD_ZERO(&rfds);
 	FD_ZERO(&wfds);
 	FD_ZERO(&xfds);
+
+	if(context->efd > 0) {
+		FD_SET(context->efd, &rfds);
+	}
 
 	mutex_lock(hSession);
 	for (ip = (input_t *) hSession->poll.context->first; ip != (input_t *)NULL; ip = (input_t *) ip->next) {
@@ -270,6 +278,12 @@
 		                        "%s",
 		                        strerror(errno));
 	} else {
+
+		if(context->efd > 0 && FD_ISSET(context->efd, &rfds)) {
+			debug("%s: Wake-up received",__FUNCTION__);
+			uint64_t count;
+			read(context->efd, &count, sizeof(uint64_t));
+		}
 
 		for (ip = (input_t *) hSession->poll.context->first; ip != (input_t *) NULL; ip = (input_t *) ip->next) {
 			if((ip->flag & LIB3270_IO_FLAG_READ) && FD_ISSET(ip->fd, &rfds)) {

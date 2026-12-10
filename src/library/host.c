@@ -177,8 +177,9 @@ LIB3270_INTERNAL void set_network_context(H3270 *hSession, LIB3270_NET_CONTEXT *
 	
 	if(!context) {
 
-		debug("%s: Setting empty network context",__FUNCTION__);
+		debug("%s: Setting network context to offline",__FUNCTION__);
 		static LIB3270_NET_CONTEXT offline_context = {
+			.name = "offline",
 			.disconnect = disconnect,
 			.finalize = finalize,
 			.except = except,

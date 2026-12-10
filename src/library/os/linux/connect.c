@@ -412,6 +412,7 @@ LIB3270_INTERNAL int connect_socket(H3270 *hSession, int sock, const struct sock
 	memset(context,0,sizeof(Context));
 
 	context->sock = -1;	// It's no connected yet.
+	context->parent.name = "half-connect";
 	context->parent.disconnect = (void *) net_disconnect;
 	context->parent.finalize = (void *) net_finalize;
 
@@ -419,7 +420,7 @@ LIB3270_INTERNAL int connect_socket(H3270 *hSession, int sock, const struct sock
 	context->except = hSession->poll.add(hSession,sock,LIB3270_IO_FLAG_EXCEPTION,(void *) net_except,context);
 	context->connected = hSession->poll.add(hSession,sock,LIB3270_IO_FLAG_WRITE,(void *) net_connected,context);
 
-	hSession->connection.context = (LIB3270_NET_CONTEXT *) context;
+	set_network_context(hSession, (LIB3270_NET_CONTEXT *) context);
 
 	debug("%s: Socket %d is connected, waiting...",__FUNCTION__,sock);
 	return 0;

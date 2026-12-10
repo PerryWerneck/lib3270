@@ -169,6 +169,7 @@
 
 	mutex_unlock(hSession);
 
+	hSession->event.wakeup(hSession,hSession->event.context);
 	debug("%s: Added pool %p with fd %d",__FUNCTION__,ip,fd);
 
 	return ip;
@@ -185,6 +186,7 @@
 		hSession->poll.context->changed = 1;
 		hSession->poll.context->count--;
 		mutex_unlock(hSession);
+		hSession->event.wakeup(hSession,hSession->event.context);
 	}
 
  }
@@ -268,7 +270,9 @@
 			return processed_any;
 	}
 
+	debug("%s: ---------------------------------------- Will wait",__FUNCTION__);
 	ns = select(FD_SETSIZE, &rfds, &wfds, &xfds, tp);
+	debug("%s: select exits with %d",__FUNCTION__,ns);
 
 	if (ns < 0 && errno != EINTR) {
 		lib3270_popup_dialog(	hSession,

@@ -84,6 +84,7 @@
 		context->ssl = NULL;
 	}
 
+	lib3270_free(context);
 	return 0;
  }
 
@@ -108,6 +109,7 @@
 
 	context->hSession = hSession;
 	context->complete = complete;
+	context->parent.name = "OpenSSL " OPENSSL_VERSION_STR;
 	context->parent.disconnect = (void *) disconnect;
 	context->parent.finalize = (void *) finalize;
 
@@ -206,8 +208,12 @@
 
 	// TODO: Use instance count.
 
-	finalize(context->hSession,context);
-	lib3270_free(context);
+	context->state = 2;
+
+	if(context->ssl) {
+		SSL_free(context->ssl);
+		context->ssl = NULL;
+	}
  
  }
 

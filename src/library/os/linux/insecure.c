@@ -197,6 +197,7 @@
 	Context *context = lib3270_new(Context);
 	memset(context,0,sizeof(Context));
 
+	context->parent.name = "online/insecure";
 	context->parent.disconnect = (void *) disconnect;
 	context->parent.finalize = (void *) finalize;
 	context->parent.except = (void *) enable_exception;

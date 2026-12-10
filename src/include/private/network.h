@@ -43,6 +43,8 @@
 
  typedef struct _lib3270_net_context {
 
+	const char *name;
+	
 	/// @brief Disconnect context, doesnt cleanup.
 	int (*disconnect)(H3270 *hSession, struct _lib3270_net_context *context);
 

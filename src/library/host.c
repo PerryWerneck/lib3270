@@ -169,6 +169,8 @@ static int finalize(H3270 *hSession, struct _lib3270_net_context *context) {
 
 LIB3270_INTERNAL void set_network_context(H3270 *hSession, LIB3270_NET_CONTEXT *context) {
 
+	debug("%s: Network context changes from %p to %p",__FUNCTION__,hSession->connection.context,context);
+	
 	if(hSession->connection.context) {
 		hSession->connection.context->finalize(hSession,hSession->connection.context);
 	}

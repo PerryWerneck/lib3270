@@ -213,7 +213,11 @@ static const char * to_ld(const LIB3270_CHARSET_CONTEXT *context, unsigned short
 static const char * program_message(const LIB3270_MESSAGE id) {
 
 	static const char *messages[] = {
+#ifdef DEBUG
+		"Ready/Debug",		
+#else
 		"",		
+#endif
 		N_( "❌ System" ),
 		N_( "❌ Wait" ),
 		N_( "❌ Connected" ),

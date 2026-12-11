@@ -41,7 +41,6 @@
 #include <lib3270/actions.h>
 #include <lib3270/toggle.h>
 
-#include <errno.h>
 #include <stdlib.h>
 #include <private/3270ds.h>
 #include <private/screen.h>
@@ -59,10 +58,8 @@
 #include <private/status.h>
 #include "telnetc.h"
 #include <private/trace.h>
-#include <private/util.h>
-#include "widec.h"
 #include "screenc.h"
-
+#include <lib3270/memory.h>
 
 
 // Statics

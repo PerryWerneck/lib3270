@@ -19,7 +19,6 @@
 
 #pragma once
 #include <lib3270/defs.h>
-#include <lib3270.h>
 
 #ifdef __cplusplus
 extern "C" {

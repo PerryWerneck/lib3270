@@ -64,6 +64,7 @@
 #include "screenc.h"
 
 
+
 // Statics
 static void update_formatted(H3270 *session);
 static void set_formatted(H3270 *hSession, int state);
@@ -2098,8 +2099,6 @@ ctlr_add_cs(H3270 *hSession, int baddr, unsigned char cs) {
 void ctlr_add_gr(H3270 *hSession, int baddr, unsigned char gr) {
 	if (hSession->ea_buf[baddr].gr != gr) {
 		hSession->ea_buf[baddr].gr = gr;
-//		if (gr & GR_BLINK)
-//			blink_start();
 		ONE_CHANGED(hSession,baddr);
 	}
 }

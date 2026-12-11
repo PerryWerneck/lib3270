@@ -64,18 +64,6 @@ static void status_connect(H3270 *session, int ignored, void *dunno);
 static void status_3270_mode(H3270 *session, int ignored, void *dunno);
 static unsigned short color_from_fa(H3270 *hSession, unsigned char fa);
 
-// LIB3270_EXPORT LIB3270_ATTR lib3270_get_attribute_at_address(H3270 *hSession, unsigned int baddr) {
-// 	if(check_online_session(hSession))
-// 		return (LIB3270_ATTR) -1;
-
-// 	if(!hSession->text ||baddr > (hSession->view.rows*hSession->view.cols)) {
-// 		errno = EOVERFLOW;
-// 		return (LIB3270_ATTR) -1;
-// 	}
-
-// 	return hSession->text[baddr].attr;
-// }
-
 LIB3270_EXPORT int lib3270_is_selected(H3270 *hSession, unsigned int baddr) {
 	FAIL_IF_NOT_ONLINE(hSession);
 

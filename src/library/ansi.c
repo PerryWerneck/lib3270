@@ -33,6 +33,7 @@
 #include <private/session.h>
 #include <lib3270/toggle.h>
 #include <lib3270/memory.h>
+#include <private/screen.h>
 
 #if defined(X3270_ANSI) /*[*/
 

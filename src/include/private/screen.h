@@ -22,6 +22,11 @@
 #include <lib3270/screen.h>
 #include <lib3270.h>
 
+#define GR_BLINK		0x01
+#define GR_REVERSE		0x02
+#define GR_UNDERLINE	0x04
+#define GR_INTENSIFY	0x08
+
 typedef struct _lib3270_charset_context LIB3270_CHARSET_CONTEXT;
 
 typedef struct _lib3270_charset {

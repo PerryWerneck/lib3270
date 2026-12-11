@@ -183,6 +183,13 @@ int lib3270_set_model(H3270 *hSession, const char *model_name) {
 
 int lib3270_set_model_number(H3270 *hSession, unsigned int model_number) {
 
+	//
+	// TODO: Handle model number 6:
+	//
+	// Uses IBM-DYNAMIC as model type
+	// sets screen size to 62x160 using oversize
+	//
+
 	if(hSession->connection.state != LIB3270_NOT_CONNECTED)
 		return errno = EISCONN;
 

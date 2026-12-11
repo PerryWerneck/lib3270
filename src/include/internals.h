@@ -116,10 +116,6 @@ LIB3270_INTERNAL Boolean		dbcs;
 /// @brief Naming convention for private actions.
 #define PA_PFX	"PA-"
 
-#define GR_BLINK		0x01
-#define GR_REVERSE		0x02
-#define GR_UNDERLINE	0x04
-#define GR_INTENSIFY	0x08
 
 #define CS_MASK			0x03	///< @brief mask for specific character sets */
 #define CS_BASE			0x00	///< @brief base character set (X'00') */
@@ -174,49 +170,8 @@ LIB3270_INTERNAL struct _ansictl {
 
 
 
-/**
- *
- * @brief Timeout control structure.
- *
- */ /*
-typedef struct timeout {
-	LIB3270_LINKED_LIST_HEAD
-
-	unsigned char in_play;
-
-#if defined(_WIN32)
-	unsigned long long ts;
-#else
-	struct timeval tv;
-#endif
-
-	int (*proc)(H3270 *session, void *userdata);
-
-} timeout_t;
-
-*/
-
-/**
- *
- * @brief I/O events.
- *
- */ /*
- ypedef struct _input_t {
-	LIB3270_LINKED_LIST_HEAD
-
-	unsigned char	  enabled;
-	int 			  fd;
-	LIB3270_IO_FLAG	  flag;
-
-	void (*call)(H3270 *, int, LIB3270_IO_FLAG, void *);
-
-} input_t;
-*/
-
-
 struct lib3270_state_callback {
 	LIB3270_LINKED_LIST_HEAD
-
 	void (*func)(H3270 *, int, void *);							/**< @brief Function to call */
 };
 

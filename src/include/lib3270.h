@@ -747,32 +747,6 @@ LIB3270_EXPORT char * lib3270_chug(char *str);
 
 LIB3270_EXPORT char * lib3270_strip(char *str);
 
-/**
- * Get library version.
- *
- * @return Version of active library as string.
- *
- */
-LIB3270_EXPORT const char * lib3270_get_version(void);
-
-/**
- * Get source code revision.
- *
- * @return The revision of the current source code.
- *
- */
-LIB3270_EXPORT const char * lib3270_get_rpq_revision(void);
-
-/**
- * @brief Test if the revision is valid.
- *
- * @param revision Revision number to check.
- *
- * @return 0 if the supplied revision is valid to the current library.
- *
- */
-LIB3270_EXPORT int lib3270_check_revision(const char *revision);
-
 
 LIB3270_EXPORT char * lib3270_vsprintf(const char *fmt, va_list args);
 LIB3270_EXPORT char * lib3270_strdup_printf(const char *fmt, ...);

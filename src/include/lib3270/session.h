@@ -114,8 +114,5 @@ LIB3270_EXPORT int lib3270_session_disconnect(H3270 *hSession);
 LIB3270_EXPORT void lib3270_session_set_id(H3270 *hSession, char id);
 LIB3270_EXPORT char lib3270_session_get_id(H3270 *hSession);
 
-#ifdef __cplusplus
-}
-#endif
 
 

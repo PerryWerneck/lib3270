@@ -24,6 +24,7 @@
  #include <lib3270/popup.h>
  #include <lib3270/session.h>
  #include <lib3270/callbacks.h>
+ #include <lib3270/version.h>
  #include <glib.h>
  #include <glib-object.h>
  #include <lib3270/glib.h>

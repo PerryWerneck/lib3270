@@ -50,6 +50,8 @@ typedef struct _lib3270_session_callbacks {
 
 	// Actions
 	void (*key_aid)(H3270 *hSession, unsigned char aid_code);
+	int	 (*action)(H3270 *hSession, const char *name);
+	void (*ring_bell)(H3270 *hSession, int id);
 
 	// TODO: Check if this are still necessary
 	void (*display)(H3270 *session);
@@ -79,11 +81,8 @@ typedef struct _lib3270_session_callbacks {
 
 	int  (*popup)(H3270 *hSession, const LIB3270_POPUP *popup, unsigned char wait);
 
-	int	 (*action)(H3270 *hSession, const char *name);
-
 	void (*word_selected)(H3270 *hSession, int start, int end);
 
-	void (*ring_bell)(H3270 *hSession, int id);
 
 	/// @brief Check for policy by name
 	/// @return 0 if the policy is allowed, non zero if the policy is denied.

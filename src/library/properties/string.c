@@ -37,6 +37,7 @@
 #include <lib3270/memory.h>
 #include <lib3270/session.h>
 #include <lib3270/host.h>
+#include <lib3270/version.h>
 
 #include <uriparser/Uri.h>
 

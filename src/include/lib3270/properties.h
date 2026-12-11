@@ -214,6 +214,7 @@ LIB3270_EXPORT const LIB3270_STRING_PROPERTY * lib3270_get_string_properties_lis
  LIB3270_EXPORT const char * lib3270_get_termtype(const H3270 *hSession);
  LIB3270_EXPORT const char * lib3270_get_termname(const H3270 *hSession);
 
+ 
  typedef enum _lib3270_msg_type {
 	LIB3270_CHARSET_ANSI,
 	LIB3270_CHARSET_UTF8,

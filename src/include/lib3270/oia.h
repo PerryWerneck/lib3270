@@ -28,9 +28,7 @@ extern "C" {
 ///
 /// Identifiers for the independent status indicators maintained by the
 /// emulation, separate from LIB3270_MESSAGE, which represents the text in
-/// the OIA input-inhibited field. Status updates are delivered by
-/// LIB3270_CALLBACKS::update_oia; the on argument is nonzero when the
-/// corresponding indicator is active.
+/// the OIA input-inhibited field.
 ///
 /// The names preserve the traditional x3270/3270 status-line terminology.
 /// Applications should use these identifiers as stable API keys, not assume

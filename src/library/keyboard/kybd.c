@@ -41,7 +41,6 @@ struct ta;
 #include <internals.h>
 #include <lib3270/memory.h>
 #include <lib3270/trace.h>
-#include <lib3270/selection.h>
 #include <private/log.h>
 #include <lib3270/toggle.h>
 #include <private/ctlr.h>
@@ -55,7 +54,6 @@ struct ta;
 #define XK_APL
 #endif /*]*/
 
-#include <fcntl.h>
 #include <private/3270ds.h>
 
 #include <private/ansi.h>
@@ -64,7 +62,6 @@ struct ta;
 #include <private/host.h>
 #include "kybdc.h"
 #include <private/popup.h>
-#include "screenc.h"
 #include <private/screen.h>
 #include <private/status.h>
 #include <private/session.h>
@@ -73,9 +70,6 @@ struct ta;
 #include <private/trace.h>
 #include <private/pointer.h>
 #include <private/util.h>
-#if defined(X3270_DBCS) /*[*/
-#include "widec.h"
-#endif /*]*/
 
 #include <lib3270/actions.h>
 

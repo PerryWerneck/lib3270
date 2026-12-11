@@ -51,6 +51,7 @@
  #include <glib-object.h>
  #include <lib3270/glib.h>
  #include <lib3270/memory.h>
+ #include <lib3270/version.h>
  #include <private/intl.h>
 
  #ifdef HAVE_POLKIT

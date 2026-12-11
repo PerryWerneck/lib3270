@@ -20,40 +20,9 @@
  #pragma once
  #include <lib3270/defs.h>
  #include <private/session.h>
-
-  /**
-  * @brief Pointer modes.
-  *
-  * Pointer modes set by library; an application can use it
-  * as a hint to change the mouse pointer based on connection status.
-  *
-  */
- typedef enum _LIB3270_POINTER {
-
-	// Cursor state
-	LIB3270_POINTER_UNLOCKED,				///< @brief Ready for user actions
-	LIB3270_POINTER_WAITING,				///< @brief Waiting for host
-	LIB3270_POINTER_LOCKED,					///< @brief Locked, can't receive user actions
-
-	// Other cursor states
-	LIB3270_POINTER_PROTECTED,
-	LIB3270_POINTER_MOVE_SELECTION,
-	LIB3270_POINTER_SELECTION_TOP_LEFT,
-	LIB3270_POINTER_SELECTION_TOP_RIGHT,
-	LIB3270_POINTER_SELECTION_TOP,
-	LIB3270_POINTER_SELECTION_BOTTOM_LEFT,
-	LIB3270_POINTER_SELECTION_BOTTOM_RIGHT,
-	LIB3270_POINTER_SELECTION_BOTTOM,
-	LIB3270_POINTER_SELECTION_LEFT,
-	LIB3270_POINTER_SELECTION_RIGHT,
-	LIB3270_POINTER_QUESTION,
-
-	LIB3270_POINTER_COUNT
-
- } LIB3270_POINTER;
-
-
-
+ #include <lib3270/pointer.h>
+ #include <lib3270/callbacks.h>
+ 
   __attribute__((always_inline)) inline void pointer_locked(H3270 *hSession) {
 	hSession->cbk.pointer_mode(hSession,LIB3270_POINTER_LOCKED);
  }

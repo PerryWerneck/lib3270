@@ -32,7 +32,7 @@
 #include <errno.h>
 #include <lib3270/defs.h>
 #include <lib3270/contents.h>
-#include <lib3270/pointer.h>
+#include <lib3270/cursor.h>
 
 #ifdef _WIN32
 	#include <winsock2.h>
@@ -894,7 +894,6 @@ LIB3270_EXPORT int lib3270_set_color_type(H3270 *hSession, unsigned int colortyp
 LIB3270_EXPORT unsigned int lib3270_get_color_type(const H3270 *hSession);
 
 LIB3270_EXPORT int lib3270_host_set_type_by_name(H3270 *hSession, const char *name);
-LIB3270_EXPORT LIB3270_POINTER lib3270_get_pointer(H3270 *hSession, int baddr);
 
 /**
  * @brief Run background task.

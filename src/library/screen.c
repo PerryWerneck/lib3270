@@ -46,6 +46,7 @@
 #include <private/charset.h>
 #include <lib3270/screen.h>
 #include <lib3270/colors.h>
+#include <private/pointer.h>
 
 #if defined(_WIN32)
 #include <windows.h>

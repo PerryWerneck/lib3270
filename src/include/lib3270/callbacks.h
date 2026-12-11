@@ -24,7 +24,7 @@
 #include <lib3270/toggle.h>
 #include <lib3270/ssl.h>
 #include <lib3270/colors.h>
-#include <private/pointer.h>
+#include <lib3270/pointer.h>
 
 #ifdef __cplusplus
 extern "C" {

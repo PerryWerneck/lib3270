@@ -58,6 +58,7 @@
 #include <lib3270/keyboard.h>
 #include <lib3270/memory.h>
 #include <private/network.h>
+#include <private/pointer.h>
 
 //
 // @brief Called from timer to attempt an automatic reconnection.

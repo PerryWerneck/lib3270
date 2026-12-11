@@ -403,12 +403,12 @@ LIB3270_EXPORT int lib3270_ft_start(H3270 *hSession) {
 	         (ft->flags & LIB3270_FT_OPTION_APPEND)	? " APPEND"	: ""
 	        );
 
-	debug("tso=%s",lib3270_is_tso(hSession) ? "yes" : "No");
+	debug("tso=%s",lib3270_host_is_tso(hSession) ? "yes" : "No");
 
 	if(!(ft->flags & LIB3270_FT_OPTION_RECEIVE)) {
 		// Sending file
 
-		if(lib3270_is_tso(hSession)) {
+		if(lib3270_host_is_tso(hSession)) {
 			// TSO Host
 			if(recfm > 0) {
 				snconcat(op,4096," RECFM(%c)",rec[recfm-1]);
@@ -447,7 +447,7 @@ LIB3270_EXPORT int lib3270_ft_start(H3270 *hSession) {
 	         ft->remote );
 
 	if(*op) {
-		if(lib3270_is_tso(hSession))
+		if(lib3270_host_is_tso(hSession))
 			snconcat(buffer,4095," %s",op+1);
 		else
 			snconcat(buffer,4095," (%s",op+1);

@@ -940,30 +940,6 @@ LIB3270_EXPORT LIB3270_POINTER lib3270_get_pointer(H3270 *hSession, int baddr);
 LIB3270_EXPORT int lib3270_run_task(H3270 *hSession, const char *name, int(*callback)(H3270 *h, void *), void *parm);
 
 /**
- * @brief The host is TSO?
- *
- * @param hSession	Session Handle
- *
- * @return Non zero if the host is TSO.
- *
- */
-LIB3270_EXPORT int lib3270_is_tso(const H3270 *hSession);
-
-LIB3270_EXPORT int lib3270_set_tso(H3270 *hSession, int on);
-
-/**
- * @brief Host is AS400 (Prefix every PF with PA1).
- *
- * @param hSession	Session Handle
- *
- * @return Non zero if the host is AS400.
- *
- */
-LIB3270_EXPORT int lib3270_is_as400(const H3270 *hSession);
-
-LIB3270_EXPORT int lib3270_set_as400(H3270 *hSession, int on);
-
-/**
  * @brief Build filename on application data dir.
  *
  * @return Full path for the file (release it with lib3270_free).
@@ -988,9 +964,6 @@ LIB3270_EXPORT char * lib3270_build_config_filename(const char *str, ...) LIB327
  *
  */
 LIB3270_EXPORT char * lib3270_build_filename(const char *str, ...) LIB3270_GNUC_NULL_TERMINATED;
-
-LIB3270_EXPORT void lib3270_set_session_id(H3270 *hSession, char id);
-LIB3270_EXPORT char lib3270_get_session_id(H3270 *hSession);
 
 /**
  * @brief Wait for string at screen.

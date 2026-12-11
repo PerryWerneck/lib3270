@@ -65,6 +65,19 @@ LIB3270_EXPORT LIB3270_HOST_TYPE lib3270_host_parse_type(const char *name);
 
 LIB3270_EXPORT const LIB3270_HOST_TYPE_ENTRY * lib3270_host_get_options(void);
 
+/// @brief The host is TSO?
+/// @param hSession	Session Handle
+/// @return Non zero if the host is TSO.
+LIB3270_EXPORT int lib3270_host_is_tso(const H3270 *hSession);
+
+LIB3270_EXPORT int lib3270_host_set_tso(H3270 *hSession, int on);
+
+/// @brief Host is AS400 (Prefix every PF with PA1).
+/// @param hSession	Session Handle
+/// @return Non zero if the host is AS400.
+LIB3270_EXPORT int lib3270_host_is_as400(const H3270 *hSession);
+
+LIB3270_EXPORT int lib3270_host_set_as400(H3270 *hSession, int on);
 
 #ifdef __cplusplus
 }

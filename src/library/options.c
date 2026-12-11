@@ -121,11 +121,11 @@ LIB3270_EXPORT const LIB3270_HOST_TYPE_ENTRY * lib3270_host_get_options(void) {
 	return host_type;
 }
 
-LIB3270_EXPORT int lib3270_is_tso(const H3270 *hSession) {
+LIB3270_EXPORT int lib3270_host_is_tso(const H3270 *hSession) {
 	return (hSession->host_type & LIB3270_HOST_TSO) != 0;
 }
 
-LIB3270_EXPORT int lib3270_set_tso(H3270 *hSession, int on) {
+LIB3270_EXPORT int lib3270_host_set_tso(H3270 *hSession, int on) {
 	FAIL_IF_ONLINE(hSession);
 
 	if(on)
@@ -136,11 +136,11 @@ LIB3270_EXPORT int lib3270_set_tso(H3270 *hSession, int on) {
 	return 0;
 }
 
-LIB3270_EXPORT int lib3270_is_as400(const H3270 *hSession) {
+LIB3270_EXPORT int lib3270_host_is_as400(const H3270 *hSession) {
 	return (hSession->host_type & LIB3270_HOST_AS400) != 0;
 }
 
-LIB3270_EXPORT int lib3270_set_as400(H3270 *hSession, int on) {
+LIB3270_EXPORT int lib3270_host_set_as400(H3270 *hSession, int on) {
 	FAIL_IF_ONLINE(hSession);
 
 	if(on)

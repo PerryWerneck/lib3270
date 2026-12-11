@@ -279,34 +279,35 @@ void lib3270_session_reset_callbacks(H3270 *hSession) {
 	#pragma GCC diagnostic push
 	#pragma GCC diagnostic ignored "-Wincompatible-pointer-types"
 
-	hSession->cbk.update_viewsize		= nop_void;
-	hSession->cbk.update_connect		= nop_void;
-	hSession->cbk.update_model			= nop_void;
-	hSession->cbk.update_toggle			= nop_void;
-	hSession->cbk.screen_update			= nop_void;
-	hSession->cbk.cursor_move			= nop_void;
-	hSession->cbk.set_selection 		= nop_void;
-	hSession->cbk.ctlr_done				= nop_void;
-	hSession->cbk.changed				= nop_void;
-	hSession->cbk.screen_erase			= screen_disp;
-	hSession->cbk.update_oia			= nop_void;
-	hSession->cbk.update_selection		= update_selection;
-	hSession->cbk.pointer_mode 			= nop_void;
-	hSession->cbk.update_ssl			= nop_void;
-	hSession->cbk.display				= screen_disp;
-	hSession->cbk.set_width				= nop_void;
+	hSession->cbk.update_viewsize			= nop_void;
+	hSession->cbk.update_connect			= nop_void;
+	hSession->cbk.update_model				= nop_void;
+	hSession->cbk.update_toggle				= nop_void;
+	hSession->cbk.screen_update				= nop_void;
+	hSession->cbk.cursor_move				= nop_void;
+	hSession->cbk.set_selection 			= nop_void;
+	hSession->cbk.ctlr_done					= nop_void;
+	hSession->cbk.changed					= nop_void;
+	hSession->cbk.screen_erase				= screen_disp;
+	hSession->cbk.update_oia				= nop_void;
+	hSession->cbk.update_selection			= update_selection;
+	hSession->cbk.pointer_mode 				= nop_void;
+	hSession->cbk.update_ssl				= nop_void;
+	hSession->cbk.display					= screen_disp;
+	hSession->cbk.set_width					= nop_void;
 	hSession->cbk.program_message_update	= nop_void;
-	hSession->cbk.autostart				= nop_void;
-	hSession->cbk.set_timer				= nop_void;
-	hSession->cbk.print					= print;
-	hSession->cbk.save					= save;
-	hSession->cbk.load					= load;
-	hSession->cbk.update_luname			= nop_void;
-	hSession->cbk.update_url			= nop_void;
-	hSession->cbk.action				= default_action;
-	hSession->cbk.word_selected			= nop_void;
-	hSession->cbk.reconnect_allowed		= reconnect_allowed;
-	hSession->cbk.check_policy			= check_policy;
+	hSession->cbk.key_aid					= nop_void;
+	hSession->cbk.autostart					= nop_void;
+	hSession->cbk.set_timer					= nop_void;
+	hSession->cbk.print						= print;
+	hSession->cbk.save						= save;
+	hSession->cbk.load						= load;
+	hSession->cbk.update_luname				= nop_void;
+	hSession->cbk.update_url				= nop_void;
+	hSession->cbk.action					= default_action;
+	hSession->cbk.word_selected				= nop_void;
+	hSession->cbk.reconnect_allowed			= reconnect_allowed;
+	hSession->cbk.check_policy			=	 check_policy;
 
 	#pragma GCC diagnostic pop
 

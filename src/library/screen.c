@@ -46,6 +46,7 @@
 #include <private/charset.h>
 #include <lib3270/screen.h>
 #include <lib3270/colors.h>
+#include <lib3270/oia.h>
 #include <private/pointer.h>
 
 #if defined(_WIN32)
@@ -589,13 +590,13 @@ LIB3270_EXPORT int lib3270_cursor_set_position(H3270 *hSession, unsigned int row
 /**
  * @brief Status line stuff.
  */
-void set_status(H3270 *session, LIB3270_FLAG id, Boolean on) {
+void set_status(H3270 *session, LIB3270_OIA_STATUS id, Boolean on) {
 	session->oia.flag[id] = (on != 0);
 	session->cbk.update_oia(session,id,session->oia.flag[id]);
 }
 
 void status_ctlr_done(H3270 *session) {
-	set_status(session,LIB3270_FLAG_UNDERA,True);
+	set_status(session,LIB3270_OIA_STATUS_CONTROL_UNIT,True);
 	session->cbk.ctlr_done(session);
 }
 
@@ -640,29 +641,11 @@ void status_reset(H3270 *session) {
 
 }
 
-/**
- * @brief Query the updated terminal status.
- *
- * @return status-code.
- *
- * @see LIB3270_MESSAGE
- */
 LIB3270_EXPORT LIB3270_MESSAGE lib3270_get_program_message(const H3270 *hSession) {
 	debug("OIA Status=%d",hSession->oia.status);
 	return hSession->oia.status;
 }
 
-/**
- * Check if the terminal is ready for commands.
- *
- * @param h	Session handle.
- *
- * @return 0 if the terminal is ready (no message, keyboard unlocked), LIB3270_MESSAGE if not
- *
- * @retval LIB3270_MESSAGE_KYBDLOCK	Keyboard is locked.
- * @retval LIB3270_MESSAGE_NONE		Terminal is ready.
- *
- */
 LIB3270_EXPORT LIB3270_MESSAGE lib3270_get_lock_status(const H3270 *hSession) {
 	if(hSession->kybdlock)
 		return LIB3270_MESSAGE_KYBDLOCK;
@@ -708,7 +691,7 @@ void message_changed(H3270 *hSession, LIB3270_MESSAGE id) {
 }
 
 void status_twait(H3270 *session) {
-	set_status(session,LIB3270_FLAG_UNDERA,False);
+	set_status(session,LIB3270_OIA_STATUS_CONTROL_UNIT,False);
 	message_changed(session,LIB3270_MESSAGE_TWAIT);
 }
 
@@ -731,7 +714,7 @@ static void status_connect(H3270 *hSession, int connected, void GNUC_UNUSED(*dun
 	ctlr_erase(hSession,1);
 
 	if (connected) {
-		set_status(hSession,LIB3270_FLAG_BOXSOLID,IN_3270 && !IN_SSCP);
+		set_status(hSession,LIB3270_OIA_STATUS_APP_SESSION,IN_3270 && !IN_SSCP);
 
 		if (hSession->kybdlock & KL_AWAITING_FIRST)
 			id = LIB3270_MESSAGE_AWAITING_FIRST;
@@ -739,7 +722,7 @@ static void status_connect(H3270 *hSession, int connected, void GNUC_UNUSED(*dun
 			id = LIB3270_MESSAGE_CONNECTED;
 
 	} else {
-		set_status(hSession,LIB3270_FLAG_BOXSOLID,False);
+		set_status(hSession,LIB3270_OIA_STATUS_APP_SESSION,False);
 		id = LIB3270_MESSAGE_DISCONNECTED;
 	}
 
@@ -751,8 +734,8 @@ static void status_3270_mode(H3270 *hSession, int GNUC_UNUSED(ignored), void GNU
 	Boolean oia_boxsolid = (IN_3270 && !IN_SSCP);
 
 	if(oia_boxsolid)
-		set_status(hSession,LIB3270_FLAG_UNDERA,True);
-	set_status(hSession,LIB3270_FLAG_BOXSOLID,oia_boxsolid);
+		set_status(hSession,LIB3270_OIA_STATUS_CONTROL_UNIT,True);
+	set_status(hSession,LIB3270_OIA_STATUS_APP_SESSION,oia_boxsolid);
 
 }
 

@@ -23,8 +23,8 @@
 #include <lib3270/popup.h>
 #include <lib3270/toggle.h>
 #include <lib3270/ssl.h>
-#include <lib3270/colors.h>
 #include <lib3270/pointer.h>
+#include <lib3270/oia.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -36,7 +36,7 @@ typedef struct _lib3270_session_callbacks {
 	void (*screen_update)(H3270 *session, const lib3270_screen_contents *out);
 	void (*screen_erase)(H3270 *session);
 
-	// States
+	// OIA
 	void (*program_message_update)(H3270 *session, LIB3270_MESSAGE id, const char *message);
 
 	// Cursor
@@ -45,13 +45,16 @@ typedef struct _lib3270_session_callbacks {
 	// Pointer
 	void (*pointer_mode)(H3270 *session, LIB3270_POINTER id);
 
+	// Actions
+	void (*key_aid)(H3270 *hSession, unsigned char aid_code);
+
 	// TODO: Check if this are still necessary
 	void (*display)(H3270 *session);
 	void (*set_width)(H3270 *session, int width);
 	void (*update_viewsize)(H3270 *session, unsigned short rows, unsigned short cols);
 	void (*update)(H3270 *session, int baddr, unsigned short ebc, const char *asc, unsigned short attr, unsigned char cursor);
 	void (*changed)(H3270 *session, int offset, int len);
-	void (*update_oia)(H3270 *session, LIB3270_FLAG id, unsigned char on);
+	void (*update_oia)(H3270 *session, LIB3270_OIA_STATUS id, unsigned char on);
 	void (*update_toggle)(H3270 *session, LIB3270_TOGGLE_ID ix, unsigned char value, LIB3270_TOGGLE_TYPE reason, const char *name);
 	void (*update_luname)(H3270 *session, const char *name);
 	void (*update_connect)(H3270 *session, unsigned char connected);

@@ -20,6 +20,7 @@
 #pragma once
 
 #include <lib3270/screen.h>
+#include <lib3270/oia.h>
 #include <lib3270.h>
 
 #define GR_BLINK		0x01

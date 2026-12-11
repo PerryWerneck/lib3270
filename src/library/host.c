@@ -45,10 +45,10 @@
 #include <private/host.h>
 #include <private/status.h>
 #include <private/popup.h>
-#include "telnetc.h"
+//#include "telnetc.h"
 #include <private/trace.h>
-#include <private/util.h>
-#include "screenc.h"
+//#include <private/util.h>
+//#include "screenc.h"
 
 #include <errno.h>
 #include <lib3270/properties.h>
@@ -57,6 +57,7 @@
 #include <lib3270/toggle.h>
 #include <lib3270/keyboard.h>
 #include <lib3270/memory.h>
+#include <lib3270/oia.h>
 #include <private/network.h>
 #include <private/pointer.h>
 
@@ -246,7 +247,7 @@ int connection_close(H3270 *hSession, int failed) {
 			hSession->starting	= 0;
 			hSession->ever_3270 = 0;
 		
-			set_status(hSession,LIB3270_FLAG_UNDERA,False);
+			set_status(hSession,LIB3270_OIA_STATUS_CONTROL_UNIT,False);
 			notify_new_state(hSession,LIB3270_STATE_CONNECT, False);
 			message_changed(hSession,LIB3270_MESSAGE_DISCONNECTED);
 
@@ -430,17 +431,17 @@ LIB3270_EXPORT int lib3270_host_set_url(H3270 *hSession, const char *url) {
 }
 
 LIB3270_EXPORT int lib3270_has_active_script(const H3270 *h) {
-	return (h->oia.flag[LIB3270_FLAG_SCRIPT] != 0);
+	return (h->oia.flag[LIB3270_OIA_STATUS_SCRIPT] != 0);
 }
 
 LIB3270_EXPORT int lib3270_get_typeahead(const H3270 *h) {
-	return (h->oia.flag[LIB3270_FLAG_TYPEAHEAD] != 0);
+	return (h->oia.flag[LIB3270_OIA_STATUS_TYPEAHEAD] != 0);
 }
 
-LIB3270_EXPORT int lib3270_get_undera(const H3270 *h) {
-	return (h->oia.flag[LIB3270_FLAG_UNDERA] != 0);
+LIB3270_EXPORT int lib3270_oia_get_control_unit_status(const H3270 *h) {
+	return (h->oia.flag[LIB3270_OIA_STATUS_CONTROL_UNIT] != 0);
 }
 
-LIB3270_EXPORT int lib3270_get_oia_box_solid(const H3270 *h) {
-	return (h->oia.flag[LIB3270_FLAG_BOXSOLID] != 0);
+LIB3270_EXPORT int lib3270_oia_get_app_session(const H3270 *h) {
+	return (h->oia.flag[LIB3270_OIA_STATUS_APP_SESSION] != 0);
 }

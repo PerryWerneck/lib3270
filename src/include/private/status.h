@@ -26,8 +26,8 @@ LIB3270_INTERNAL void 		status_reset(H3270 *session);
 LIB3270_INTERNAL void 		status_twait(H3270 *session);
 
 LIB3270_INTERNAL void 		message_changed(H3270 *session, LIB3270_MESSAGE id);
-LIB3270_INTERNAL void 		set_status(H3270 *session, LIB3270_FLAG id, Boolean on);
+LIB3270_INTERNAL void 		set_status(H3270 *session, LIB3270_OIA_STATUS id, Boolean on);
 
 
-#define status_typeahead(h,on)	set_status(h,LIB3270_FLAG_TYPEAHEAD,on)
+#define status_typeahead(h,on)	set_status(h,LIB3270_OIA_STATUS_TYPEAHEAD,on)
 

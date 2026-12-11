@@ -23,6 +23,7 @@
  #include <lib3270.h>
  #include <lib3270/toggle.h>
  #include <lib3270/ssl.h>
+ #include <lib3270/oia.h>
  #include <glib-object.h>
 
  G_BEGIN_DECLS

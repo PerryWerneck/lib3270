@@ -405,13 +405,10 @@ void operator_error(H3270 *hSession, int error_type) {
 	}
 }
 
-/**
- * @brief Handle an AID (Attention IDentifier) key.
- *
- * This is the common stuff that gets executed for all AID keys (PFs, PAs, Clear and etc).
- *
- */
+/// @brief Handle an AID (Attention IDentifier) key.
+/// This is the common stuff that gets executed for all AID keys (PFs, PAs, Clear and etc).
 static void key_AID(H3270 *hSession, unsigned char aid_code) {
+
 #if defined(X3270_ANSI) /*[*/
 	if (IN_ANSI) {
 		register unsigned i;
@@ -436,9 +433,7 @@ static void key_AID(H3270 *hSession, unsigned char aid_code) {
 	}
 #endif /*]*/
 
-#if defined(X3270_PLUGIN) /*[*/
-	plugin_aid(aid_code);
-#endif /*]*/
+	hSession->cbk.key_aid(hSession,aid_code);
 
 	debug("IN_SSCP: %d cursor_addr: %d",IN_SSCP,hSession->cursor_addr);
 

@@ -219,7 +219,7 @@
 
 	struct {
 		LIB3270_MESSAGE		  status;
-		unsigned char		  flag[LIB3270_FLAG_COUNT];
+		unsigned char		  flag[LIB3270_OIA_STATUS_COUNT];
 	} oia;
 
 	// Misc

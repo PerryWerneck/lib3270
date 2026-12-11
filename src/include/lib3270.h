@@ -80,61 +80,6 @@ typedef enum _lib3270_direction {
 } LIB3270_DIRECTION;
 
 /**
- * @brief OIA Status indicators.
- *
- */
-typedef enum _lib3270_flag {
-	LIB3270_FLAG_BOXSOLID,	/**< @brief System available */
-	LIB3270_FLAG_UNDERA,	/**< @brief Control Unit STATUS */
-	LIB3270_FLAG_TYPEAHEAD,
-	LIB3270_FLAG_PRINTER,	/**< @brief Printer session status */
-	LIB3270_FLAG_REVERSE,
-	LIB3270_FLAG_SCRIPT,	/**< @brief Script status */
-
-	LIB3270_FLAG_COUNT
-
-} LIB3270_FLAG;
-
-
-/**
- * @brief 3270 OIA program messages.
- *
- * Text for the input-inhibited field of the Operator Information Area
- * (the 3270 status line). The terminal shows an X plus the reason the
- * keyboard will not accept input. The names follow the TN3270 status-line
- * indicators: X SYSTEM, the clock (X Wait), X -f, and the protected,
- * numeric, and overflow operator errors.
- *
- * lib3270_get_program_message_as_string() returns the text for each value.
- * LIB3270_MESSAGE_USER and any greater value are reserved for the application.
- *
- * @see lib3270_get_program_message
- * @see lib3270_get_program_message_as_string
- * @see lib3270_get_lock_status
- */
-typedef enum _LIB3270_MESSAGE {
-	LIB3270_MESSAGE_NONE,				///< @brief No message. The terminal is ready for input.
-	LIB3270_MESSAGE_SYSWAIT,			///< @brief "X System". The host left the keyboard disabled: a Write arrived without the WCC keyboard-restore bit while a terminal wait was pending.
-	LIB3270_MESSAGE_TWAIT,				///< @brief "X Wait" (clock). Terminal wait after an AID key (Enter, Clear, PA, or PF); the host has yet to answer.
-	LIB3270_MESSAGE_CONNECTED,			///< @brief "X Connected". The session is connected to the host.
-	LIB3270_MESSAGE_DISCONNECTED,		///< @brief "X Not Connected". There is no host session.
-	LIB3270_MESSAGE_AWAITING_FIRST,		///< @brief "X". Connected, with the keyboard locked until the first host output or a WCC keyboard restore.
-	LIB3270_MESSAGE_MINUS,				///< @brief "X -f". The requested function is unavailable (minus function), such as a PF or PA key in SSCP-LU mode. Reset clears it.
-	LIB3270_MESSAGE_PROTECTED,			///< @brief "X Protected". Input was attempted in a protected field. Reset, then move to an unprotected field.
-	LIB3270_MESSAGE_NUMERIC,			///< @brief "X Numeric". A non-numeric character was entered in a numeric-only field.
-	LIB3270_MESSAGE_OVERFLOW,			///< @brief "X Overflow". The field cannot hold the character just typed or inserted.
-	LIB3270_MESSAGE_INHIBIT,			///< @brief "X Inhibit". Entry is inhibited, for example after a Query Reply is sent and until the host writes again.
-	LIB3270_MESSAGE_KYBDLOCK,			///< @brief "X". The keyboard is locked.
-
-	LIB3270_MESSAGE_X,					///< @brief "X". Deferred unlock: the host restored the keyboard and the unlock delay is still running.
-	LIB3270_MESSAGE_RESOLVING,			///< @brief "X Resolving". The host name is being resolved (DNS query in progress).
-	LIB3270_MESSAGE_CONNECTING,			///< @brief "X Connecting". The TCP connection to the host is in progress.
-
-	LIB3270_MESSAGE_USER				///< @brief First value an application may use for its own program messages.
-
-} LIB3270_MESSAGE;
-
-/**
  * @brief Connection state
  */
 typedef enum lib3270_cstate {
@@ -449,18 +394,6 @@ LIB3270_EXPORT int lib3270_save_copy(H3270 *hSession, const char *filename);
 LIB3270_EXPORT int lib3270_load(H3270 *hSession, const char *filename);
 
 /**
- * @brief Get program message.
- *
- * @see LIB3270_MESSAGE
- *
- * @param h	Session handle.
- *
- * @return Latest program message.
- *
- */
-LIB3270_EXPORT LIB3270_MESSAGE	  lib3270_get_program_message(const H3270 *h);
-
-/**
  * @brief Get the LU name associated with the session, if there is one.
  *
  * Get the name LU associated with the session; the value is
@@ -498,8 +431,6 @@ LIB3270_EXPORT int lib3270_is_unlocked(const H3270 *h);
 
 LIB3270_EXPORT int lib3270_has_active_script(const H3270 *h);
 LIB3270_EXPORT int lib3270_get_typeahead(const H3270 *h);
-LIB3270_EXPORT int lib3270_get_undera(const H3270 *h);
-LIB3270_EXPORT int lib3270_get_oia_box_solid(const H3270 *h);
 LIB3270_EXPORT int lib3270_pconnected(const H3270 *h);
 LIB3270_EXPORT int lib3270_half_connected(const H3270 *h);
 LIB3270_EXPORT int lib3270_in_neither(const H3270 *h);
@@ -511,8 +442,6 @@ LIB3270_EXPORT int lib3270_in_e(const H3270 *h);
 
 LIB3270_EXPORT int lib3270_is_ready(const H3270 *h);
 LIB3270_EXPORT int lib3270_is_secure(const H3270 *h);
-
-LIB3270_EXPORT LIB3270_MESSAGE		lib3270_get_lock_status(const H3270 *h);
 
 /**
  * @brief Wait for "N" seconds keeping main loop active.

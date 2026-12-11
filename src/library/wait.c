@@ -23,6 +23,7 @@
 #include <lib3270/trace.h>
 #include <lib3270/keyboard.h>
 #include <lib3270/memory.h>
+#include <lib3270/oia.h>
 #include "kybdc.h"
 #include <private/util.h>
 

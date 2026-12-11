@@ -497,19 +497,6 @@ LIB3270_EXPORT int lib3270_wait_for_cstate(H3270 *hSession, LIB3270_CSTATE cstat
  */
 LIB3270_EXPORT int lib3270_wait_for_connected(H3270 *hSession, int seconds);
 
-/**
- * Get lib3270's charset.
- *
- * @param h Session handle.
- *
- * @return String with current encoding.
- *
- */
-LIB3270_EXPORT const char * lib3270_get_display_charset(const H3270 *session);
-
-#define lib3270_get_charset(s) lib3270_get_display_charset(s)
-
-LIB3270_EXPORT const char * lib3270_get_default_charset(void);
 
 /**
  * @brief Get selected area.

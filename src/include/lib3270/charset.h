@@ -101,6 +101,10 @@ LIB3270_EXPORT char * lib3270_iconv_from_host(LIB3270_ICONV *conv, const char *s
 ///
 LIB3270_EXPORT char * lib3270_iconv_to_host(LIB3270_ICONV *conv, const char *str, int len);
 
+LIB3270_EXPORT const char * lib3270_get_display_charset(const H3270 *session);
+
+LIB3270_EXPORT const char * lib3270_get_default_charset(void);
+
 #ifdef __cplusplus
 }
 #endif

@@ -31,9 +31,9 @@
  #include <lib3270/toggle.h>
  #include <lib3270/session.h>
  #include <lib3270/contents.h>
- #include <lib3270/trace.h>
  #include <sys/time.h>
  #include <lib3270/callbacks.h>
+ #include <lib3270/host.h>
 
  #include <private/linkedlist.h>
  #include <private/toggle.h>

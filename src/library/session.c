@@ -453,7 +453,7 @@ H3270 * lib3270_session_new(const char *model, int gui, const char *display_char
 	ft_init(hSession);
 #endif
 
-	lib3270_session_set_url(hSession,NULL);	// Set default URL (if available).
+	lib3270_host_set_url(hSession,NULL);	// Set default URL (if available).
 
 	debug("%s finished",__FUNCTION__);
 

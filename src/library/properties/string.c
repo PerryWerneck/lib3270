@@ -31,12 +31,12 @@
 #include <string.h>
 #include <lib3270.h>
 #include <lib3270/properties.h>
-#include <lib3270/keyboard.h>
 #include <private/log.h>
 #include <lib3270/ssl.h>
 #include <lib3270/trace.h>
 #include <lib3270/memory.h>
 #include <lib3270/session.h>
+#include <lib3270/host.h>
 
 #include <uriparser/Uri.h>
 
@@ -79,8 +79,8 @@ LIB3270_EXPORT const LIB3270_STRING_PROPERTY * lib3270_get_string_properties_lis
 			.group = LIB3270_ACTION_GROUP_OFFLINE,									// Property group.
 			.icon = "network-server",												// Property icon.
 			.description = N_( "URL of the current host" ),							// Property description.
-			.get = lib3270_get_url,													// Get value.
-			.set = lib3270_session_set_url													// Set value.
+			.get = lib3270_host_get_url,													// Get value.
+			.set = lib3270_host_set_url													// Set value.
 		},
 
 		{
@@ -95,8 +95,8 @@ LIB3270_EXPORT const LIB3270_STRING_PROPERTY * lib3270_get_string_properties_lis
 			.name = "host_type_name",												// Property name.
 			.group = LIB3270_ACTION_GROUP_OFFLINE,									// Property group.
 			.description = N_( "Host type name" ),									// Property description.
-			.get = lib3270_get_host_type_name,										// Get value.
-			.set = lib3270_set_host_type_by_name									// Set value.
+			.get = lib3270_host_get_type_name,										// Get value.
+			.set = lib3270_host_set_type_by_name									// Set value.
 		},
 
 		{

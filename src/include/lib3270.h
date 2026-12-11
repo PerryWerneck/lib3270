@@ -197,26 +197,6 @@ typedef enum lib3270_field_attribute {
 } LIB3270_FIELD_ATTRIBUTE;
 
 /**
- * @brief Host types.
- *
- */
-typedef enum lib3270_host_type {
-	LIB3270_HOST_OTHER		= 0x0000,	///< @brief Other.
-	LIB3270_HOST_AS400		= 0x0001,	///< @brief AS400 host - Prefix every PF with PA1
-	LIB3270_HOST_TSO		= 0x0002,	///< @brief Host is TSO
-	LIB3270_HOST_S390		= 0x0006,	///< @brief Host is S390 (TSO included)
-} LIB3270_HOST_TYPE;
-
-#define LIB3270_HOSTTYPE_DEFAULT LIB3270_HOST_S390
-
-typedef struct _LIB3270_HOST_TYPE_entry {
-	LIB3270_HOST_TYPE	  type;
-	const char			* name;
-	const char			* description;
-	const char			* tooltip;
-} LIB3270_HOST_TYPE_ENTRY;
-
-/**
  * @brief Field information.
  *
  */
@@ -281,24 +261,6 @@ typedef enum _lib3270_state {
  * @return URL of the predefined host in the format tn3270://hostname:service or tn3270s://hostname:service
  */
 LIB3270_EXPORT const char * lib3270_get_default_host(const H3270 *hSession);
-
-/**
- * @brief Get HOST URL.
- *
- * @return TN3270 Connection URL.
- *
- */
-LIB3270_EXPORT const char * lib3270_get_url(const H3270 *hSession);
-
-/**
- * @brief Get session options.
- *
- * @param h		Session handle.
- *
- */
-LIB3270_EXPORT LIB3270_HOST_TYPE lib3270_get_host_type(const H3270 *hSession);
-
-LIB3270_EXPORT const char * lib3270_get_host_type_name(const H3270 *hSession);
 
 /**
  * @brief Check if the session can connect.
@@ -960,13 +922,7 @@ LIB3270_EXPORT int lib3270_set_color_type(H3270 *hSession, unsigned int colortyp
 
 LIB3270_EXPORT unsigned int lib3270_get_color_type(const H3270 *hSession);
 
-LIB3270_EXPORT int lib3270_set_host_type_by_name(H3270 *hSession, const char *name);
-LIB3270_EXPORT int lib3270_set_host_type(H3270 *hSession, LIB3270_HOST_TYPE opt);
-
-LIB3270_EXPORT LIB3270_HOST_TYPE lib3270_parse_host_type(const char *name);
-
-LIB3270_EXPORT const LIB3270_HOST_TYPE_ENTRY * lib3270_get_option_list(void);
-
+LIB3270_EXPORT int lib3270_host_set_type_by_name(H3270 *hSession, const char *name);
 LIB3270_EXPORT LIB3270_POINTER lib3270_get_pointer(H3270 *hSession, int baddr);
 
 /**

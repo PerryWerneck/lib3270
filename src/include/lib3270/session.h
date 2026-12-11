@@ -111,13 +111,6 @@ LIB3270_EXPORT int lib3270_session_connect_url(H3270 *hSession, const char *url,
 /// @retval ENOTCONN The session is not connected
 LIB3270_EXPORT int lib3270_session_disconnect(H3270 *hSession);
 
-/// @brief Set URL for the connect/reconnect operations.
-/// @param hSession Session handle.
-/// @param url URL of host to set in the format tn3270://hostname:port or tn3270s://hostname:port (NULL for the default one).
-/// @return 0 if ok, error code if not.
-LIB3270_EXPORT int lib3270_session_set_url(H3270 *hSession, const char *url);
-
-
 #ifdef __cplusplus
 }
 #endif

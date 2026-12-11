@@ -28,16 +28,12 @@
 #include <config.h>
 #include <lib3270/defs.h>
 #include <private/defs.h>
-#include <lib3270.h>
+#include <lib3270/host.h>
 #include <string.h>
 #include <private/intl.h>
 #include <private/session.h>
 
 #include <internals.h>
-
-/*---[ Globals ]--------------------------------------------------------------------------------------------------------------*/
-
-/*---[ Statics ]--------------------------------------------------------------------------------------------------------------*/
 
 static const LIB3270_HOST_TYPE_ENTRY host_type[] = {
 	{
@@ -76,11 +72,11 @@ static const LIB3270_HOST_TYPE_ENTRY host_type[] = {
 
 /*---[ Implement ]------------------------------------------------------------------------------------------------------------*/
 
-LIB3270_EXPORT LIB3270_HOST_TYPE lib3270_get_host_type(const H3270 *hSession) {
+LIB3270_EXPORT LIB3270_HOST_TYPE lib3270_host_get_type(const H3270 *hSession) {
 	return hSession->host_type;
 }
 
-LIB3270_EXPORT int lib3270_set_host_type(H3270 *hSession, LIB3270_HOST_TYPE opt) {
+LIB3270_EXPORT int lib3270_host_set_type(H3270 *hSession, LIB3270_HOST_TYPE opt) {
 	FAIL_IF_ONLINE(hSession);
 	hSession->host_type = opt;
 	return 0;
@@ -121,7 +117,7 @@ LIB3270_EXPORT int lib3270_set_color_type(H3270 *hSession, unsigned int colortyp
 }
 
 
-LIB3270_EXPORT const LIB3270_HOST_TYPE_ENTRY * lib3270_get_option_list(void) {
+LIB3270_EXPORT const LIB3270_HOST_TYPE_ENTRY * lib3270_host_get_options(void) {
 	return host_type;
 }
 
@@ -155,7 +151,7 @@ LIB3270_EXPORT int lib3270_set_as400(H3270 *hSession, int on) {
 	return 0;
 }
 
-LIB3270_EXPORT LIB3270_HOST_TYPE lib3270_parse_host_type(const char *name) {
+LIB3270_EXPORT LIB3270_HOST_TYPE lib3270_host_parse_type(const char *name) {
 
 	int f;
 
@@ -168,7 +164,7 @@ LIB3270_EXPORT LIB3270_HOST_TYPE lib3270_parse_host_type(const char *name) {
 	return 0;
 }
 
-LIB3270_EXPORT int lib3270_set_host_type_by_name(H3270 *hSession, const char *name) {
+LIB3270_EXPORT int lib3270_host_set_type_by_name(H3270 *hSession, const char *name) {
 	FAIL_IF_ONLINE(hSession);
 
 	size_t f;
@@ -182,7 +178,7 @@ LIB3270_EXPORT int lib3270_set_host_type_by_name(H3270 *hSession, const char *na
 	return errno = EINVAL;
 }
 
-LIB3270_EXPORT const char * lib3270_get_host_type_name(const H3270 *hSession) {
+LIB3270_EXPORT const char * lib3270_host_get_type_name(const H3270 *hSession) {
 	size_t f;
 
 	for(f=0; f<(sizeof(host_type)/sizeof(host_type[0])); f++) {

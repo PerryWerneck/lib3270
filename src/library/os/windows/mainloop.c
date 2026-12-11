@@ -382,7 +382,7 @@
 			debug("%s: WM_CONNECTION_FAILED",__FUNCTION__);
 			
 			lib3270_autoptr(char) summary = lib3270_strdup_printf(
-				_( "Failed to establish connection to %s" ),lib3270_get_url(hSession)
+				_( "Failed to establish connection to %s" ),lib3270_host_get_url(hSession)
 			);
 
 			lib3270_autoptr(char) body = lib3270_win32_strerror((int) wParam);
@@ -407,7 +407,7 @@
 			debug("%s: WM_RESOLV_FAILED",__FUNCTION__);
 			
 			lib3270_autoptr(char) summary = lib3270_strdup_printf(
-				_( "Failed to establish connection to %s"),lib3270_get_url(hSession)
+				_( "Failed to establish connection to %s"),lib3270_host_get_url(hSession)
 			);
 
 			lib3270_autoptr(char) body = lib3270_win32_strerror((int) wParam);

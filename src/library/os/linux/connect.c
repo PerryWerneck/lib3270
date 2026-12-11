@@ -130,7 +130,7 @@
 			lib3270_autoptr(char) summary =
 				lib3270_strdup_printf(
 					_( "Failed to establish connection to %s"),
-					lib3270_get_url(hSession)
+					lib3270_host_get_url(hSession)
 				);
 
 			LIB3270_POPUP popup = {
@@ -163,7 +163,7 @@
 			lib3270_autoptr(char) summary =
 				lib3270_strdup_printf(
 					_("Failed to establish connection to %s"),
-					lib3270_get_url(hSession)
+					lib3270_host_get_url(hSession)
 				);
 
 			LIB3270_POPUP popup = {
@@ -203,7 +203,7 @@
 			lib3270_autoptr(char) summary =
 				lib3270_strdup_printf(
 					_("Unexpected error activating keep alive for %s"),
-					lib3270_get_url(hSession)
+					lib3270_host_get_url(hSession)
 				);
 
 			LIB3270_POPUP popup = {

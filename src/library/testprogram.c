@@ -34,6 +34,7 @@
  #include <lib3270/contents.h>
  #include <lib3270/charset.h>
  #include <lib3270/log.h>
+ #include <lib3270/trace.h>
 
  #ifdef HAVE_UNISTD_H
 	#include <unistd.h>
@@ -236,8 +237,8 @@
 
 	if(argc == 1) {
 
-		// lib3270_session_set_url(hSession,"tn3270s://127.0.0.1:4270");
-		lib3270_session_set_url(hSession,"tn3270://127.0.0.1:3270");
+		// lib3270_host_set_url(hSession,"tn3270s://127.0.0.1:4270");
+		lib3270_host_set_url(hSession,"tn3270://127.0.0.1:3270");
 	
 		lib3270_trace_open_file(hSession,"lib3270.trace");
 		lib3270_log_open_file(hSession,"lib3270.log",86400);
@@ -261,7 +262,7 @@
 
 			switch(c) {
 			case 'u':
-				lib3270_session_set_url(hSession,optarg);
+				lib3270_host_set_url(hSession,optarg);
 				break;
 
 			case 't':
@@ -380,16 +381,16 @@ int main(int argc, char *argv[]) {
 
 	lib3270_ssl_set_crl_download(h,0);
 
-	if(lib3270_session_set_url(h,NULL))
-		lib3270_session_set_url(h,"tn3270://127.0.0.1");
-	//lib3270_session_set_url(h,"tn3270://localhost:3270");
+	if(lib3270_host_set_url(h,NULL))
+		lib3270_host_set_url(h,"tn3270://127.0.0.1");
+	//lib3270_host_set_url(h,"tn3270://localhost:3270");
 
 	int long_index =0;
 	int opt;
 	while((opt = getopt_long(argc, argv, "C:U:t:r", options, &long_index )) != -1) {
 		switch(opt) {
 		case 'U':
-			lib3270_session_set_url(h,optarg);
+			lib3270_host_set_url(h,optarg);
 			break;
 
 		case 'D':
@@ -412,7 +413,7 @@ int main(int argc, char *argv[]) {
 
 	}
 
-//	printf("HOST URL: %s\tHOST CRL: %s\n",lib3270_get_url(h),lib3270_crl_get_url(h));
+//	printf("HOST URL: %s\tHOST CRL: %s\n",lib3270_host_get_url(h),lib3270_crl_get_url(h));
 
 #ifdef _WIN32
 	{
@@ -429,7 +430,7 @@ int main(int argc, char *argv[]) {
 	//lib3270_set_toggle(h,LIB3270_TOGGLE_DS_TRACE,1);
 	lib3270_set_toggle(h,LIB3270_TOGGLE_SSL_TRACE,1);
 
-	printf("\nConnecting to %s\n",lib3270_get_url(h));
+	printf("\nConnecting to %s\n",lib3270_host_get_url(h));
 
 	const void * online_listener = lib3270_register_action_group_listener(h,LIB3270_ACTION_GROUP_ONLINE,online_group_state_changed,NULL);
 

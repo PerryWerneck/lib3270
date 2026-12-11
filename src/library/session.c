@@ -279,24 +279,38 @@ void lib3270_session_reset_callbacks(H3270 *hSession) {
 	#pragma GCC diagnostic push
 	#pragma GCC diagnostic ignored "-Wincompatible-pointer-types"
 
+	// Screen
+	hSession->cbk.screen_erase				= screen_disp;
+	hSession->cbk.screen_update				= nop_void;
+
+	// OIA
+	hSession->cbk.program_message_update	= nop_void;
+	hSession->cbk.control_unit_update		= nop_void;
+	hSession->cbk.app_session_update		= nop_void;
+	hSession->cbk.typeahead_update			= nop_void;
+
+	// Cursor
+	hSession->cbk.cursor_move				= nop_void;
+
+	// Pointer
+	hSession->cbk.pointer_mode 				= nop_void;
+
+	// Actions
+	hSession->cbk.key_aid					= nop_void;
+
+
+	// Legacy
 	hSession->cbk.update_viewsize			= nop_void;
 	hSession->cbk.update_connect			= nop_void;
 	hSession->cbk.update_model				= nop_void;
 	hSession->cbk.update_toggle				= nop_void;
-	hSession->cbk.screen_update				= nop_void;
-	hSession->cbk.cursor_move				= nop_void;
 	hSession->cbk.set_selection 			= nop_void;
 	hSession->cbk.ctlr_done					= nop_void;
 	hSession->cbk.changed					= nop_void;
-	hSession->cbk.screen_erase				= screen_disp;
-	hSession->cbk.update_oia				= nop_void;
 	hSession->cbk.update_selection			= update_selection;
-	hSession->cbk.pointer_mode 				= nop_void;
 	hSession->cbk.update_ssl				= nop_void;
 	hSession->cbk.display					= screen_disp;
 	hSession->cbk.set_width					= nop_void;
-	hSession->cbk.program_message_update	= nop_void;
-	hSession->cbk.key_aid					= nop_void;
 	hSession->cbk.autostart					= nop_void;
 	hSession->cbk.set_timer					= nop_void;
 	hSession->cbk.print						= print;

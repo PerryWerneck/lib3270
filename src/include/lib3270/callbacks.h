@@ -38,6 +38,9 @@ typedef struct _lib3270_session_callbacks {
 
 	// OIA
 	void (*program_message_update)(H3270 *session, LIB3270_MESSAGE id, const char *message);
+	void (*control_unit_update)(H3270 *session, unsigned char on, const char *status);
+	void (*app_session_update)(H3270 *session, unsigned char on);
+	void (*typeahead_update)(H3270 *session, unsigned char on, const char *status);
 
 	// Cursor
 	void (*cursor_move)(H3270 *session, unsigned short row, unsigned short col);
@@ -54,7 +57,6 @@ typedef struct _lib3270_session_callbacks {
 	void (*update_viewsize)(H3270 *session, unsigned short rows, unsigned short cols);
 	void (*update)(H3270 *session, int baddr, unsigned short ebc, const char *asc, unsigned short attr, unsigned char cursor);
 	void (*changed)(H3270 *session, int offset, int len);
-	void (*update_oia)(H3270 *session, LIB3270_OIA_STATUS id, unsigned char on);
 	void (*update_toggle)(H3270 *session, LIB3270_TOGGLE_ID ix, unsigned char value, LIB3270_TOGGLE_TYPE reason, const char *name);
 	void (*update_luname)(H3270 *session, const char *name);
 	void (*update_connect)(H3270 *session, unsigned char connected);

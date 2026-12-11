@@ -18,6 +18,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#pragma once
+#include <lib3270/defs.h>
+#include <lib3270/oia.h>
+
 LIB3270_INTERNAL void 		status_compose(int on, unsigned char c, enum keytype keytype);
 LIB3270_INTERNAL void 		status_ctlr_done(H3270 *session);
 
@@ -26,8 +30,9 @@ LIB3270_INTERNAL void 		status_reset(H3270 *session);
 LIB3270_INTERNAL void 		status_twait(H3270 *session);
 
 LIB3270_INTERNAL void 		message_changed(H3270 *session, LIB3270_MESSAGE id);
-LIB3270_INTERNAL void 		set_status(H3270 *session, LIB3270_OIA_STATUS id, Boolean on);
 
-
-#define status_typeahead(h,on)	set_status(h,LIB3270_OIA_STATUS_TYPEAHEAD,on)
+__attribute__((always_inline)) inline void status_typeahead(H3270 *hSession, unsigned char on) {
+ 	hSession->oia.flag[LIB3270_OIA_STATUS_TYPEAHEAD] = on;
+	hSession->cbk.typeahead_update(hSession,on,on ? "T" : " ");
+}
 

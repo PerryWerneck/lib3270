@@ -587,17 +587,10 @@ LIB3270_EXPORT int lib3270_cursor_set_position(H3270 *hSession, unsigned int row
 	return lib3270_cursor_set_address(hSession,baddr);
 }
 
-/**
- * @brief Status line stuff.
- */
-void set_status(H3270 *session, LIB3270_OIA_STATUS id, Boolean on) {
-	session->oia.flag[id] = (on != 0);
-	session->cbk.update_oia(session,id,session->oia.flag[id]);
-}
-
-void status_ctlr_done(H3270 *session) {
-	set_status(session,LIB3270_OIA_STATUS_CONTROL_UNIT,True);
-	session->cbk.ctlr_done(session);
+void status_ctlr_done(H3270 *hSession) {
+	hSession->oia.flag[LIB3270_OIA_STATUS_CONTROL_UNIT] = True;
+	hSession->cbk.control_unit_update(hSession,1,"?"); // FIX-ME: Set "A" ou "B" depending on session type
+	hSession->cbk.ctlr_done(hSession);
 }
 
 void status_oerr(H3270 *session, int error_type) {
@@ -690,9 +683,10 @@ void message_changed(H3270 *hSession, LIB3270_MESSAGE id) {
 
 }
 
-void status_twait(H3270 *session) {
-	set_status(session,LIB3270_OIA_STATUS_CONTROL_UNIT,False);
-	message_changed(session,LIB3270_MESSAGE_TWAIT);
+void status_twait(H3270 *hSession) {
+	hSession->oia.flag[LIB3270_OIA_STATUS_CONTROL_UNIT] = False;
+	hSession->cbk.control_unit_update(hSession,0," ");
+	message_changed(hSession,LIB3270_MESSAGE_TWAIT);
 }
 
 void set_viewsize(H3270 *session, unsigned int rows, unsigned int cols) {
@@ -714,15 +708,16 @@ static void status_connect(H3270 *hSession, int connected, void GNUC_UNUSED(*dun
 	ctlr_erase(hSession,1);
 
 	if (connected) {
-		set_status(hSession,LIB3270_OIA_STATUS_APP_SESSION,IN_3270 && !IN_SSCP);
-
+		hSession->cbk.app_session_update(hSession,IN_3270 && !IN_SSCP);
+		hSession->cbk.control_unit_update(hSession,1," ");
 		if (hSession->kybdlock & KL_AWAITING_FIRST)
 			id = LIB3270_MESSAGE_AWAITING_FIRST;
 		else
 			id = LIB3270_MESSAGE_CONNECTED;
 
 	} else {
-		set_status(hSession,LIB3270_OIA_STATUS_APP_SESSION,False);
+		hSession->cbk.app_session_update(hSession,0);
+		hSession->cbk.control_unit_update(hSession,1," ");
 		id = LIB3270_MESSAGE_DISCONNECTED;
 	}
 
@@ -731,11 +726,15 @@ static void status_connect(H3270 *hSession, int connected, void GNUC_UNUSED(*dun
 }
 
 static void status_3270_mode(H3270 *hSession, int GNUC_UNUSED(ignored), void GNUC_UNUSED(*dunno)) {
-	Boolean oia_boxsolid = (IN_3270 && !IN_SSCP);
 
-	if(oia_boxsolid)
-		set_status(hSession,LIB3270_OIA_STATUS_CONTROL_UNIT,True);
-	set_status(hSession,LIB3270_OIA_STATUS_APP_SESSION,oia_boxsolid);
+	if(IN_3270 && !IN_SSCP) {
+		hSession->oia.flag[LIB3270_OIA_STATUS_CONTROL_UNIT] = 1;
+		hSession->cbk.control_unit_update(hSession,1,"?");
+	} else {
+		hSession->oia.flag[LIB3270_OIA_STATUS_CONTROL_UNIT] = 0;
+		hSession->cbk.control_unit_update(hSession,1," ");
+	}
+
 
 }
 

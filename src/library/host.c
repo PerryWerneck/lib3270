@@ -247,7 +247,10 @@ int connection_close(H3270 *hSession, int failed) {
 			hSession->starting	= 0;
 			hSession->ever_3270 = 0;
 		
-			set_status(hSession,LIB3270_OIA_STATUS_CONTROL_UNIT,False);
+			hSession->oia.flag[LIB3270_OIA_STATUS_CONTROL_UNIT] = False;
+			hSession->cbk.control_unit_update(hSession,0," ");
+			hSession->cbk.typeahead_update(hSession,0," ");
+
 			notify_new_state(hSession,LIB3270_STATE_CONNECT, False);
 			message_changed(hSession,LIB3270_MESSAGE_DISCONNECTED);
 

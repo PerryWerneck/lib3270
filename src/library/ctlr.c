@@ -287,7 +287,7 @@ void ctlr_erase(H3270 *session, int alt) {
 
 	kybd_inhibit(session,False);
 	ctlr_clear(session,True);
-	session->cbk.erase(session);
+	session->cbk.screen_erase(session);
 
 	if(alt == session->screen_alt)
 		return;
@@ -1982,9 +1982,6 @@ int ctlr_any_data(H3270 *session) {
 	return 0;
 }
 
-/**
- * @brief Clear the text (non-status) portion of the display.  Also resets the cursor and buffer addresses and extended attributes.
- */
 void ctlr_clear(H3270 *session, Boolean can_snap) {
 
 	// Snap any data that is about to be lost into the trace file.
@@ -2017,9 +2014,7 @@ void ctlr_clear(H3270 *session, Boolean can_snap) {
 	session->default_ic = 0;
 
 	session->sscp_start = 0;
-
-//	ALL_CHANGED;
-	session->cbk.erase(session);
+	session->cbk.screen_erase(session);
 }
 
 /**

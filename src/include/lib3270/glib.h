@@ -130,7 +130,7 @@ struct _Tn3270SessionClass {
 	void (*url_changed)(Tn3270Session *session, const char *name);
 	void (*model_changed)(Tn3270Session *session, const char *name, int model, int rows, int cols);
 	void (*ssl_changed)(Tn3270Session *session, LIB3270_SSL_STATE state);
-	void (*message_changed)(Tn3270Session *hSession, LIB3270_MESSAGE id, unsigned short fg, unsigned short bg);
+	void (*message_changed)(Tn3270Session *hSession, LIB3270_MESSAGE id, const char *message);
 	void (*selection_changed)(Tn3270Session *session, int start, int end);
 
 	void (*display)(Tn3270Session *session);

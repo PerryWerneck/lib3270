@@ -33,8 +33,11 @@ extern "C" {
 typedef struct _lib3270_session_callbacks {
 
 	// Screen
-	void (*update_screen)(H3270 *session, const lib3270_screen_contents *out);
-	void (*erase)(H3270 *session);
+	void (*screen_update)(H3270 *session, const lib3270_screen_contents *out);
+	void (*screen_erase)(H3270 *session);
+
+	// States
+	void (*program_message_update)(H3270 *session, LIB3270_MESSAGE id, const char *message);
 
 	// Cursor
 	void (*cursor_move)(H3270 *session, unsigned short row, unsigned short col);
@@ -44,7 +47,6 @@ typedef struct _lib3270_session_callbacks {
 
 	// TODO: Check if this are still necessary
 	void (*display)(H3270 *session);
-	void (*update_program_message)(H3270 *session, LIB3270_MESSAGE id, lib3270_color fg, lib3270_color bg);
 	void (*set_width)(H3270 *session, int width);
 	void (*update_viewsize)(H3270 *session, unsigned short rows, unsigned short cols);
 	void (*update)(H3270 *session, int baddr, unsigned short ebc, const char *asc, unsigned short attr, unsigned char cursor);

@@ -564,3 +564,4 @@ __attribute__((always_inline)) inline void session_resume(H3270 *hSession) {
 	hSession->mainloop.post(hSession,callback,parm,parmlen);
  }
  
+

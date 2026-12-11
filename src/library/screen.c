@@ -485,8 +485,8 @@ int screen_enumerate_contents(H3270 *hSession, const lib3270_charset *charset, i
 }
 
 static int do_screen_update(H3270 *hSession, const lib3270_screen_contents *contents, void *) {
-	debug("row=%02d col=%03d |%s|",(int) contents->row, (int) contents->col, contents->asc);
-	hSession->cbk.update_screen(hSession,contents);
+	// debug("row=%02d col=%03d |%s|",(int) contents->row, (int) contents->col, contents->asc);
+	hSession->cbk.screen_update(hSession,contents);
 	return 0;
 }
 
@@ -699,12 +699,12 @@ void message_changed(H3270 *hSession, LIB3270_MESSAGE id) {
 	);
 
 	hSession->oia.status = id;
-	hSession->cbk.update_program_message(
-		hSession,
-		id,
-		lib3270_color_program_message,
-		lib3270_color_neutral_black
+	hSession->cbk.program_message_update(
+		hSession, 
+		id, 
+		hSession->charset.program_message(id)
 	);
+
 }
 
 void status_twait(H3270 *session) {

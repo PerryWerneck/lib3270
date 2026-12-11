@@ -53,7 +53,10 @@ LIB3270_INTERNAL void ctlr_add_gr(H3270 *hSession, int baddr, unsigned char gr);
 LIB3270_INTERNAL void ctlr_altbuffer(H3270 *session, int alt);
 LIB3270_INTERNAL int  ctlr_any_data(H3270 *session);
 LIB3270_INTERNAL void ctlr_bcopy(H3270 *hSession, int baddr_from, int baddr_to, int count, int move_ea);
+
+/// @brief Clear the text (non-status) portion of the display.  Also resets the cursor and buffer addresses and extended attributes.
 LIB3270_INTERNAL void ctlr_clear(H3270 *hSession, Boolean can_snap);
+
 LIB3270_INTERNAL void ctlr_erase_all_unprotected(H3270 *hSession);
 LIB3270_INTERNAL void ctlr_init(H3270 *session, unsigned cmask);
 LIB3270_INTERNAL void ctlr_read_buffer(H3270 *session, unsigned char aid_byte);

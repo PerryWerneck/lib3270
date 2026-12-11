@@ -24,6 +24,7 @@
 #include <lib3270/toggle.h>
 #include <lib3270/ssl.h>
 #include <lib3270/colors.h>
+#include <private/pointer.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -31,16 +32,19 @@ extern "C" {
 
 typedef struct _lib3270_session_callbacks {
 
-	/// @brief The screen size has changed.
-	void (*display)(H3270 *session);
-
-	void (*cursor_move)(H3270 *session, unsigned short row, unsigned short col);
-	void (*cursor)(H3270 *session, LIB3270_POINTER id);
-
+	// Screen
 	void (*update_screen)(H3270 *session, const lib3270_screen_contents *out);
-	void (*update_program_message)(H3270 *session, LIB3270_MESSAGE id, lib3270_color fg, lib3270_color bg);
+	void (*erase)(H3270 *session);
+
+	// Cursor
+	void (*cursor_move)(H3270 *session, unsigned short row, unsigned short col);
+
+	// Pointer
+	void (*pointer_mode)(H3270 *session, LIB3270_POINTER id);
 
 	// TODO: Check if this are still necessary
+	void (*display)(H3270 *session);
+	void (*update_program_message)(H3270 *session, LIB3270_MESSAGE id, lib3270_color fg, lib3270_color bg);
 	void (*set_width)(H3270 *session, int width);
 	void (*update_viewsize)(H3270 *session, unsigned short rows, unsigned short cols);
 	void (*update)(H3270 *session, int baddr, unsigned short ebc, const char *asc, unsigned short attr, unsigned char cursor);
@@ -55,7 +59,6 @@ typedef struct _lib3270_session_callbacks {
 	void (*update_url)(H3270 *session, const char *url);
 
 	void (*set_timer)(H3270 *session, unsigned char on);
-	void (*erase)(H3270 *session);
 	void (*set_selection)(H3270 *session, unsigned char on);
 	void (*ctlr_done)(H3270 *session);
 	void (*autostart)(H3270 *session);

@@ -631,7 +631,7 @@ void status_reset(H3270 *session) {
 		message_changed(session,LIB3270_MESSAGE_X);
 	} else {
 		debug("%s: LIB3270_MESSAGE_NONE",__FUNCTION__);
-		session->cbk.cursor(session,LIB3270_POINTER_UNLOCKED);
+		pointer_unlocked(session);
 		message_changed(session,LIB3270_MESSAGE_NONE);
 	}
 

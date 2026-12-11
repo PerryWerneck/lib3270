@@ -44,6 +44,7 @@
 #include <private/session.h>
 #include <private/intl.h>
 #include <private/trace.h>
+#include <private/pointer.h>
 #include <private/util.h>
 #include <string.h>
 
@@ -184,8 +185,7 @@ LIB3270_EXPORT int lib3270_session_connect(H3270 *hSession, int seconds) {
 
 	}
 
-
-	hSession->cbk.cursor(hSession,LIB3270_POINTER_LOCKED & 0x03);
+	pointer_locked(hSession);
 	notify_new_state(hSession, LIB3270_STATE_RESOLVING, 1);
 	message_changed(hSession, LIB3270_MESSAGE_RESOLVING);
 

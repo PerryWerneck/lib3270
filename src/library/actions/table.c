@@ -39,7 +39,7 @@
 #include <private/log.h>
 #include <lib3270/selection.h>
 #include <lib3270/screen.h>
-#include <lib3270/cursor.h>
+#include <lib3270/pointer.h>
 #include <lib3270/screen.h>
 
 /*---[ Implement ]------------------------------------------------------------------------------------------------------------*/

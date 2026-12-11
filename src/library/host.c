@@ -240,7 +240,7 @@ int connection_close(H3270 *hSession, int failed) {
 		//
 		{
 			set_cstate(hSession,LIB3270_NOT_CONNECTED);
-			hSession->cbk.cursor(hSession,LIB3270_POINTER_LOCKED & 0x03);
+			pointer_locked(hSession);
 			hSession->kybdlock = LIB3270_KL_NOT_CONNECTED;
 			hSession->starting	= 0;
 			hSession->ever_3270 = 0;

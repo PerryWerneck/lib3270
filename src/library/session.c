@@ -291,7 +291,7 @@ void lib3270_session_reset_callbacks(H3270 *hSession) {
 	hSession->cbk.erase					= screen_disp;
 	hSession->cbk.update_oia			= nop_void;
 	hSession->cbk.update_selection		= update_selection;
-	hSession->cbk.cursor 				= nop_void;
+	hSession->cbk.pointer_mode 			= nop_void;
 	hSession->cbk.update_ssl			= nop_void;
 	hSession->cbk.display				= screen_disp;
 	hSession->cbk.set_width				= nop_void;

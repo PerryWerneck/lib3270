@@ -57,7 +57,6 @@ struct ta;
 
 #include <fcntl.h>
 #include <private/3270ds.h>
-//#include "resources.h"
 
 #include <private/ansi.h>
 #include <private/ctlr.h>
@@ -72,7 +71,7 @@ struct ta;
 #include "telnetc.h"
 #include <private/toggle.h>
 #include <private/trace.h>
-//#include "utf8c.h"
+#include <private/pointer.h>
 #include <private/util.h>
 #if defined(X3270_DBCS) /*[*/
 #include "widec.h"
@@ -398,7 +397,7 @@ void kybd_in3270(H3270 *hSession, int GNUC_UNUSED(in3270), void GNUC_UNUSED(*dun
 void operator_error(H3270 *hSession, int error_type) {
 	if(hSession->oerr_lock) {
 		status_oerr(hSession,error_type);
-		hSession->cbk.cursor(hSession,LIB3270_POINTER_LOCKED);
+		pointer_locked(hSession);
 		kybdlock_set(hSession,(unsigned int)error_type);
 		flush_ta(hSession);
 	} else {
@@ -461,7 +460,7 @@ static void key_AID(H3270 *hSession, unsigned char aid_code) {
 
 	if (!IN_SSCP || aid_code != AID_CLEAR) {
 		status_twait(hSession);
-		hSession->cbk.cursor(hSession,LIB3270_POINTER_WAITING);
+		pointer_waiting(hSession);
 		lib3270_set_toggle(hSession,LIB3270_TOGGLE_INSERT,0);
 		kybdlock_set(hSession,KL_OIA_TWAIT | KL_OIA_LOCKED);
 	}
@@ -1008,9 +1007,9 @@ void do_reset(H3270 *hSession, Boolean explicit) {
 
 	}
 
-	/* Clean up other modes. */
+	// Clean up other modes.
 	status_reset(hSession);
-	hSession->cbk.cursor(hSession,LIB3270_POINTER_UNLOCKED);
+	pointer_unlocked(hSession);
 
 }
 

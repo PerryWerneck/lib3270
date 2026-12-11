@@ -27,55 +27,55 @@ extern "C" {
 typedef enum {
 
 	// Standard colors
-	lib3270_color_neutral_black					= 0,
-	lib3270_color_blue							= 1,
-	lib3270_color_red							= 2,
-	lib3270_color_pink							= 3,
-	lib3270_color_green							= 4,
-	lib3270_color_turquoise						= 5,
-	lib3270_color_yellow						= 6,
-	lib3270_color_neutral_white					= 7,
-	lib3270_color_black							= 8,
-	lib3270_color_deep_blue						= 9,
-	lib3270_color_orange						= 10,
-	lib3270_color_purple						= 11,
-	lib3270_color_dark_green					= 12,
-	lib3270_color_dark_turquoise				= 13,
-	lib3270_color_grey							= 14,
-	lib3270_color_white							= 15,
+	lib3270_color_neutral_black,
+	lib3270_color_blue,
+	lib3270_color_red,
+	lib3270_color_pink,
+	lib3270_color_green,
+	lib3270_color_turquoise,
+	lib3270_color_yellow,
+	lib3270_color_neutral_white,
+	lib3270_color_black,
+	lib3270_color_deep_blue,
+	lib3270_color_orange,
+	lib3270_color_purple,
+	lib3270_color_dark_green,
+	lib3270_color_dark_turquoise,
+	lib3270_color_grey,
+	lib3270_color_white,
 
 	// Intensity colors
-	lib3270_color_intensity_neutral_black		= 16,
-	lib3270_color_intensity_blue				= 17,
-	lib3270_color_intensity_red					= 18,
-	lib3270_color_intensity_pink				= 19,
-	lib3270_color_intensity_green				= 20,
-	lib3270_color_intensity_turquoise			= 21,
-	lib3270_color_intensity_yellow				= 22,
-	lib3270_color_intensity_neutral_white		= 23,
-	lib3270_color_intensity_black				= 24,
-	lib3270_color_intensity_deep_blue			= 25,
-	lib3270_color_intensity_orange				= 26,
-	lib3270_color_intensity_purple				= 27,
-	lib3270_color_intensity_pale_green			= 28,
-	lib3270_color_intensity_pale_turquoise		= 29,
-	lib3270_color_intensity_grey				= 30,
-	lib3270_color_intensity_white				= 31,
+	lib3270_color_intensity_neutral_black,
+	lib3270_color_intensity_blue,
+	lib3270_color_intensity_red,
+	lib3270_color_intensity_pink,
+	lib3270_color_intensity_green,
+	lib3270_color_intensity_turquoise,
+	lib3270_color_intensity_yellow,
+	lib3270_color_intensity_neutral_white,
+	lib3270_color_intensity_black,
+	lib3270_color_intensity_deep_blue,
+	lib3270_color_intensity_orange,
+	lib3270_color_intensity_purple,
+	lib3270_color_intensity_pale_green,
+	lib3270_color_intensity_pale_turquoise,
+	lib3270_color_intensity_grey,
+	lib3270_color_intensity_white,
 
 	// Fields
-	lib3270_color_field_default					= 33,
-	lib3270_color_field_intensified				= 34,
-	lib3270_color_field_protected				= 35,
-	lib3270_color_field_protected_intensified	= 36,
+	lib3270_color_field_default,
+	lib3270_color_field_intensified,
+	lib3270_color_field_protected,
+	lib3270_color_field_protected_intensified,
 
 	// OIA
-	lib3270_color_program_message				= 37,
+	lib3270_color_program_message,
 
 	// Selection
-	lib3270_color_selected_background			= 38,
+	lib3270_color_selected_background,
 
 	/// @brief Length of the color table.
-	lib3270_color_count							= 39
+	lib3270_color_count
 
 } lib3270_color;
 

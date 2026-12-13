@@ -34,14 +34,23 @@ extern "C" {
 /// Applications should use these identifiers as stable API keys, not assume
 /// that every host or terminal implementation displays identical glyphs.
 ///
+/// • Column 1 ([4]): Indicates an active physical/logical connection to a 3174/3274-style Control Unit (or TCP/IP host emulating one).
+/// • Column 2 (A or B): Indicates the protocol mode (in TN3270 emulators, A = standard TN3270, B = TN3270E; on physical hardware, it denoted coax port group A or B).
+/// • Column 3 (∎, N, S, or ?): Indicates the session ownership/state:
+///		• ∎ (solid rectangle): Active 3270 host application session (LU-LU mode).
+///		• S or stick figure (🧍): SSCP-LU (system services / VTAM) session.
+///		• N: NVT (ASCII/line) mode.
+///		• ?: Unbound (connected to the server, but not yet bound to an LU
+///
 /// @see LIB3270_MESSAGE
 typedef enum _lib3270_oia {
-	LIB3270_OIA_STATUS_APP_SESSION,		///< @brief 3270 application-session indicator. Active in 3270 mode, when the host session is not in SSCP-LU or NVT mode; the traditional display is a solid box.
-	LIB3270_OIA_STATUS_CONTROL_UNIT,	///< @brief Control-unit status indicator. Active after controller confirmation and cleared for terminal wait or disconnection; traditionally shown as an underlined A (or B for TN3270E).
-	LIB3270_OIA_STATUS_TYPEAHEAD,		///< @brief Typeahead indicator. Active while keyboard input or actions are queued because the terminal keyboard is inhibited; traditionally shown as T.
-	LIB3270_OIA_STATUS_PRINTER,			///< @brief Printer-session indicator. Active while a printer session or printer status is active; traditionally shown as P.
-	LIB3270_OIA_STATUS_REVERSE,			///< @brief Reverse-input-mode indicator. Active while reverse input mode is enabled; traditionally shown as R.
-	LIB3270_OIA_STATUS_SCRIPT,			///< @brief Script-indicator. Active while a script is running; traditionally shown as s and reported by lib3270_has_active_script().
+	LIB3270_OIA_CONNECTION_STATE,		///< @brief Indicates an active physical/logical connection to a 3174/3274-style Control Unit (or TCP/IP host emulating one).
+	LIB3270_OIA_PROTOCOL_MODE,			///< @brief Control-unit status indicator. Active after controller confirmation and cleared for terminal wait or disconnection; traditionally shown as an underlined A (or B for TN3270E).
+	LIB3270_OIA_APP_SESSION,			///< @brief 3270 application-session indicator. Active in 3270 mode, when the host session is not in SSCP-LU or NVT mode; the traditional display is a solid box.
+	LIB3270_OIA_TYPEAHEAD,				///< @brief Typeahead indicator. Active while keyboard input or actions are queued because the terminal keyboard is inhibited; traditionally shown as T.
+	LIB3270_OIA_PRINTER,				///< @brief Printer-session indicator. Active while a printer session or printer status is active; traditionally shown as P.
+	LIB3270_OIA_REVERSE,				///< @brief Reverse-input-mode indicator. Active while reverse input mode is enabled; traditionally shown as R.
+	LIB3270_OIA_SCRIPT,					///< @brief Script-indicator. Active while a script is running; traditionally shown as s and reported by lib3270_has_active_script().
 
 	LIB3270_OIA_STATUS_COUNT			///< @brief Number of status fields in this enum. Reserved as an array-size sentinel and not an active OIA indicator.
 
@@ -134,7 +143,7 @@ LIB3270_EXPORT LIB3270_MESSAGE lib3270_get_lock_status(const H3270 *hSession);
 /// @param hSession	Session handle.
 /// @return Nonzero if the control-unit status is active, zero otherwise.
 ///
-/// @see LIB3270_OIA_STATUS_CONTROL_UNIT
+/// @see LIB3270_OIA_PROTOCOL_MODE
 /// @see lib3270_oia_get_app_session
 LIB3270_EXPORT int lib3270_oia_get_control_unit_status(const H3270 *hSession);
 
@@ -148,7 +157,7 @@ LIB3270_EXPORT int lib3270_oia_get_control_unit_status(const H3270 *hSession);
 /// @param hSession	Session handle.
 /// @return Nonzero if an application session is active, zero otherwise.
 ///
-/// @see LIB3270_OIA_STATUS_APP_SESSION
+/// @see LIB3270_OIA_APP_SESSION
 /// @see lib3270_in_3270
 LIB3270_EXPORT int lib3270_oia_get_app_session(const H3270 *hSession);
 

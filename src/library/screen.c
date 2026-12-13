@@ -268,7 +268,7 @@ int screen_enumerate_chars(H3270 *hSession, const lib3270_charset *charset, int 
 
 		if(hSession->ea_buf[baddr].fa) {
 
-			out.asc = (lib3270_get_toggle(hSession,LIB3270_TOGGLE_VIEW_FIELD) ? charset->field_mark : charset->blank);
+			out.asc = charset->symbols[(lib3270_get_toggle(hSession,LIB3270_TOGGLE_VIEW_FIELD) ? LIB3270_SYMBOL_FIELD_MARK : LIB3270_SYMBOL_BLANK)];
 
 			// Field attribute.
 			out.fa = hSession->ea_buf[baddr].fa;
@@ -277,7 +277,7 @@ int screen_enumerate_chars(H3270 *hSession, const lib3270_charset *charset, int 
 		} else if (FA_IS_ZERO(out.fa)) {
 
 			// Blank.
-			out.asc = charset->blank;
+			out.asc = charset->symbols[LIB3270_SYMBOL_BLANK];
 
 		} else if (hSession->ea_buf[baddr].cs == CS_LINEDRAW) {
 
@@ -400,10 +400,9 @@ int screen_enumerate_contents(H3270 *hSession, const lib3270_charset *charset, i
 				hSession,
 				&out,
 				baddr,
-				(lib3270_get_toggle(hSession,LIB3270_TOGGLE_VIEW_FIELD) ? charset->field_mark : charset->blank),
+				charset->symbols[(lib3270_get_toggle(hSession,LIB3270_TOGGLE_VIEW_FIELD) ? LIB3270_SYMBOL_FIELD_MARK : LIB3270_SYMBOL_BLANK)],
 				userdata
 			);
-
 
 		} else if (FA_IS_ZERO(out.fa)) {
 			// Blank.
@@ -411,7 +410,7 @@ int screen_enumerate_contents(H3270 *hSession, const lib3270_charset *charset, i
 				hSession,
 				&out,
 				baddr,
-				charset->blank,
+				charset->symbols[LIB3270_SYMBOL_BLANK],
 				userdata
 			);
 
@@ -588,7 +587,7 @@ LIB3270_EXPORT int lib3270_cursor_set_position(H3270 *hSession, unsigned int row
 }
 
 void status_ctlr_done(H3270 *hSession) {
-	hSession->oia.flag[LIB3270_OIA_STATUS_CONTROL_UNIT] = True;
+	hSession->oia.flag[LIB3270_OIA_PROTOCOL_MODE] = True;
 	hSession->cbk.control_unit_update(hSession,1,"?"); // FIX-ME: Set "A" ou "B" depending on session type
 	hSession->cbk.ctlr_done(hSession);
 }
@@ -684,7 +683,7 @@ void message_changed(H3270 *hSession, LIB3270_MESSAGE id) {
 }
 
 void status_twait(H3270 *hSession) {
-	hSession->oia.flag[LIB3270_OIA_STATUS_CONTROL_UNIT] = False;
+	hSession->oia.flag[LIB3270_OIA_PROTOCOL_MODE] = False;
 	hSession->cbk.control_unit_update(hSession,0," ");
 	message_changed(hSession,LIB3270_MESSAGE_TWAIT);
 }
@@ -728,10 +727,10 @@ static void status_connect(H3270 *hSession, int connected, void GNUC_UNUSED(*dun
 static void status_3270_mode(H3270 *hSession, int GNUC_UNUSED(ignored), void GNUC_UNUSED(*dunno)) {
 
 	if(IN_3270 && !IN_SSCP) {
-		hSession->oia.flag[LIB3270_OIA_STATUS_CONTROL_UNIT] = 1;
+		hSession->oia.flag[LIB3270_OIA_PROTOCOL_MODE] = 1;
 		hSession->cbk.control_unit_update(hSession,1,"?");
 	} else {
-		hSession->oia.flag[LIB3270_OIA_STATUS_CONTROL_UNIT] = 0;
+		hSession->oia.flag[LIB3270_OIA_PROTOCOL_MODE] = 0;
 		hSession->cbk.control_unit_update(hSession,1," ");
 	}
 

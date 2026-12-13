@@ -32,7 +32,7 @@ LIB3270_INTERNAL void 		status_twait(H3270 *session);
 LIB3270_INTERNAL void 		message_changed(H3270 *session, LIB3270_MESSAGE id);
 
 __attribute__((always_inline)) inline void status_typeahead(H3270 *hSession, unsigned char on) {
- 	hSession->oia.flag[LIB3270_OIA_STATUS_TYPEAHEAD] = on;
+ 	hSession->oia.flag[LIB3270_OIA_TYPEAHEAD] = on;
 	hSession->cbk.typeahead_update(hSession,on,on ? "T" : " ");
 }
 

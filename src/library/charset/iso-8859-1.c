@@ -296,9 +296,34 @@ LIB3270_INTERNAL int set_iso_8859_1_charset(H3270 *hSession, const char *host_ch
 
 	debug("%s: Initializing ISO-8859-1",__FUNCTION__);
 	
+	static const char *symbols[LIB3270_SYMBOL_CUSTOM] = {
+		" ",	// LIB3270_SYMBOL_BLANK
+		"\xb7",	// LIB3270_SYMBOL_FIELD_MARK
+
+		// • Column 1 ([4]): Indicates an active physical/logical connection to a 3174/3274-style Control Unit (or TCP/IP host emulating one).
+		"4",	// LIB3270_SYMBOL_CONNECTED
+		
+		// • Column 2 (A or B): Indicates the protocol mode (in TN3270 emulators, A = standard TN3270, B = TN3270E; on physical hardware, it denoted coax port group A or B).
+		"A",	// LIB3270_SYMBOL_TN3270	
+		"B",	// LIB3270_SYMBOL_TN3270E
+		
+		// • Column 3 (∎, N, S, or ?): Indicates the session ownership/state:
+		//		• ∎ (solid rectangle): Active 3270 host application session (LU-LU mode).
+		//		• S or stick figure (🧍): SSCP-LU (system services / VTAM) session.
+		//		• N: NVT (ASCII/line) mode.
+		//		• ?: Unbound (connected to the server, but not yet bound to an LU
+		"*",		// LIB3270_SYMBOL_LU_LU
+		"S",		// LIB3270_SYMBOL_SSCP_LU
+		"N",		// LIB3270_SYMBOL_NVT
+		"?",		// LIB3270_SYMBOL_UNBOUND
+
+		"T",		// LIB3270_SYMBOL_TYPEAHEAD
+		"P",		// LIB3270_SYMBOL_PRINTER
+
+	};
+
 	hSession->charset.context = lib3270_new(struct _lib3270_charset_context);
-	hSession->charset.field_mark = "\xb7";
-	hSession->charset.blank = " ";
+	hSession->charset.symbols = symbols;
 
 	hSession->charset.asc2ebc = to_ebc;
 	hSession->charset.ebc2uc = to_uc;

@@ -41,7 +41,6 @@ struct _lib3270_remap_char {
 	lib3270_remap_scope scope;
 };
 
-
 LIB3270_EXPORT int			  lib3270_set_charsets(H3270 *hSession, const char *local, const char *remote);
 
 /// @brief Set host charset.

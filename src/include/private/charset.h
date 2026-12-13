@@ -22,6 +22,23 @@
  #include <config.h>
  #include <lib3270/defs.h>
 
+typedef enum {
+	LIB3270_SYMBOL_BLANK,		///< @brief Character for blank attr.
+	LIB3270_SYMBOL_FIELD_MARK,	///< @brief Character for field mark;
+	LIB3270_SYMBOL_CONNECTED,
+	LIB3270_SYMBOL_TN3270,	
+	LIB3270_SYMBOL_TN3270E,
+	LIB3270_SYMBOL_LU_LU,
+	LIB3270_SYMBOL_SSCP_LU,
+	LIB3270_SYMBOL_NVT,
+	LIB3270_SYMBOL_UNBOUND,
+	LIB3270_SYMBOL_TYPEAHEAD,
+	LIB3270_SYMBOL_PRINTER,
+
+	LIB3270_SYMBOL_CUSTOM
+} LIB3270_SYMBOL;
+
+
  /// @brief Set the ISO-8859-1 character set for the given session.
  /// @param hSession The session handle.
  /// @return 0 on success, error code on failure (sets errno).

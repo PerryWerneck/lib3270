@@ -247,7 +247,7 @@ int connection_close(H3270 *hSession, int failed) {
 			hSession->starting	= 0;
 			hSession->ever_3270 = 0;
 		
-			hSession->oia.flag[LIB3270_OIA_STATUS_CONTROL_UNIT] = False;
+			hSession->oia.flag[LIB3270_OIA_PROTOCOL_MODE] = False;
 			hSession->cbk.control_unit_update(hSession,0," ");
 			hSession->cbk.typeahead_update(hSession,0," ");
 
@@ -434,17 +434,17 @@ LIB3270_EXPORT int lib3270_host_set_url(H3270 *hSession, const char *url) {
 }
 
 LIB3270_EXPORT int lib3270_has_active_script(const H3270 *h) {
-	return (h->oia.flag[LIB3270_OIA_STATUS_SCRIPT] != 0);
+	return (h->oia.flag[LIB3270_OIA_SCRIPT] != 0);
 }
 
 LIB3270_EXPORT int lib3270_get_typeahead(const H3270 *h) {
-	return (h->oia.flag[LIB3270_OIA_STATUS_TYPEAHEAD] != 0);
+	return (h->oia.flag[LIB3270_OIA_TYPEAHEAD] != 0);
 }
 
 LIB3270_EXPORT int lib3270_oia_get_control_unit_status(const H3270 *h) {
-	return (h->oia.flag[LIB3270_OIA_STATUS_CONTROL_UNIT] != 0);
+	return (h->oia.flag[LIB3270_OIA_PROTOCOL_MODE] != 0);
 }
 
 LIB3270_EXPORT int lib3270_oia_get_app_session(const H3270 *h) {
-	return (h->oia.flag[LIB3270_OIA_STATUS_APP_SESSION] != 0);
+	return (h->oia.flag[LIB3270_OIA_APP_SESSION] != 0);
 }

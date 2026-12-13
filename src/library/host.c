@@ -299,9 +299,6 @@ int set_cstate(H3270 *hSession, LIB3270_CSTATE cstate) {
 	// Notify OIA change
 	switch(hSession->connection.state) {
 	case LIB3270_NOT_CONNECTED:
-	case LIB3270_CONNECTING:
-	case LIB3270_PENDING:
-	case LIB3270_CONNECTED_INITIAL:
 		hSession->cbk.control_unit_update(
 			hSession,
 			1, 
@@ -314,10 +311,25 @@ int set_cstate(H3270 *hSession, LIB3270_CSTATE cstate) {
 		);
 		break;
 
+	case LIB3270_CONNECTING:
+	case LIB3270_PENDING:
+	case LIB3270_CONNECTED_INITIAL:
+		break;
+		
 	case LIB3270_CONNECTED_ANSI:
+		hSession->cbk.session_ownership_state(
+			hSession,
+			1, 
+			"A"
+		);
 		break;
 
 	case LIB3270_CONNECTED_3270:
+		hSession->cbk.control_unit_update(
+			hSession,
+			1, 
+			hSession->charset.symbols[LIB3270_SYMBOL_TN3270]
+		);
 		break;
 
 	case LIB3270_CONNECTED_INITIAL_E:

@@ -39,14 +39,19 @@
 
 const unsigned char int2ebc(H3270 *hSession, const int v) {
 	char asc[2] = { (char)(v & 0xFF), '\0' };
-	return asc2ebc(hSession,asc);
+	const char *ptr = asc;
+	return asc2ebc(hSession,&ptr);
 }
 
-const unsigned char asc2ebc(H3270 *hSession, const char *asc) {
+const unsigned char asc2ebc(H3270 *hSession, const char **asc) {
 
-	// TODO: Implement remap
+	if(asc && *asc) {
+		unsigned char rc = hSession->charset.asc2ebc(hSession->charset.context, *asc); 
+		(*asc)++;
+		return rc;
+	}
 
-	return hSession->charset.asc2ebc(hSession->charset.context, asc);
+	return 0;
 }
 
 const char * ebc2asc(H3270 *hSession, unsigned short ebc) {

@@ -495,9 +495,9 @@
 
  /// @brief Convert ASCII string to EBCDIC character code.
  /// @param session The session handle
- /// @param asc The ascii string.
+ /// @param asc Pointer to the ASCII scrint, will be updated to the next char.
  /// @return The EBCDIC character code.
- LIB3270_INTERNAL const unsigned char asc2ebc(H3270 *session, const char *asc);
+ LIB3270_INTERNAL const unsigned char asc2ebc(H3270 *session, const char **asc);
 
 __attribute__((always_inline)) inline void session_suspend(H3270 *hSession) {
 }

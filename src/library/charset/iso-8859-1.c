@@ -212,37 +212,6 @@ static const char * to_ld(const LIB3270_CHARSET_CONTEXT *context, unsigned short
 	return "?";
 }
 
-
-// static int do_remap(H3270 *session, unsigned short ebc, const char *iso, int scope, unsigned char REMAP_ONE_WAY) {
-
-// 	// Ignore mappings of EBCDIC control codes and the space character.
-// 	if (ebc <= 0x40) {
-// 		return EINVAL;
-// 	}
-
-// 	// If they want to map to a NULL or a blank, make it a one-way blank.
-// 	if (iso[0] == 0x0)
-// 		iso = "\x20";
-
-// 	if (iso[0] == 0x20)
-// 		REMAP_ONE_WAY = 1;
-
-// 	if (iso[0] <= 0xff) {
-// 		if (scope == BOTH || scope == REMAP_CS_ONLY) {
-// 			if (ebc > 0x40) {
-// 				session->charset.context->ebc2asc[ebc] = append(session->charset.context,iso);
-// 				if(!REMAP_ONE_WAY && iso[1] == 0x0) {
-// 					session->charset.context->asc2ebc[(int) (iso[0] & 0xFF) ] = ebc;
-// 				}
-// 			}
-// 		}
-// 	}
-
-// 	return 0;
-
-// }
-
-
 LIB3270_INTERNAL int set_iso_8859_1_charset(H3270 *hSession, const char *host_charset) {
 
 	// Compound literals are not constant initializers for static storage (C11).

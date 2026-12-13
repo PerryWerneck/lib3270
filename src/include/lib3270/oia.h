@@ -145,7 +145,7 @@ LIB3270_EXPORT LIB3270_MESSAGE lib3270_get_lock_status(const H3270 *hSession);
 ///
 /// @see LIB3270_OIA_PROTOCOL_MODE
 /// @see lib3270_oia_get_app_session
-LIB3270_EXPORT int lib3270_oia_get_control_unit_status(const H3270 *hSession);
+// LIB3270_EXPORT int lib3270_oia_get_control_unit_status(const H3270 *hSession);
 
 /// @brief Check the OIA application-session indicator.
 ///
@@ -159,7 +159,7 @@ LIB3270_EXPORT int lib3270_oia_get_control_unit_status(const H3270 *hSession);
 ///
 /// @see LIB3270_OIA_APP_SESSION
 /// @see lib3270_in_3270
-LIB3270_EXPORT int lib3270_oia_get_app_session(const H3270 *hSession);
+// LIB3270_EXPORT int lib3270_oia_get_app_session(const H3270 *hSession);
 
 #ifdef __cplusplus
 }

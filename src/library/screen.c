@@ -587,7 +587,7 @@ LIB3270_EXPORT int lib3270_cursor_set_position(H3270 *hSession, unsigned int row
 }
 
 void status_ctlr_done(H3270 *hSession) {
-	hSession->oia.flag[LIB3270_OIA_PROTOCOL_MODE] = True;
+	// hSession->oia.flag[LIB3270_OIA_PROTOCOL_MODE] = True;
 
 	hSession->cbk.control_unit_state(
 		hSession,
@@ -689,13 +689,13 @@ void message_changed(H3270 *hSession, LIB3270_MESSAGE id) {
 }
 
 void status_twait(H3270 *hSession) {
-	hSession->oia.flag[LIB3270_OIA_PROTOCOL_MODE] = False;
-	hSession->cbk.control_unit_state(hSession,0," ");
+	// hSession->oia.flag[LIB3270_OIA_PROTOCOL_MODE] = False;
+	hSession->cbk.control_unit_state(hSession,0,hSession->charset.symbols[LIB3270_SYMBOL_BLANK]);
 	message_changed(hSession,LIB3270_MESSAGE_TWAIT);
 }
 
 void status_typeahead(H3270 *hSession, unsigned char on) {
- 	hSession->oia.flag[LIB3270_OIA_TYPEAHEAD] = on;
+ 	// hSession->oia.flag[LIB3270_OIA_TYPEAHEAD] = on;
 	hSession->cbk.typeahead_state(
 		hSession,
 		on,

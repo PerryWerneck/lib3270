@@ -25,16 +25,29 @@
 
 #include <lib3270.h>
 
-/// @brief Fire CState change.
-/// @param hSession The session handle.
-/// @param cstate The new CState.
-/// @return non zero if state changed.
-/// @retval 0 The state was already in the required value.
-/// @retval 1 The state was changed.
+/// @brief Set the session connection state.
+///
+/// Updates @p hSession's LIB3270_CSTATE and invokes the session callbacks for
+/// the new state. When the overall connected or disconnected status changes,
+/// the corresponding online or offline action group is notified.
+///
+/// @param hSession Session handle.
+/// @param cstate New connection state.
+///
+/// @return Non-zero if the connection state changed.
+/// @retval 0 The connection state was already @p cstate.
+/// @retval 1 The connection state changed.
 LIB3270_INTERNAL int set_cstate(H3270 *hSession, LIB3270_CSTATE cstate);
 
-/// @brief Signal a state change.
-LIB3270_INTERNAL void notify_new_state(H3270 *h, LIB3270_STATE tx, int mode);
+/// @brief Notify registered listeners of a state change.
+///
+/// Calls all callbacks registered for @p tx with @p mode and the listener's
+/// userdata.
+///
+/// @param hSession Session handle.
+/// @param tx State identifier.
+/// @param mode State-specific value passed to the listeners.
+LIB3270_INTERNAL void notify_new_state(H3270 *hSession, LIB3270_STATE tx, int mode);
 
 LIB3270_INTERNAL void host_in3270(H3270 *session, LIB3270_CSTATE);
 

@@ -299,7 +299,6 @@ void ctlr_erase(H3270 *session, int alt) {
 		if (session->max.rows > 24 || session->max.cols > 80) {
 			if(session->vcontrol) {
 				ctlr_blanks(session);
-				session->cbk.display(session);
 			}
 
 			if(lib3270_get_toggle(session,LIB3270_TOGGLE_ALTSCREEN))
@@ -310,13 +309,11 @@ void ctlr_erase(H3270 *session, int alt) {
 	}
 
 	session->screen_alt = alt;
-	session->cbk.display(session);
+	session->cbk.screen_erase(session);
 
 }
 
-/**
- * @brief Interpret an incoming 3270 command.
- */
+/// @brief Interpret an incoming 3270 command.
 enum pds process_ds(H3270 *hSession, unsigned char *buf, int buflen) {
 	enum pds rv;
 

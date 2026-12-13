@@ -286,7 +286,7 @@ void lib3270_session_reset_callbacks(H3270 *hSession) {
 	// OIA
 	hSession->cbk.program_message_update	= nop_void;
 	hSession->cbk.control_unit_update		= nop_void;
-	hSession->cbk.app_session_update		= nop_void;
+	hSession->cbk.session_ownership_state	= nop_void;
 	hSession->cbk.typeahead_update			= nop_void;
 
 	// Cursor

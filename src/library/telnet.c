@@ -1799,17 +1799,18 @@ static void do_lnext(H3270 *hSession, char c) {
 #endif /*]*/
 
 const char * lib3270_connection_state_get_name(const LIB3270_CSTATE cstate) {
+
 	static const char *state_names[] = {
-		N_("Unconnected"),
-		N_("Connecting"),
-		N_("Pending"),
-		N_("Connected initial"),
-		N_("TN3270 NVT"),
-		N_("TN3270 3270"),
-		N_("TN3270E"),
-		N_("TN3270E NVT"),
-		N_("TN3270E SSCP-LU"),
-		N_("TN3270E 3270")
+		N_("Unconnected"),			// LIB3270_NOT_CONNECTED
+		N_("Connecting"),			// LIB3270_CONNECTING
+		N_("Pending"),				// LIB3270_PENDING
+		N_("Connected initial"),	// LIB3270_CONNECTED_INITIAL
+		N_("ANSI"),					// LIB3270_CONNECTED_ANSI
+		N_("3270"),					// LIB3270_CONNECTED_3270
+		N_("TN3270E"),				// LIB3270_CONNECTED_INITIAL_E
+		N_("TN3270E NVT"),			// LIB3270_CONNECTED_NVT
+		N_("TN3270E SSCP-LU"),		// LIB3270_CONNECTED_SSCP
+		N_("TN3270E 3270")			// LIB3270_CONNECTED_TN3270E
 	};
 
 	if(cstate > (sizeof(state_names)/sizeof(state_names[0])))

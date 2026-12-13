@@ -38,8 +38,13 @@ typedef struct _lib3270_session_callbacks {
 
 	// OIA
 	void (*program_message_update)(H3270 *session, LIB3270_MESSAGE id, const char *message);
-	void (*control_unit_update)(H3270 *session, unsigned char on, const char *status);
-	void (*app_session_update)(H3270 *session, unsigned char on);
+
+	// @brief Active after controller confirmation and cleared for terminal wait or disconnection; traditionally shown as an underlined A (or B for TN3270E)
+	void (*control_unit_update)(H3270 *session, unsigned char on, const char *symbol);
+	
+	/// @brief Indicates the session ownership/state: (∎, N, S, or ?)
+	void (*session_ownership_state)(H3270 *session, unsigned char on, const char *symbol);
+
 	void (*typeahead_update)(H3270 *session, unsigned char on, const char *status);
 
 	// Cursor

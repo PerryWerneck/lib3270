@@ -60,6 +60,8 @@
 #include <lib3270/oia.h>
 #include <private/network.h>
 #include <private/pointer.h>
+#include <private/charset.h>
+#include <private/screen.h>
 
 //
 // @brief Called from timer to attempt an automatic reconnection.
@@ -248,8 +250,8 @@ int connection_close(H3270 *hSession, int failed) {
 			hSession->ever_3270 = 0;
 		
 			hSession->oia.flag[LIB3270_OIA_PROTOCOL_MODE] = False;
-			hSession->cbk.control_unit_update(hSession,0," ");
-			hSession->cbk.typeahead_update(hSession,0," ");
+			hSession->cbk.control_unit_update(hSession,0,hSession->charset.symbols[LIB3270_SYMBOL_BLANK]);
+			hSession->cbk.typeahead_update(hSession,0,hSession->charset.symbols[LIB3270_SYMBOL_BLANK]);
 
 			notify_new_state(hSession,LIB3270_STATE_CONNECT, False);
 			message_changed(hSession,LIB3270_MESSAGE_DISCONNECTED);
@@ -269,39 +271,104 @@ int connection_close(H3270 *hSession, int failed) {
 }
 
 int set_cstate(H3270 *hSession, LIB3270_CSTATE cstate) {
-	debug("%s(%s,%d)",__FUNCTION__,lib3270_connection_state_get_name(cstate),(int) cstate);
 
-	if(hSession->connection.state != cstate) {
-		trace_dsn(
-		    hSession,
-		    "Connection state changes from %s to %s.\n",
-		    lib3270_connection_state_get_name(hSession->connection.state),
-		    lib3270_connection_state_get_name(cstate)
-		);
-
-		// Salve old states.
-		int connected = lib3270_is_connected(hSession);
-		int disconnected = lib3270_is_disconnected(hSession);
-
-		// Cstate has changed.
-		hSession->connection.state = cstate;
-
-		// Do I need to send notifications?
-
-		if(connected != lib3270_is_connected(hSession)) {
-			// Online state has changed, fire LIB3270_ACTION_GROUP_ONLINE
-			lib3270_action_group_notify(hSession, LIB3270_ACTION_GROUP_ONLINE);
-		}
-
-		if(disconnected != lib3270_is_disconnected(hSession)) {
-			// Offline state has changed, fire LIB3270_ACTION_GROUP_OFFLINE
-			lib3270_action_group_notify(hSession, LIB3270_ACTION_GROUP_OFFLINE);
-		}
-
-		return 1;
+	if(hSession->connection.state == cstate) {
+		return 0;
 	}
 
-	return 0;
+	debug(
+		"Connection state changes from %s to %s.\n",
+		lib3270_connection_state_get_name(hSession->connection.state),
+		lib3270_connection_state_get_name(cstate)
+	);
+
+	trace_dsn(
+		hSession,
+		"Connection state changes from %s to %s.\n",
+		lib3270_connection_state_get_name(hSession->connection.state),
+		lib3270_connection_state_get_name(cstate)
+	);
+
+	// Salve old states.
+	int connected = lib3270_is_connected(hSession);
+	int disconnected = lib3270_is_disconnected(hSession);
+
+	// Cstate has changed.
+	hSession->connection.state = cstate;
+
+	// Notify OIA change
+	switch(hSession->connection.state) {
+	case LIB3270_NOT_CONNECTED:
+	case LIB3270_CONNECTING:
+	case LIB3270_PENDING:
+	case LIB3270_CONNECTED_INITIAL:
+		hSession->cbk.control_unit_update(
+			hSession,
+			1, 
+			hSession->charset.symbols[LIB3270_SYMBOL_BLANK]
+		);
+		hSession->cbk.session_ownership_state(
+			hSession,
+			1, 
+			hSession->charset.symbols[LIB3270_SYMBOL_BLANK]
+		);
+		break;
+
+	case LIB3270_CONNECTED_ANSI:
+		break;
+
+	case LIB3270_CONNECTED_3270:
+		break;
+
+	case LIB3270_CONNECTED_INITIAL_E:
+		hSession->cbk.control_unit_update(
+			hSession,
+			1, 
+			hSession->charset.symbols[LIB3270_SYMBOL_TN3270E]
+		);
+		hSession->cbk.session_ownership_state(
+			hSession,
+			1, 
+			hSession->charset.symbols[LIB3270_SYMBOL_UNBOUND]
+		);
+		break;
+
+	case LIB3270_CONNECTED_NVT:
+		hSession->cbk.session_ownership_state(
+			hSession,
+			1, 
+			hSession->charset.symbols[LIB3270_SYMBOL_NVT]
+		);
+		break;
+
+	case LIB3270_CONNECTED_TN3270E:
+		hSession->cbk.session_ownership_state(
+			hSession,
+			1, 
+			hSession->charset.symbols[LIB3270_SYMBOL_LU_LU]
+		);
+		break;
+
+	case LIB3270_CONNECTED_SSCP:
+		hSession->cbk.session_ownership_state(
+			hSession,
+			1, 
+			hSession->charset.symbols[LIB3270_SYMBOL_SSCP_LU]
+		);
+		break;
+	}	
+
+	if(connected != lib3270_is_connected(hSession)) {
+		// Online state has changed, fire LIB3270_ACTION_GROUP_ONLINE
+		lib3270_action_group_notify(hSession, LIB3270_ACTION_GROUP_ONLINE);
+	}
+
+	if(disconnected != lib3270_is_disconnected(hSession)) {
+		// Offline state has changed, fire LIB3270_ACTION_GROUP_OFFLINE
+		lib3270_action_group_notify(hSession, LIB3270_ACTION_GROUP_OFFLINE);
+	}
+
+	return 1;
 
 }
 

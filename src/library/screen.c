@@ -63,7 +63,7 @@
 /*--[ Implement ]------------------------------------------------------------------------------------*/
 
 static void status_connect(H3270 *session, int ignored, void *dunno);
-static void status_3270_mode(H3270 *session, int ignored, void *dunno);
+// static void status_3270_mode(H3270 *session, int ignored, void *dunno);
 static unsigned short color_from_fa(H3270 *hSession, unsigned char fa);
 
 LIB3270_EXPORT int lib3270_is_selected(H3270 *hSession, unsigned int baddr) {
@@ -89,7 +89,7 @@ int screen_init(H3270 *session) {
 
 	// Set up callbacks for state changes.
 	lib3270_register_schange(session,LIB3270_STATE_CONNECT, status_connect,0);
-	lib3270_register_schange(session,LIB3270_STATE_3270_MODE, status_3270_mode,0);
+//	lib3270_register_schange(session,LIB3270_STATE_3270_MODE, status_3270_mode,0);
 //	lib3270_register_schange(session,LIB3270_STATE_PRINTER, status_printer,0);
 
 	// Set up the controller.
@@ -588,7 +588,13 @@ LIB3270_EXPORT int lib3270_cursor_set_position(H3270 *hSession, unsigned int row
 
 void status_ctlr_done(H3270 *hSession) {
 	hSession->oia.flag[LIB3270_OIA_PROTOCOL_MODE] = True;
-	hSession->cbk.control_unit_update(hSession,1,"?"); // FIX-ME: Set "A" ou "B" depending on session type
+
+	hSession->cbk.control_unit_update(
+		hSession,
+		1, 
+		hSession->charset.symbols[lib3270_in_e(hSession) ? LIB3270_SYMBOL_TN3270 : LIB3270_SYMBOL_TN3270E]
+	);
+
 	hSession->cbk.ctlr_done(hSession);
 }
 
@@ -688,6 +694,15 @@ void status_twait(H3270 *hSession) {
 	message_changed(hSession,LIB3270_MESSAGE_TWAIT);
 }
 
+void status_typeahead(H3270 *hSession, unsigned char on) {
+ 	hSession->oia.flag[LIB3270_OIA_TYPEAHEAD] = on;
+	hSession->cbk.typeahead_update(
+		hSession,
+		on,
+		hSession->charset.symbols[on ? LIB3270_SYMBOL_TYPEAHEAD : LIB3270_SYMBOL_BLANK]
+	);
+}
+
 void set_viewsize(H3270 *session, unsigned int rows, unsigned int cols) {
 
 	if(rows == session->view.rows && session->view.cols == cols)
@@ -707,16 +722,12 @@ static void status_connect(H3270 *hSession, int connected, void GNUC_UNUSED(*dun
 	ctlr_erase(hSession,1);
 
 	if (connected) {
-		hSession->cbk.app_session_update(hSession,IN_3270 && !IN_SSCP);
-		hSession->cbk.control_unit_update(hSession,1," ");
 		if (hSession->kybdlock & KL_AWAITING_FIRST)
 			id = LIB3270_MESSAGE_AWAITING_FIRST;
 		else
 			id = LIB3270_MESSAGE_CONNECTED;
 
 	} else {
-		hSession->cbk.app_session_update(hSession,0);
-		hSession->cbk.control_unit_update(hSession,1," ");
 		id = LIB3270_MESSAGE_DISCONNECTED;
 	}
 
@@ -724,18 +735,25 @@ static void status_connect(H3270 *hSession, int connected, void GNUC_UNUSED(*dun
 
 }
 
-static void status_3270_mode(H3270 *hSession, int GNUC_UNUSED(ignored), void GNUC_UNUSED(*dunno)) {
+// static void status_3270_mode(H3270 *hSession, int GNUC_UNUSED(ignored), void GNUC_UNUSED(*dunno)) {
 
-	if(IN_3270 && !IN_SSCP) {
-		hSession->oia.flag[LIB3270_OIA_PROTOCOL_MODE] = 1;
-		hSession->cbk.control_unit_update(hSession,1,"?");
-	} else {
-		hSession->oia.flag[LIB3270_OIA_PROTOCOL_MODE] = 0;
-		hSession->cbk.control_unit_update(hSession,1," ");
-	}
+// 	if(IN_3270 && !IN_SSCP) {
+// 		hSession->oia.flag[LIB3270_OIA_PROTOCOL_MODE] = 1;
+// 		hSession->cbk.control_unit_update(
+// 			hSession,
+// 			1,
+// 			hSession->charset.symbols[LIB3270_SYMBOL_BLANK]
+// 		);
+// 	} else {
+// 		hSession->oia.flag[LIB3270_OIA_PROTOCOL_MODE] = 0;
+// 		hSession->cbk.control_unit_update(
+// 			hSession,
+// 			1,
+// 			hSession->charset.symbols[LIB3270_SYMBOL_BLANK]);
+// 	}
 
 
-}
+// }
 
 LIB3270_EXPORT int lib3270_screen_display(H3270 *hSession) {
 	hSession->cbk.display(hSession);

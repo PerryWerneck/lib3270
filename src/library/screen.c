@@ -589,7 +589,7 @@ LIB3270_EXPORT int lib3270_cursor_set_position(H3270 *hSession, unsigned int row
 void status_ctlr_done(H3270 *hSession) {
 	hSession->oia.flag[LIB3270_OIA_PROTOCOL_MODE] = True;
 
-	hSession->cbk.control_unit_update(
+	hSession->cbk.control_unit_state(
 		hSession,
 		1, 
 		hSession->charset.symbols[lib3270_in_e(hSession) ? LIB3270_SYMBOL_TN3270 : LIB3270_SYMBOL_TN3270E]
@@ -680,7 +680,7 @@ void message_changed(H3270 *hSession, LIB3270_MESSAGE id) {
 	);
 
 	hSession->oia.status = id;
-	hSession->cbk.program_message_update(
+	hSession->cbk.program_message(
 		hSession, 
 		id, 
 		hSession->charset.program_message(id)
@@ -690,13 +690,13 @@ void message_changed(H3270 *hSession, LIB3270_MESSAGE id) {
 
 void status_twait(H3270 *hSession) {
 	hSession->oia.flag[LIB3270_OIA_PROTOCOL_MODE] = False;
-	hSession->cbk.control_unit_update(hSession,0," ");
+	hSession->cbk.control_unit_state(hSession,0," ");
 	message_changed(hSession,LIB3270_MESSAGE_TWAIT);
 }
 
 void status_typeahead(H3270 *hSession, unsigned char on) {
  	hSession->oia.flag[LIB3270_OIA_TYPEAHEAD] = on;
-	hSession->cbk.typeahead_update(
+	hSession->cbk.typeahead_state(
 		hSession,
 		on,
 		hSession->charset.symbols[on ? LIB3270_SYMBOL_TYPEAHEAD : LIB3270_SYMBOL_BLANK]
@@ -739,14 +739,14 @@ static void status_connect(H3270 *hSession, int connected, void GNUC_UNUSED(*dun
 
 // 	if(IN_3270 && !IN_SSCP) {
 // 		hSession->oia.flag[LIB3270_OIA_PROTOCOL_MODE] = 1;
-// 		hSession->cbk.control_unit_update(
+// 		hSession->cbk.control_unit_state(
 // 			hSession,
 // 			1,
 // 			hSession->charset.symbols[LIB3270_SYMBOL_BLANK]
 // 		);
 // 	} else {
 // 		hSession->oia.flag[LIB3270_OIA_PROTOCOL_MODE] = 0;
-// 		hSession->cbk.control_unit_update(
+// 		hSession->cbk.control_unit_state(
 // 			hSession,
 // 			1,
 // 			hSession->charset.symbols[LIB3270_SYMBOL_BLANK]);

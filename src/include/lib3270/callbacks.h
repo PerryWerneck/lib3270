@@ -37,15 +37,19 @@ typedef struct _lib3270_session_callbacks {
 	void (*screen_erase)(H3270 *session);
 
 	// OIA
-	void (*program_message_update)(H3270 *session, LIB3270_MESSAGE id, const char *message);
+	void (*program_message)(H3270 *session, LIB3270_MESSAGE id, const char *message);
 
 	// @brief Active after controller confirmation and cleared for terminal wait or disconnection; traditionally shown as an underlined A (or B for TN3270E)
-	void (*control_unit_update)(H3270 *session, unsigned char on, const char *symbol);
+	void (*control_unit_state)(H3270 *session, unsigned char on, const char *symbol);
 	
 	/// @brief Indicates the session ownership/state: (∎, N, S, or ?)
-	void (*session_ownership_state)(H3270 *session, unsigned char on, const char *symbol);
+	void (*session_ownership_state)(H3270 *session, const LIB3270_CSTATE cstate, const char *symbol);
 
-	void (*typeahead_update)(H3270 *session, unsigned char on, const char *status);
+	// @brief Active after controller confirmation and cleared for terminal wait or disconnection; traditionally shown as an underlined A (or B for TN3270E)
+	void (*typeahead_state)(H3270 *session, unsigned char on, const char *symbol);
+
+	// Indicates an active physical/logical connection to a 3174/3274-style Control Unit (or TCP/IP host emulating one).	
+	void (*session_active_state)(H3270 *session, unsigned char on, const char *status);
 
 	// Cursor
 	void (*cursor_move)(H3270 *session, unsigned short row, unsigned short col);

@@ -250,8 +250,6 @@ int connection_close(H3270 *hSession, int failed) {
 			hSession->ever_3270 = 0;
 		
 			hSession->oia.flag[LIB3270_OIA_PROTOCOL_MODE] = False;
-			hSession->cbk.control_unit_update(hSession,0,hSession->charset.symbols[LIB3270_SYMBOL_BLANK]);
-			hSession->cbk.typeahead_update(hSession,0,hSession->charset.symbols[LIB3270_SYMBOL_BLANK]);
 
 			notify_new_state(hSession,LIB3270_STATE_CONNECT, False);
 			message_changed(hSession,LIB3270_MESSAGE_DISCONNECTED);
@@ -299,33 +297,56 @@ int set_cstate(H3270 *hSession, LIB3270_CSTATE cstate) {
 	// Notify OIA change
 	switch(hSession->connection.state) {
 	case LIB3270_NOT_CONNECTED:
-		hSession->cbk.control_unit_update(
+		hSession->cbk.control_unit_state(
 			hSession,
 			1, 
 			hSession->charset.symbols[LIB3270_SYMBOL_BLANK]
 		);
 		hSession->cbk.session_ownership_state(
 			hSession,
-			1, 
+			hSession->connection.state, 
 			hSession->charset.symbols[LIB3270_SYMBOL_BLANK]
 		);
+		hSession->cbk.session_active_state(
+			hSession,
+			hSession->connection.state, 
+			hSession->charset.symbols[LIB3270_SYMBOL_BLANK]
+		);		
+		hSession->cbk.typeahead_state(
+			hSession,
+			0,
+			hSession->charset.symbols[LIB3270_SYMBOL_BLANK]
+		);
+
 		break;
 
 	case LIB3270_CONNECTING:
 	case LIB3270_PENDING:
-	case LIB3270_CONNECTED_INITIAL:
 		break;
-		
+
+	case LIB3270_CONNECTED_INITIAL:
+		hSession->cbk.session_ownership_state(
+			hSession,
+			hSession->connection.state, 
+			hSession->charset.symbols[LIB3270_SYMBOL_BLANK]
+		);
+		hSession->cbk.session_active_state(
+			hSession,
+			1, 
+			hSession->charset.symbols[LIB3270_SYMBOL_CONNECTED]
+		);		
+		break;
+
 	case LIB3270_CONNECTED_ANSI:
 		hSession->cbk.session_ownership_state(
 			hSession,
-			1, 
-			"A"
+			hSession->connection.state, 
+			hSession->charset.symbols[LIB3270_SYMBOL_ANSI]
 		);
 		break;
 
 	case LIB3270_CONNECTED_3270:
-		hSession->cbk.control_unit_update(
+		hSession->cbk.control_unit_state(
 			hSession,
 			1, 
 			hSession->charset.symbols[LIB3270_SYMBOL_TN3270]
@@ -333,14 +354,14 @@ int set_cstate(H3270 *hSession, LIB3270_CSTATE cstate) {
 		break;
 
 	case LIB3270_CONNECTED_INITIAL_E:
-		hSession->cbk.control_unit_update(
+		hSession->cbk.control_unit_state(
 			hSession,
 			1, 
 			hSession->charset.symbols[LIB3270_SYMBOL_TN3270E]
 		);
 		hSession->cbk.session_ownership_state(
 			hSession,
-			1, 
+			hSession->connection.state, 
 			hSession->charset.symbols[LIB3270_SYMBOL_UNBOUND]
 		);
 		break;
@@ -348,15 +369,20 @@ int set_cstate(H3270 *hSession, LIB3270_CSTATE cstate) {
 	case LIB3270_CONNECTED_NVT:
 		hSession->cbk.session_ownership_state(
 			hSession,
-			1, 
+			hSession->connection.state, 
 			hSession->charset.symbols[LIB3270_SYMBOL_NVT]
 		);
 		break;
 
 	case LIB3270_CONNECTED_TN3270E:
-		hSession->cbk.session_ownership_state(
+		hSession->cbk.control_unit_state(
 			hSession,
 			1, 
+			hSession->charset.symbols[LIB3270_SYMBOL_TN3270E]
+		);
+		hSession->cbk.session_ownership_state(
+			hSession,
+			hSession->connection.state, 
 			hSession->charset.symbols[LIB3270_SYMBOL_LU_LU]
 		);
 		break;
@@ -364,7 +390,7 @@ int set_cstate(H3270 *hSession, LIB3270_CSTATE cstate) {
 	case LIB3270_CONNECTED_SSCP:
 		hSession->cbk.session_ownership_state(
 			hSession,
-			1, 
+			hSession->connection.state, 
 			hSession->charset.symbols[LIB3270_SYMBOL_SSCP_LU]
 		);
 		break;

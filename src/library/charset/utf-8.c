@@ -321,6 +321,8 @@ LIB3270_INTERNAL int set_utf_8_charset(H3270 *hSession, const char *host_charset
 		"N",		// LIB3270_SYMBOL_NVT
 		"?",		// LIB3270_SYMBOL_UNBOUND
 
+		"A",		// LIB3270_SYMBOL_ANSI
+
 		"Ⓣ",		// LIB3270_SYMBOL_TYPEAHEAD
 		"🖶",		// LIB3270_SYMBOL_PRINTER
 

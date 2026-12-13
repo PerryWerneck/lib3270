@@ -316,6 +316,8 @@ LIB3270_INTERNAL int set_iso_8859_1_charset(H3270 *hSession, const char *host_ch
 		"S",		// LIB3270_SYMBOL_SSCP_LU
 		"N",		// LIB3270_SYMBOL_NVT
 		"?",		// LIB3270_SYMBOL_UNBOUND
+		
+		"A",		// LIB3270_SYMBOL_ANSI
 
 		"T",		// LIB3270_SYMBOL_TYPEAHEAD
 		"P",		// LIB3270_SYMBOL_PRINTER

@@ -472,7 +472,7 @@ LIB3270_EXPORT int lib3270_ft_start(H3270 *hSession) {
 
 	lib3270_emulate_input(
 		ft->host, 
-		&buffer, 
+		buffer, 
 		False
 	);
 

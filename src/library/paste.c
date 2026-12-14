@@ -28,6 +28,7 @@
 #include <config.h>
 #include <lib3270/memory.h>
 #include <internals.h>
+#include <private/input.h>
 
 /*
 #if defined(X3270_DISPLAY)

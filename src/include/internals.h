@@ -88,16 +88,6 @@
 #undef X3270_MENUS
 #endif /*]*/
 
-/**
- * @brief types of internal actions
- */
-enum iaction {
-	IA_STRING, IA_PASTE, IA_REDRAW,
-	IA_KEYPAD, IA_DEFAULT, IA_KEY,
-	IA_MACRO, IA_SCRIPT, IA_PEEK,
-	IA_TYPEAHEAD, IA_FT, IA_COMMAND, IA_KEYMAP,
-	IA_IDLE
-};
 
 #if defined(X3270_DBCS) /*[*/
 LIB3270_INTERNAL Boolean		dbcs;
@@ -149,14 +139,6 @@ LIB3270_INTERNAL Boolean		dbcs;
 #define DFT_BUF		(4 * 1024)
 #endif /*]*/
 
-/**
- * @brief input key type
- */
-enum keytype {
-	KT_STD,
-	KT_GE
-};
-
 LIB3270_INTERNAL struct _ansictl {
 	char     vintr;
 	char     vquit;
@@ -191,9 +173,6 @@ struct lib3270_state_callback {
 /// @brief Windows Event Log Handler.
 LIB3270_INTERNAL HANDLE hModule;
 #endif // _WIN32
-
-// Library internal calls
-LIB3270_INTERNAL int	key_ACharacter(H3270 *hSession, unsigned char c, enum keytype keytype, enum iaction cause,Boolean *skipped);
 
 /// @brief Move cursor to a new position.
 /// @see lib3270_cursor_set_address

@@ -72,6 +72,7 @@ struct ta;
 #include <private/pointer.h>
 #include <private/util.h>
 
+#include <private/input.h>
 #include <lib3270/actions.h>
 
 #ifdef X3270_TRACE
@@ -893,7 +894,7 @@ LIB3270_EXPORT int lib3270_input_string(H3270 *hSession, const unsigned char *st
 }
 
 // @brief Handle an ordinary character key.
-const char * key_ACharacter(H3270 *hSession, const char *input, enum keytype keytype, enum iaction cause,Boolean *skipped) {
+const char * key_ACharacter(H3270 *hSession, const char *input, enum keytype keytype, enum iaction cause, char *skipped) {
 	if (skipped != NULL)
 		*skipped = False;
 
@@ -1664,7 +1665,7 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 			case '\f':
 				if (pasting) {
 					static const char *str = " ";
-					key_ACharacter(hSession,&str,KT_STD, ia, &skipped);
+					key_ACharacter(hSession,str,KT_STD, ia, &skipped);
 				} else {
 					lib3270_clear(hSession);
 					skipped = False;
@@ -1713,17 +1714,17 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 				input++;
 				break;
 
-			case '[':	// APL left bracket */
-				input = key_ACharacter(hSession, input, KT_STD, ia, &skipped);
-				break;
+			// case '[':	// APL left bracket */
+			// 	input = key_ACharacter(hSession, input, KT_STD, ia, &skipped);
+			// 	break;
 
-			case ']':	/* APL right bracket */
-				input = key_ACharacter(hSession, input, KT_STD, ia, &skipped);
-				input++;
-				break;
+			// case ']':	/* APL right bracket */
+			// 	input = key_ACharacter(hSession, input, KT_STD, ia, &skipped);
+			// 	input++;
+			// 	break;
 
 			default:
-				key_ACharacter(hSession,(unsigned char) *input, KT_STD, ia, &skipped);
+				input = key_ACharacter(hSession,input, KT_STD, ia, &skipped);
 				break;
 			}
 			break;
@@ -1919,7 +1920,7 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 				break;
 			} else {
 				const char str[] = {literal,0};
-				key_ACharacter(hSession,&str, KT_STD, ia, &skipped);
+				key_ACharacter(hSession,str, KT_STD, ia, &skipped);
 				state = BASE;
 				continue;
 			}
@@ -1966,10 +1967,13 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 
 	case OCTAL:
 	case HEX:
-		key_ACharacter(hSession,(unsigned char) literal, KT_STD, ia, &skipped);
-		state = BASE;
-		if (lib3270_get_toggle(hSession,LIB3270_TOGGLE_MARGINED_PASTE) && BA_TO_COL(hSession->cursor_addr) < orig_col) {
-			(void) remargin(hSession,orig_col);
+		{
+			char str[] = {literal,0};
+			key_ACharacter(hSession, str, KT_STD, ia, &skipped);
+			state = BASE;
+			if (lib3270_get_toggle(hSession,LIB3270_TOGGLE_MARGINED_PASTE) && BA_TO_COL(hSession->cursor_addr) < orig_col) {
+				(void) remargin(hSession,orig_col);
+			}
 		}
 		break;
 

@@ -45,13 +45,14 @@ const unsigned char int2ebc(H3270 *hSession, const int v) {
 
 const unsigned char asc2ebc(H3270 *hSession, const char **asc) {
 
-	if(asc && *asc) {
-		unsigned char rc = hSession->charset.asc2ebc(hSession->charset.context, *asc); 
-		(*asc)++;
-		return rc;
+	if(!(asc && *asc)) {
+		return 0;
 	}
 
-	return 0;
+	// TODO: Check remap
+
+	// Translate
+	return hSession->charset.asc2ebc(hSession->charset.context, asc); 
 }
 
 const char * ebc2asc(H3270 *hSession, unsigned short ebc) {

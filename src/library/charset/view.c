@@ -47,12 +47,13 @@ LIB3270_EXPORT int lib3270_charsettable(H3270 *hSession)
 	static const char *hChars = "0123456789ABCDEF";
 	static const char *label = "Name:";
 
-	int f;
 	int margin_left = 5;
 	int baddr;
 	int chr;
 	int s, r;
 	const char *ptr;
+
+	FAIL_IF_ONLINE(hSession);
 
 	trace_event(hSession, "%s", "Showing charset table");
 
@@ -70,8 +71,6 @@ LIB3270_EXPORT int lib3270_charsettable(H3270 *hSession)
 		hSession->ea_buf[baddr + s].fg = hSession->ea_buf[baddr].fg = LIB3270_ATTR_COLOR_GRAY;
 		hSession->ea_buf[baddr + s].bg = hSession->ea_buf[baddr].bg = LIB3270_ATTR_COLOR_BLACK;
 		hSession->ea_buf[baddr + s].cs = hSession->ea_buf[baddr].cs = 0;
-
-		char *str = { (hChars+f), 0};
 		hSession->ea_buf[baddr + s].cc = hSession->ea_buf[baddr].cc = asc2ebc(hSession, &ptr);
 		hSession->ea_buf[baddr + s].gr = hSession->ea_buf[baddr].gr = 0;
 	}
@@ -90,6 +89,7 @@ LIB3270_EXPORT int lib3270_charsettable(H3270 *hSession)
 
 	chr = 0x40;
 
+	size_t f;
 	for (f = 0; f < 0x0c; f++)
 	{
 		baddr = (margin_left + (hSession->max.cols * 2)) + (f * 2) + 2;

@@ -174,77 +174,18 @@ LIB3270_EXPORT int lib3270_screen_display_charset(H3270 *hSession)
 			}
 #endif
 
+		} else {
+
+			// It's UTF-8 use the string
+			set_screen_contents(
+				hSession,
+				lib3270_translate_to_address(hSession,++row,margin_left),
+				utf
+			);
+
 		}
 
 	}
-
-
-	// {
-	// 	int baddr  = lib3270_translate_to_address(hSession,3,margin_left);
-	// 	int row = 4;
-	// 	ptr = "0123456789ABCDEF";
-	// 	while(*ptr) {
-	// 		baddr += 2;
-	// 		int addr = lib3270_translate_to_address(hSession,row++,margin_left-2);
-	// 		hSession->ea_buf[baddr].fg = hSession->ea_buf[addr].fg = LIB3270_ATTR_COLOR_GRAY;
-	// 		hSession->ea_buf[baddr].bg = hSession->ea_buf[addr].bg = LIB3270_ATTR_COLOR_BLACK;
-	// 		hSession->ea_buf[baddr].cs = hSession->ea_buf[addr].cs = 0;
-	// 		hSession->ea_buf[baddr].cc = hSession->ea_buf[addr].cc = asc2ebc(hSession, &ptr);
-	// 		hSession->ea_buf[baddr].gr = hSession->ea_buf[addr].gr = 0;
-	// 	}
-
-	// }
-
-	// baddr = margin_left + (hSession->max.cols * 2);
-	// s = 0x1a;
-	// ptr = hChars;
-	// while(*ptr) {
-	// 	hSession->ea_buf[baddr + s].fg = hSession->ea_buf[baddr].fg = LIB3270_ATTR_COLOR_GRAY;
-	// 	hSession->ea_buf[baddr + s].bg = hSession->ea_buf[baddr].bg = LIB3270_ATTR_COLOR_BLACK;
-	// 	hSession->ea_buf[baddr + s].cs = hSession->ea_buf[baddr].cs = 0;
-	// 	hSession->ea_buf[baddr + s].cc = hSession->ea_buf[baddr].cc = asc2ebc(hSession, &ptr);
-	// 	hSession->ea_buf[baddr + s].gr = hSession->ea_buf[baddr].gr = 0;
-	// 	baddr += hSession->max.cols;
-	// }
-
-	// chr = 0x40;
-
-	// size_t f;
-	// for (f = 0; f < 0x0c; f++)
-	// {
-	// 	baddr = (margin_left + (hSession->max.cols * 2)) + (f * 2) + 2;
-	// 	for (r = 0; r <= 0x0f; r++)
-	// 	{
-	// 		hSession->ea_buf[baddr].fg = LIB3270_ATTR_COLOR_YELLOW;
-	// 		hSession->ea_buf[baddr].bg = LIB3270_ATTR_COLOR_BLACK;
-	// 		hSession->ea_buf[baddr].cs = 0;
-	// 		hSession->ea_buf[baddr].cc = chr++;
-	// 		hSession->ea_buf[baddr].gr = 0;
-	// 		baddr += hSession->max.cols;
-	// 	}
-	// }
-
-	// baddr = margin_left + 0x1d + (hSession->max.cols * 2);
-	// ptr = type;
-	// while(*ptr) {
-	// 	hSession->ea_buf[baddr].fg = LIB3270_ATTR_COLOR_WHITE;
-	// 	hSession->ea_buf[baddr].bg = LIB3270_ATTR_COLOR_BLACK;
-	// 	hSession->ea_buf[baddr].cs = 0;
-	// 	hSession->ea_buf[baddr].cc = asc2ebc(hSession, &ptr);
-	// 	hSession->ea_buf[baddr].gr = 0;
-	// 	baddr++;
-	// }
-	// baddr++;
-
-	// ptr = hSession->charset.host;
-	// while(*ptr) {
-	// 	hSession->ea_buf[baddr].fg = LIB3270_ATTR_COLOR_YELLOW;
-	// 	hSession->ea_buf[baddr].bg = LIB3270_ATTR_COLOR_BLACK;
-	// 	hSession->ea_buf[baddr].cs = 0;
-	// 	hSession->ea_buf[baddr].cc = asc2ebc(hSession, &ptr);
-	// 	hSession->ea_buf[baddr].gr = 0;
-	// 	baddr++;
-	// }
 
 	hSession->cbk.display(hSession);
 

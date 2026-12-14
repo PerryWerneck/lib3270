@@ -45,10 +45,7 @@
 #include <private/host.h>
 #include <private/status.h>
 #include <private/popup.h>
-//#include "telnetc.h"
 #include <private/trace.h>
-//#include <private/util.h>
-//#include "screenc.h"
 
 #include <errno.h>
 #include <lib3270/properties.h>
@@ -62,6 +59,7 @@
 #include <private/pointer.h>
 #include <private/charset.h>
 #include <private/screen.h>
+#include <private/input.h>
 
 //
 // @brief Called from timer to attempt an automatic reconnection.
@@ -253,6 +251,7 @@ int connection_close(H3270 *hSession, int failed) {
 
 			notify_new_state(hSession,LIB3270_STATE_CONNECT, False);
 			message_changed(hSession,LIB3270_MESSAGE_DISCONNECTED);
+			kybdlock_notify(hSession,hSession->kybdlock);
 
 			hSession->cbk.update_connect(hSession,0);
 		}

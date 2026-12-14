@@ -113,6 +113,9 @@ void lib3270_session_free(H3270 *h) {
 	for(f=0; f<LIB3270_ACTION_GROUP_CUSTOM; f++)
 		lib3270_linked_list_free(&h->listeners.actions[f]);
 
+	// Release lock listeners.
+	lib3270_linked_list_free(&h->listeners.lock);
+
 	// Release Lu names
 	if(h->lu.names) {
 		lib3270_free(h->lu.names);
@@ -479,12 +482,12 @@ H3270 * lib3270_session_new(const char *model, int gui, const char *display_char
 	}
 
 	debug("%s: Initializing KYBD",__FUNCTION__);
-	lib3270_register_schange(hSession,LIB3270_STATE_CONNECT,kybd_connect,NULL);
-	lib3270_register_schange(hSession,LIB3270_STATE_3270_MODE,kybd_in3270,NULL);
+	lib3270_register_state_change(hSession,LIB3270_STATE_CONNECT,kybd_connect,NULL);
+	lib3270_register_state_change(hSession,LIB3270_STATE_3270_MODE,kybd_in3270,NULL);
 
 #if defined(X3270_ANSI)
 	debug("%s: Initializing ANSI",__FUNCTION__);
-	lib3270_register_schange(hSession,LIB3270_STATE_3270_MODE,ansi_in3270,NULL);
+	lib3270_register_state_change(hSession,LIB3270_STATE_3270_MODE,ansi_in3270,NULL);
 #endif // X3270_ANSI
 
 #if defined(X3270_FT)

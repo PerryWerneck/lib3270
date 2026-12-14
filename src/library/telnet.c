@@ -102,6 +102,7 @@
 #include <lib3270/toggle.h>
 #include <lib3270/memory.h>
 #include <private/network.h>
+#include <private/input.h>
 
 #if !defined(TELOPT_NAWS) /*[*/
 #define TELOPT_NAWS	31
@@ -694,7 +695,7 @@ static int telnet_fsm(H3270 *hSession, unsigned char c) {
 				cooked_init(hSession);
 #endif /*]*/
 			host_in3270(hSession,LIB3270_CONNECTED_ANSI);
-			lib3270_kybdlock_clear(hSession,KL_AWAITING_FIRST);
+			kybdlock_clear(hSession,KL_AWAITING_FIRST);
 			status_reset(hSession);
 			ps_process(hSession);
 		}

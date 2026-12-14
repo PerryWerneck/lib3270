@@ -117,8 +117,8 @@ static void set_ft_state(H3270FT *session, LIB3270_FT_STATE state) {
 
 void ft_init(H3270 *hSession) {
 	/* Register for state changes. */
-	lib3270_register_schange(hSession, LIB3270_STATE_CONNECT, ( void (*)(H3270 *, int, void *)) ft_connected, NULL);
-	lib3270_register_schange(hSession, LIB3270_STATE_3270_MODE, ( void (*)(H3270 *, int, void *)) ft_in3270, NULL);
+	lib3270_register_state_change(hSession, LIB3270_STATE_CONNECT, ( void (*)(H3270 *, int, void *)) ft_connected, NULL);
+	lib3270_register_state_change(hSession, LIB3270_STATE_3270_MODE, ( void (*)(H3270 *, int, void *)) ft_in3270, NULL);
 }
 
 LIB3270_EXPORT int lib3270_ft_cancel(H3270 *hSession, int force, const char *reason) {

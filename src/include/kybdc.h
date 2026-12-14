@@ -77,8 +77,6 @@ struct ta {
 LIB3270_INTERNAL void clear_xks(void);
 LIB3270_INTERNAL void do_reset(H3270 *session, Boolean explicit);
 
-LIB3270_INTERNAL void lib3270_kybdlock_clear(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE bits);
-
 LIB3270_INTERNAL void kybd_inhibit(H3270 *session, Boolean inhibit);
 LIB3270_INTERNAL int  kybd_prime(H3270 *hSession);
 LIB3270_INTERNAL void kybd_scroll_lock(Boolean lock);

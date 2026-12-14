@@ -42,6 +42,7 @@
 #include <private/status.h>
 #include <private/3270ds.h>
 #include <private/screen.h>
+#include <private/input.h>
 
 /*---[ Prototipes ]---------------------------------------------------------------------------------*/
 
@@ -63,7 +64,7 @@ LIB3270_EXPORT int lib3270_cursor_move(H3270 *hSession, short rows, short cols, 
 		
 	if (hSession->kybdlock) {
 		if (KYBDLOCK_IS_OERR(hSession)) {
-			lib3270_kybdlock_clear(hSession,KL_OERR_MASK);
+			kybdlock_clear(hSession,KL_OERR_MASK);
 			status_reset(hSession);
 		} else {
 			struct ta *ta = new_ta(hSession, TA_TYPE_CURSOR_MOVE);
@@ -193,7 +194,7 @@ static void do_left(H3270 *hSession) {
 static int cursor_left(H3270 *hSession) {
 	if (hSession->kybdlock) {
 		if(KYBDLOCK_IS_OERR(hSession)) {
-			lib3270_kybdlock_clear(hSession,KL_OERR_MASK);
+			kybdlock_clear(hSession,KL_OERR_MASK);
 			status_reset(hSession);
 		} else {
 			enq_action(hSession, cursor_left);
@@ -225,7 +226,7 @@ static int cursor_right(H3270 *hSession) {
 
 	if (hSession->kybdlock) {
 		if (KYBDLOCK_IS_OERR(hSession)) {
-			lib3270_kybdlock_clear(hSession,KL_OERR_MASK);
+			kybdlock_clear(hSession,KL_OERR_MASK);
 			status_reset(hSession);
 		} else {
 			enq_action(hSession, cursor_right);
@@ -259,7 +260,7 @@ static int cursor_up(H3270 *hSession) {
 	debug("kybdlock=%d OERR=%s",(int) hSession->kybdlock, (KYBDLOCK_IS_OERR(hSession) ? "yes" : "no"));
 	if (hSession->kybdlock) {
 		if (KYBDLOCK_IS_OERR(hSession)) {
-			lib3270_kybdlock_clear(hSession,KL_OERR_MASK);
+			kybdlock_clear(hSession,KL_OERR_MASK);
 			status_reset(hSession);
 		} else {
 			enq_action(hSession, cursor_up);
@@ -286,7 +287,7 @@ static int cursor_down(H3270 *hSession) {
 
 	if (hSession->kybdlock) {
 		if (KYBDLOCK_IS_OERR(hSession)) {
-			lib3270_kybdlock_clear(hSession,KL_OERR_MASK);
+			kybdlock_clear(hSession,KL_OERR_MASK);
 			status_reset(hSession);
 		} else {
 			enq_action(hSession, cursor_down);

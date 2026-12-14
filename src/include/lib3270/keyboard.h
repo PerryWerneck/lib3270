@@ -18,6 +18,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+
+#include <lib3270/input.h>
+
 #ifndef LIB3270_KEYBOARD_H_INCLUDED
 
 #define LIB3270_KEYBOARD_H_INCLUDED 1
@@ -26,29 +29,6 @@
 extern "C" {
 #endif
 
-/**
- * @brief keyboard lock states
- */
-typedef enum lib3270_keyboard_lock_state {
-	LIB3270_KL_UNLOCKED			= 0x0000,	///< @brief Keyboard is unlocked.
-
-	// Operator errors
-	LIB3270_KL_OERR_MASK		= 0x000f,
-	LIB3270_KL_OERR_PROTECTED	= 0x0001,
-	LIB3270_KL_OERR_NUMERIC		= 0x0002,
-	LIB3270_KL_OERR_OVERFLOW	= 0x0003,
-	LIB3270_KL_OERR_DBCS		= 0x0004,
-
-	LIB3270_KL_NOT_CONNECTED	= 0x0010,	///< @brief Not connected to host.
-	LIB3270_KL_AWAITING_FIRST	= 0x0020,
-	LIB3270_KL_OIA_TWAIT		= 0x0040,
-	LIB3270_KL_OIA_LOCKED		= 0x0080,
-	LIB3270_KL_DEFERRED_UNLOCK	= 0x0100,
-	LIB3270_KL_ENTER_INHIBIT	= 0x0200,
-	LIB3270_KL_SCROLLED			= 0x0400,
-	LIB3270_KL_OIA_MINUS		= 0x0800
-
-} LIB3270_KEYBOARD_LOCK_STATE;
 
 /**
  * @brief Wait for keyboard unlock.

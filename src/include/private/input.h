@@ -19,6 +19,7 @@
 
 #pragma once
 #include <lib3270/defs.h>
+#include <lib3270/input.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -93,6 +94,36 @@ enum iaction {
 LIB3270_INTERNAL const char * key_ACharacter(H3270 *hSession, const char *input, enum keytype keytype, enum iaction cause, char *skipped);
 
 // LIB3270_INTERNAL void status_compose(int on, unsigned char c, enum keytype keytype);
+
+/// @brief Turn on keyboard-lock bits.
+///
+/// ORs @p bits into the session @c kybdlock field. When the stored value
+/// changes, listeners are notified with @c LIB3270_MESSAGE_KYBDLOCK.
+/// When that change also makes the @c LIB3270_KL_DEFERRED_UNLOCK bit in
+/// @p bits differ from the bit already stored, @c unlock_delay_time is
+/// set to the current time.
+///
+/// @param session Session handle.
+/// @param bits Lock bits to set. Several @c LIB3270_KEYBOARD_LOCK_STATE
+/// values may be combined.
+LIB3270_INTERNAL void kybdlock_set(H3270 *session, LIB3270_KEYBOARD_LOCK_STATE bits);
+
+/// @brief Turn off keyboard-lock bits.
+///
+/// Clears every @c kybdlock bit that is set in @p bits. When the stored
+/// value changes, listeners are notified with @c LIB3270_MESSAGE_KYBDLOCK.
+/// Turning off @c LIB3270_KL_DEFERRED_UNLOCK sets @c unlock_delay_time
+/// to zero.
+///
+/// A value with every bit set, including -1, clears the whole lock. The
+/// complement of one lock bit, such as @c ~LIB3270_KL_AWAITING_FIRST,
+/// clears every bit except that one.
+///
+/// @param hSession Session handle.
+/// @param bits Lock bits to clear.
+LIB3270_INTERNAL void kybdlock_clear(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE bits);
+
+LIB3270_INTERNAL void kybdlock_notify(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE bits);
 
 #ifdef __cplusplus
 }

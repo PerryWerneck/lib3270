@@ -60,13 +60,14 @@ struct ta;
 #include <private/host.h>
 #include "kybdc.h"
 #include <private/popup.h>
-#include "screenc.h"
+// #include "screenc.h"
 #include <private/screen.h>
 #include <private/status.h>
 #include "telnetc.h"
 #include <private/toggle.h>
 #include <private/trace.h>
-//#include "utf8c.h"
+#include <private/input.h>
+////#include "utf8c.h"
 #include <private/util.h>
 #if defined(X3270_DBCS) /*[*/
 #include "widec.h"
@@ -101,7 +102,7 @@ LIB3270_EXPORT int lib3270_nextfield(H3270 *hSession) {
 
 	if (hSession->kybdlock) {
 		if(KYBDLOCK_IS_OERR(hSession)) {
-			lib3270_kybdlock_clear(hSession,KL_OERR_MASK);
+			kybdlock_clear(hSession,KL_OERR_MASK);
 			status_reset(hSession);
 		} else {
 			enq_action(hSession, lib3270_nextfield);
@@ -129,7 +130,7 @@ LIB3270_EXPORT int lib3270_previousfield(H3270 *hSession) {
 
 	if (hSession->kybdlock) {
 		if (KYBDLOCK_IS_OERR(hSession)) {
-			lib3270_kybdlock_clear(hSession,KL_OERR_MASK);
+			kybdlock_clear(hSession,KL_OERR_MASK);
 			status_reset(hSession);
 		} else {
 			enq_action(hSession, lib3270_previousfield);

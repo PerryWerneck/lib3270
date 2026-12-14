@@ -98,7 +98,6 @@ static const unsigned char pa_xlate[] = {
 static		Boolean key_Character(H3270 *hSession, int code, Boolean with_ge, Boolean pasting,Boolean *skipped);
 static int	flush_ta(H3270 *hSession);
 static void	key_AID(H3270 *session, unsigned char aid_code);
-static void	kybdlock_set(H3270 *session, unsigned int bits);
 
 /* Composite key mappings. */
 
@@ -292,13 +291,8 @@ static int flush_ta(H3270 *hSession) {
 	return any;
 }
 
-/**
- * @brief Set bits in the keyboard lock.
- */
-static void kybdlock_set(H3270 *hSession, unsigned int bits) {
-	unsigned int n;
-
-	n = hSession->kybdlock | bits;
+LIB3270_INTERNAL void kybdlock_set(H3270 *hSession, unsigned int bits) {
+	unsigned int n = hSession->kybdlock | bits;
 	if (n != hSession->kybdlock) {
 #if defined(KYBDLOCK_TRACE)
 		trace_event(hSession,"  %s: kybdlock |= 0x%04x, 0x%04x -> 0x%04x\n", "set", bits, hSession->kybdlock, n);
@@ -309,18 +303,12 @@ static void kybdlock_set(H3270 *hSession, unsigned int bits) {
 		}
 		hSession->kybdlock = n;
 		message_changed(hSession,LIB3270_MESSAGE_KYBDLOCK);
+		kybdlock_notify(hSession,n);
 	}
 }
 
-/**
- * @brief Clear bits in the keyboard lock.
- *
- */
-void lib3270_kybdlock_clear(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE bits) {
+void kybdlock_clear(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE bits) {
 	unsigned int n = hSession->kybdlock & ~( (unsigned int) bits);
-
-//	trace("%s: kybdlock=%d",__FUNCTION__,n);
-
 	if (n != hSession->kybdlock) {
 #if defined(KYBDLOCK_TRACE)
 		trace_event(hSession,"  %s: kybdlock &= ~0x%04x, 0x%04x -> 0x%04x\n", "clear", bits, hSession->kybdlock, n);
@@ -331,6 +319,7 @@ void lib3270_kybdlock_clear(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE bits) {
 		}
 		hSession->kybdlock = n;
 		message_changed(hSession,LIB3270_MESSAGE_KYBDLOCK);
+		kybdlock_notify(hSession,n);
 	}
 }
 
@@ -347,7 +336,7 @@ void kybd_inhibit(H3270 *session, Boolean inhibit) {
 		if (session->kybdlock == KL_ENTER_INHIBIT)
 			status_reset(session);
 	} else {
-		lib3270_kybdlock_clear(session,KL_ENTER_INHIBIT);
+		kybdlock_clear(session,KL_ENTER_INHIBIT);
 		if (!session->kybdlock)
 			status_reset(session);
 	}
@@ -360,7 +349,7 @@ void kybd_connect(H3270 *session, int connected, void GNUC_UNUSED(*dunno)) {
 	if (session->kybdlock & KL_DEFERRED_UNLOCK)
 		session->timer.remove(session, session->unlock_id);
 
-	lib3270_kybdlock_clear(session, -1);
+	kybdlock_clear(session, -1);
 
 	if (connected) {
 		/* Wait for any output or a WCC(restore) from the host */
@@ -378,7 +367,7 @@ void kybd_in3270(H3270 *hSession, int GNUC_UNUSED(in3270), void GNUC_UNUSED(*dun
 	if (hSession->kybdlock & KL_DEFERRED_UNLOCK)
 		hSession->timer.remove(hSession, hSession->unlock_id);
 
-	lib3270_kybdlock_clear(hSession,~KL_AWAITING_FIRST);
+	kybdlock_clear(hSession,~KL_AWAITING_FIRST);
 
 	/* There might be a macro pending. */
 	if (CONNECTED)
@@ -929,7 +918,7 @@ LIB3270_EXPORT int lib3270_clear_operator_error(H3270 *hSession) {
 		return ENOENT;
 
 	if(KYBDLOCK_IS_OERR(hSession)) {
-		lib3270_kybdlock_clear(hSession,KL_OERR_MASK);
+		kybdlock_clear(hSession,KL_OERR_MASK);
 		status_reset(hSession);
 		return 0;
 	}
@@ -940,7 +929,7 @@ LIB3270_EXPORT int lib3270_clear_operator_error(H3270 *hSession) {
  * @brief Deferred keyboard unlock.
  */
 static int defer_unlock(H3270 *hSession, void GNUC_UNUSED(*userdata)) {
-	lib3270_kybdlock_clear(hSession,KL_DEFERRED_UNLOCK);
+	kybdlock_clear(hSession,KL_DEFERRED_UNLOCK);
 	status_reset(hSession);
 	if(CONNECTED)
 		ps_process(hSession);
@@ -984,9 +973,9 @@ void do_reset(H3270 *hSession, Boolean explicit) {
 	 * Otherwise (from the host), schedule a deferred keyboard unlock.
 	 */
 	if (explicit || lib3270_get_ft_state(hSession) != LIB3270_FT_STATE_NONE || (!hSession->unlock_delay) || (hSession->unlock_delay_time != 0 && (time(NULL) - hSession->unlock_delay_time) > 1)) {
-		lib3270_kybdlock_clear(hSession,-1);
+		kybdlock_clear(hSession,-1);
 	} else if (hSession->kybdlock & (KL_DEFERRED_UNLOCK | KL_OIA_TWAIT | KL_OIA_LOCKED | KL_AWAITING_FIRST)) {
-		lib3270_kybdlock_clear(hSession,~KL_DEFERRED_UNLOCK);
+		kybdlock_clear(hSession,~KL_DEFERRED_UNLOCK);
 		kybdlock_set(hSession,KL_DEFERRED_UNLOCK);
 
 		if(hSession->unlock_delay_ms) {

@@ -60,7 +60,7 @@
 #include <private/trace.h>
 #include "screenc.h"
 #include <lib3270/memory.h>
-
+#include <private/input.h>
 
 // Statics
 static void update_formatted(H3270 *session);
@@ -110,9 +110,9 @@ static const unsigned char code_table[64] = {
  */
 void ctlr_init(H3270 *session, unsigned GNUC_UNUSED(cmask)) {
 	/* Register callback routines. */
-	lib3270_register_schange(session,LIB3270_STATE_HALF_CONNECT, ctlr_half_connect, 0);
-	lib3270_register_schange(session,LIB3270_STATE_CONNECT, ctlr_connect, 0);
-	lib3270_register_schange(session,LIB3270_STATE_3270_MODE, ctlr_connect, 0);
+	lib3270_register_state_change(session,LIB3270_STATE_HALF_CONNECT, ctlr_half_connect, 0);
+	lib3270_register_state_change(session,LIB3270_STATE_CONNECT, ctlr_connect, 0);
+	lib3270_register_state_change(session,LIB3270_STATE_3270_MODE, ctlr_connect, 0);
 }
 
 /**
@@ -263,7 +263,7 @@ static void ctlr_connect(H3270 *hSession, int GNUC_UNUSED(ignored), void GNUC_UN
 		hSession->ea_buf[-1].fa = FA_PRINTABLE | FA_PROTECT;
 
 	if (!IN_3270 || (IN_SSCP && (hSession->kybdlock & KL_OIA_TWAIT))) {
-		lib3270_kybdlock_clear(hSession,KL_OIA_TWAIT);
+		kybdlock_clear(hSession,KL_OIA_TWAIT);
 		status_reset(hSession);
 	}
 
@@ -1546,7 +1546,7 @@ enum pds ctlr_write(H3270 *hSession, unsigned char buf[], int buflen, Boolean er
 		hSession->aid = AID_NO;
 		do_reset(hSession,False);
 	} else if (hSession->kybdlock & KL_OIA_TWAIT) {
-		lib3270_kybdlock_clear(hSession,KL_OIA_TWAIT);
+		kybdlock_clear(hSession,KL_OIA_TWAIT);
 		message_changed(hSession,LIB3270_MESSAGE_SYSWAIT);
 	}
 	if (wcc_sound_alarm)

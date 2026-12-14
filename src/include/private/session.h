@@ -481,6 +481,9 @@
 		/// @brief Action listeners.
 		lib3270_linked_list actions[LIB3270_ACTION_GROUP_CUSTOM];
 
+		/// @brief Keyboard lock listeners
+		lib3270_linked_list lock;
+
 	} listeners;
 
 	unsigned int tasks;

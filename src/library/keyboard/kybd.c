@@ -1680,11 +1680,6 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 					lib3270_clear_aid_key(hSession);
 					skipped = False;
 					if (IN_3270) {
-						hSession->cbk.screen_changed(
-							hSession,
-							orig_addr,
-							hSession->cursor_addr
-						);
 						return input;
 					}
 				}
@@ -1772,11 +1767,6 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 				skipped = False;
 				state = BASE;
 				if (IN_3270) {
-					hSession->cbk.screen_changed(
-						hSession,
-						orig_addr,
-						hSession->cursor_addr
-					);
 					return input;
 				}
 				break;

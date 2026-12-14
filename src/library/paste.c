@@ -85,35 +85,35 @@ typedef struct _paste_data {
  *
  * @return A Boolean indicating success.
  */
-static int remargin(H3270 *hSession, int lmargin) {
-	int ever = False;
-	int baddr, b0 = 0;
-	int faddr;
-	unsigned char fa;
+// static int remargin(H3270 *hSession, int lmargin) {
+// 	int ever = False;
+// 	int baddr, b0 = 0;
+// 	int faddr;
+// 	unsigned char fa;
 
-	if(lib3270_get_toggle(hSession,LIB3270_TOGGLE_MARGINED_PASTE)) {
-		baddr = hSession->cursor_addr;
-		while(BA_TO_COL(baddr) < ((unsigned int) lmargin)) {
-			baddr = ROWCOL_TO_BA(BA_TO_ROW(baddr), lmargin);
-			if (!ever) {
-				b0 = baddr;
-				ever = True;
-			}
+// 	if(lib3270_get_toggle(hSession,LIB3270_TOGGLE_MARGINED_PASTE)) {
+// 		baddr = hSession->cursor_addr;
+// 		while(BA_TO_COL(baddr) < ((unsigned int) lmargin)) {
+// 			baddr = ROWCOL_TO_BA(BA_TO_ROW(baddr), lmargin);
+// 			if (!ever) {
+// 				b0 = baddr;
+// 				ever = True;
+// 			}
 
-			faddr = lib3270_field_addr(hSession,baddr);
-			fa = hSession->ea_buf[faddr].fa;
-			if (faddr == baddr || FA_IS_PROTECTED(fa)) {
-				baddr = lib3270_get_next_unprotected(hSession,baddr);
-				if (baddr <= b0)
-					return 0;
-			}
+// 			faddr = lib3270_field_addr(hSession,baddr);
+// 			fa = hSession->ea_buf[faddr].fa;
+// 			if (faddr == baddr || FA_IS_PROTECTED(fa)) {
+// 				baddr = lib3270_get_next_unprotected(hSession,baddr);
+// 				if (baddr <= b0)
+// 					return 0;
+// 			}
 
-		}
-		cursor_move(hSession,baddr);
-	}
+// 		}
+// 		cursor_move(hSession,baddr);
+// 	}
 
-	return -1;
-}
+// 	return -1;
+// }
 
 // static int paste_char(H3270 *hSession, PASTE_DATA *data, unsigned char c) {
 

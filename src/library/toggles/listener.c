@@ -81,7 +81,11 @@ LIB3270_EXPORT void lib3270_unregister_lock_change(H3270 *hSession, const void *
 
 LIB3270_INTERNAL void kybdlock_notify(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE bits) {
 	struct lib3270_linked_list_node * node;
-	for(node = hSession->listeners.lock.first; node; node = node->next) {
+	struct lib3270_linked_list_node * next = hSession->listeners.lock.first;
+
+	while(next) {
+		node = next;
+		next = node->next;
 		((struct lock_callback *) node)->func(hSession,bits,node->userdata);
 	}
 }

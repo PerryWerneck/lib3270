@@ -282,6 +282,7 @@ lib_src += [
   'src/library/charset/iso-8859-1.c',
   'src/library/charset/utf-8.c',
   'src/library/connect.c',
+  'src/library/script.c',
   'src/library/ctlr.c',
   'src/library/cursor.c',
   'src/library/colors.c',

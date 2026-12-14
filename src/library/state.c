@@ -19,6 +19,7 @@
  */
 
 #include <internals.h>
+#include <lib3270/input.h>
 
 /*---[ Implement ]------------------------------------------------------------------------------------------------------------*/
 
@@ -66,7 +67,7 @@ LIB3270_EXPORT int lib3270_in_e(const H3270 *h) {
 	return (h->connection.state >= LIB3270_CONNECTED_INITIAL_E);
 }
 
-LIB3270_EXPORT int lib3270_is_unlocked(const H3270 *h) {
+LIB3270_EXPORT int lib3270_keyboard_is_unlocked(const H3270 *h) {
 	return !(h->kybdlock) && lib3270_is_connected(h);
 }
 

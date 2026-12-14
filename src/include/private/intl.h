@@ -20,7 +20,7 @@
  #pragma once
  #include <config.h>
 
- #ifdef HAVE_LIBINTL
+ #if defined(HAVE_LIBINTL) && defined(GETTEXT_PACKAGE)
 	#include <locale.h>
 	#include <libintl.h>
 	#define _( x ) 			dgettext(GETTEXT_PACKAGE,x)

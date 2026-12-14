@@ -106,6 +106,10 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 /// @return 0.
 LIB3270_EXPORT int lib3270_clear_aid_key(H3270 *hSession);
 
+
+LIB3270_EXPORT int lib3270_keyboard_is_unlocked(const H3270 *hSession);
+
+
 LIB3270_EXPORT const void * lib3270_register_lock_change(H3270 *hSession, void (*func)(H3270 *, LIB3270_KEYBOARD_LOCK_STATE, void *), void *userdata);
 LIB3270_EXPORT void lib3270_unregister_lock_change(H3270 *hSession, const void *id);
 

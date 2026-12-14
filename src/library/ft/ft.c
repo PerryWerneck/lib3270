@@ -47,11 +47,12 @@
 #include <private/host.h>
 #include "kybdc.h"
 #include <private/popup.h>
-#include "screenc.h"
+// #include "screenc.h"
 // #include "tablesc.h"
-#include "telnetc.h"
-#include <private/util.h>
+// #include "telnetc.h"
+// #include <private/util.h>
 #include <private/trace.h>
+#include <lib3270/input.h>
 
 static void ft_connected(H3270 *session, int ignored, void *unused);
 static void ft_in3270(H3270 *session, int ignored, void *unused);
@@ -469,7 +470,11 @@ LIB3270_EXPORT int lib3270_ft_start(H3270 *hSession) {
 
 	trace_event(hSession,"Sending FT request:\n%s\n",buffer);
 
-	lib3270_emulate_input(ft->host, buffer, strlen(buffer), False);
+	lib3270_emulate_input(
+		ft->host, 
+		&buffer, 
+		False
+	);
 
 	if(ft->flags & LIB3270_FT_OPTION_RECEIVE)
 		ft_message(ft,_( "Waiting for GET response" ));

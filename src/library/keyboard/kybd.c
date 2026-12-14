@@ -620,12 +620,10 @@ static void key_Character_wrapper(H3270 *hSession, const char *param1, const cha
 	(void) key_Character(hSession, code, with_ge, pasting, NULL);
 }
 
-/**
- * @brief Handle an ordinary displayable character key.
- *
- * Lots of stuff to handle insert-mode, protected fields and etc.
- *
- */
+//
+// @brief Handle an ordinary displayable character key.
+// Lots of stuff to handle insert-mode, protected fields and etc.
+//
 static Boolean key_Character(H3270 *hSession, int code, Boolean with_ge, Boolean pasting, Boolean *skipped) {
 	register int	baddr, faddr, xaddr;
 	register unsigned char	fa;
@@ -658,13 +656,13 @@ static Boolean key_Character(H3270 *hSession, int code, Boolean with_ge, Boolean
 		return False;
 	}
 
-	/* Can't put an SBCS in a DBCS field. */
+	// Can't put an SBCS in a DBCS field.
 	if (hSession->ea_buf[faddr].cs == CS_DBCS) {
 		operator_error(hSession,KL_OERR_DBCS);
 		return False;
 	}
 
-	/* If it's an SI (end of DBCS subfield), move over one position. */
+	// If it's an SI (end of DBCS subfield), move over one position.
 	if (hSession->ea_buf[baddr].cc == EBC_si) {
 		INC_BA(baddr);
 		if (baddr == faddr) {
@@ -673,7 +671,7 @@ static Boolean key_Character(H3270 *hSession, int code, Boolean with_ge, Boolean
 		}
 	}
 
-	/* Add the character. */
+	// Add the character.
 	if (hSession->ea_buf[baddr].cc == EBC_so) {
 
 		if (lib3270_get_toggle(hSession,LIB3270_TOGGLE_INSERT)) {
@@ -808,7 +806,7 @@ static Boolean key_Character(H3270 *hSession, int code, Boolean with_ge, Boolean
 	ctlr_add_gr(hSession,baddr, 0);
 	INC_BA(baddr);
 
-	/* Replace leading nulls with blanks, if desired. */
+	// Replace leading nulls with blanks, if desired.
 	if (hSession->formatted && lib3270_get_toggle(hSession,LIB3270_TOGGLE_BLANK_FILL)) {
 		register int	baddr_fill = baddr;
 
@@ -820,10 +818,10 @@ static Boolean key_Character(H3270 *hSession, int code, Boolean with_ge, Boolean
 				Boolean aborted = True;
 				register int baddr_scan = baddr_fill;
 
-				/*
-				 * Check the field within the preceeding line
-				 * for NULLs.
-				 */
+				//
+				// Check the field within the preceeding line
+				// for NULLs.
+				//
 				while (baddr_scan != faddr) {
 					if (hSession->ea_buf[baddr_scan].cc != EBC_null) {
 						aborted = False;
@@ -845,11 +843,11 @@ static Boolean key_Character(H3270 *hSession, int code, Boolean with_ge, Boolean
 
 	mdt_set(hSession,hSession->cursor_addr);
 
-	/*
-	 * Implement auto-skip, and don't land on attribute bytes.
-	 * This happens for all pasted data (even DUP), and for all
-	 * keyboard-generated data except DUP.
-	 */
+	//
+	// Implement auto-skip, and don't land on attribute bytes.
+	// This happens for all pasted data (even DUP), and for all
+	// keyboard-generated data except DUP.
+	//
 	if (pasting || (code != EBC_dup)) {
 		while (hSession->ea_buf[baddr].fa) {
 			if (skipped != NULL)
@@ -894,33 +892,30 @@ LIB3270_EXPORT int lib3270_input_string(H3270 *hSession, const unsigned char *st
 	return rc;
 }
 
-/**
- * @brief Handle an ordinary character key, given an ASCII code.
- *
- */
-int key_ACharacter(H3270 *hSession, unsigned char c, enum keytype keytype, enum iaction cause,Boolean *skipped) {
+// @brief Handle an ordinary character key.
+const char * key_ACharacter(H3270 *hSession, const char *input, enum keytype keytype, enum iaction cause,Boolean *skipped) {
 	if (skipped != NULL)
 		*skipped = False;
 
-	trace_event(hSession," %s -> Key(\"%s\") Hex(%02x)\n",ia_name[(int) cause], ctl_see((int) c), (int) c);
+	int ebc = (int) asc2ebc(hSession,&input);
 
-	if (IN_3270) {
-		if (c < ' ') {
+	// FIX-ME: Shouldnt pass *input here.
+	trace_event(hSession," %s -> Key(\"%s\") Hex(%02x)\n",ia_name[(int) cause], ctl_see((int) *input), (int) *input);
+
+	if(IN_3270) {
+		if (!ebc) {
 			trace_event(hSession,"  dropped (control char)\n");
-			return errno = EINVAL;
+			errno = EINVAL;
+		} else {
+			(void) key_Character(hSession, ebc, keytype == KT_GE, False, skipped);
 		}
-		(void) key_Character(hSession, (int) int2ebc(hSession,c), keytype == KT_GE, False, skipped);
-	}
-#if defined(X3270_ANSI) /*[*/
-	else if (IN_ANSI) {
-		net_sendc(hSession,(char) c);
-	}
-#endif /*]*/
-	else {
+	} else if (IN_ANSI) {
+		net_sendc(hSession,(char) *input);
+	} else {
 		trace_event(hSession,"  dropped (not connected)\n");
-		return errno = ENOTCONN;
+		errno = ENOTCONN;
 	}
-	return 0;
+	return input;
 }
 
 LIB3270_EXPORT int lib3270_clear_operator_error(H3270 *hSession) {
@@ -1626,9 +1621,6 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 	int orig_addr;
 	int orig_col;
 	Boolean skipped = False;
-
-	char c;
-
 	orig_addr = hSession->cursor_addr;
 	orig_col  = BA_TO_COL(hSession->cursor_addr);
 
@@ -1671,7 +1663,8 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 
 			case '\f':
 				if (pasting) {
-					key_ACharacter(hSession,(unsigned char) ' ',KT_STD, ia, &skipped);
+					static const char *str = " ";
+					key_ACharacter(hSession,&str,KT_STD, ia, &skipped);
 				} else {
 					lib3270_clear(hSession);
 					skipped = False;
@@ -1706,11 +1699,12 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 				break;
 
 			case '\\':	// backslashes are NOT special when pasting
-				if (!pasting)
+				if (pasting) {
+					input = key_ACharacter(hSession, input, KT_STD, ia, &skipped);
+				} else {
 					state = BACKSLASH;
-				else
-					key_ACharacter(hSession,(unsigned char) c,KT_STD, ia, &skipped);
-				input++;
+					input++;
+				}
 				break;
 
 			case '\033': // ESC is special only when pasting
@@ -1719,13 +1713,12 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 				input++;
 				break;
 
-			case '[':	/* APL left bracket */
-				key_ACharacter(hSession,(unsigned char) c, KT_STD, ia, &skipped);
-				input++;
+			case '[':	// APL left bracket */
+				input = key_ACharacter(hSession, input, KT_STD, ia, &skipped);
 				break;
 
 			case ']':	/* APL right bracket */
-				key_ACharacter(hSession,(unsigned char) c, KT_STD, ia, &skipped);
+				input = key_ACharacter(hSession, input, KT_STD, ia, &skipped);
 				input++;
 				break;
 
@@ -1736,20 +1729,23 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 			break;
 
 		case BACKSLASH:	// last character was a backslash
-			switch (c) {
+			switch(*input) {
 			case 'a':
 				hSession->cbk.ring_bell(hSession,1);
+				input++;
 				state = BASE;
 				break;
 
 			case 'b':
 				lib3270_cursor_left(hSession);
+				input++;
 				skipped = False;
 				state = BASE;
 				break;
 
 			case 'f':
 				lib3270_clear(hSession);
+				input++;
 				skipped = False;
 				state = BASE;
 				if (IN_3270)
@@ -1759,6 +1755,7 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 
 			case 'n':
 				lib3270_enter(hSession);
+				input++;
 				skipped = False;
 				state = BASE;
 				if (IN_3270)
@@ -1768,37 +1765,41 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 
 			case 'p':
 				state = BACKP;
+				input++;
 				break;
 
 			case 'r':
 				lib3270_newline(hSession);
+				input++;
 				skipped = False;
 				state = BASE;
 				break;
 
 			case 't':
-				lib3270_nextfield(hSession);
-				skipped = False;
-				state = BASE;
-				break;
-
 			case 'T':
 				lib3270_nextfield(hSession);
+				input++;
 				skipped = False;
 				state = BASE;
 				break;
 
 			case 'v':
-				popup_an_error(hSession,_( "%s: Vertical tab not supported" ),action_name(String_action));
+				popup_an_error(
+					hSession,
+					_( "%s: Vertical tab not supported" ),
+					action_name(String_action)
+				);
 				state = BASE;
+				input++;
 				break;
 
 			case 'x':
 				state = BACKX;
+				input++;
 				break;
 
 			case '\\':
-				key_ACharacter(hSession,(unsigned char) c, KT_STD, ia,&skipped);
+				input = key_ACharacter(hSession, input, KT_STD, ia,&skipped);
 				state = BASE;
 				break;
 
@@ -1811,43 +1812,57 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 			case '6':
 			case '7':
 				state = OCTAL;
+				input++;
 				literal = 0;
 				nc = 0;
 				continue;
 
 			default:
 				state = BASE;
+				input++;
 				continue;
 			}
 			break;
 
 		case BACKP:	// last two characters were "\p"
-			switch (c) {
+			switch (*input) {
 			case 'a':
 				literal = 0;
 				nc = 0;
 				state = BACKPA;
+				input++;
 				break;
 
 			case 'f':
 				literal = 0;
 				nc = 0;
 				state = BACKPF;
+				input++;
 				break;
 
 			default:
-				popup_an_error(hSession,_( "%s: Unknown character after \\p" ),action_name(String_action));
+				popup_an_error(
+					hSession,
+					_( "%s: Unknown character after \\p" ),
+					action_name(String_action)
+				);
 				state = BASE;
+				input++;
 				break;
 			}
 			break;
 
 		case BACKPF: // last three characters were "\pf"
-			if (nc < 2 && isdigit(c)) {
-				literal = (literal * 10) + (c - '0');
+			if (nc < 2 && isdigit(*input)) {
+				literal = (literal * 10) + (*input - '0');
 				nc++;
+				input++;
 			} else if (!nc) {
-				popup_an_error(hSession,_( "%s: Unknown character after \\pf" ),action_name(String_action));
+				popup_an_error(
+					hSession,
+					_( "%s: Unknown character after \\pf" ),
+					action_name(String_action)
+				);
 				state = BASE;
 			} else {
 				do_pf(hSession,literal);
@@ -1860,11 +1875,15 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 			break;
 
 		case BACKPA: // last three characters were "\pa"
-			if (nc < 1 && isdigit(c)) {
-				literal = (literal * 10) + (c - '0');
+			if (nc < 1 && isdigit(*input)) {
+				literal = (literal * 10) + (*input - '0');
 				nc++;
 			} else if (!nc) {
-				popup_an_error(hSession,_( "%s: Unknown character after \\pa" ),action_name(String_action));
+				popup_an_error(
+					hSession,
+					_( "%s: Unknown character after \\pa" ),
+					action_name(String_action)
+				);
 				state = BASE;
 			} else {
 				do_pa(hSession, literal);
@@ -1877,52 +1896,60 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 			break;
 
 		case BACKX:	// last two characters were "\x"
-			if (isxdigit(c)) {
+			if (isxdigit(*input)) {
 				state = HEX;
 				literal = 0;
 				nc = 0;
-				continue;
+				input++;		
 			} else {
-				popup_an_error(hSession,_( "%s: Missing hex digits after \\x" ),action_name(String_action));
+				popup_an_error(
+					hSession,
+					_( "%s: Missing hex digits after \\x" ),
+					action_name(String_action)
+				);
 				state = BASE;
-				continue;
 			}
 			continue;
 
 		case OCTAL:	// have seen \ and one or more octal digits
-			if (nc < 3 && isdigit(c) && c < '8') {
-				literal = (literal * 8) + FROM_HEX(c);
+			if (nc < 3 && isdigit(*input) && *input < '8') {
+				literal = (literal * 8) + FROM_HEX(*input);
 				nc++;
+				input++;
 				break;
 			} else {
-				key_ACharacter(hSession,(unsigned char) literal, KT_STD,ia, &skipped);
+				const char str[] = {literal,0};
+				key_ACharacter(hSession,&str, KT_STD, ia, &skipped);
 				state = BASE;
 				continue;
 			}
 
 		case HEX:	// have seen \ and one or more hex digits
-			if (nc < 2 && isxdigit(c)) {
-				literal = (literal * 16) + FROM_HEX(c);
+			if (nc < 2 && isxdigit(*input)) {
+				literal = (literal * 16) + FROM_HEX(*input);
 				nc++;
+				input++;
 				break;
 			} else {
-				key_ACharacter(hSession,(unsigned char) literal, KT_STD, ia, &skipped);
+				input = key_ACharacter(hSession, input, KT_STD, ia, &skipped);
 				state = BASE;
 				continue;
 			}
 
 		case XGE:	// have seen ESC
-			switch (c) {
+			switch (*input) {
 			case ';':	/* FM */
 				key_Character(hSession, EBC_fm, False, True, &skipped);
+				input++;
 				break;
 
 			case '*':	// DUP
 				key_Character(hSession, EBC_dup, False, True, &skipped);
+				input++;
 				break;
 
 			default:
-				key_ACharacter(hSession,(unsigned char) c, KT_GE, ia,&skipped);
+				input = key_ACharacter(hSession, input, KT_GE, ia,&skipped);
 				break;
 			}
 			state = BASE;

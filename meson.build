@@ -261,6 +261,10 @@ if c.compiles('#include <malloc.h>', name : 'malloc.h')
   app_conf.set('HAVE_MALLOC_H', 1)
 endif
 
+if c.has_function('mmap', prefix: '#include <sys/mman.h>')
+  app_conf.set('HAVE_MMAP', 1)
+endif
+
 #
 # Sources
 #

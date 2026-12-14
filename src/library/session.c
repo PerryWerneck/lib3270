@@ -292,6 +292,10 @@ static void selection_update(H3270 *hSession, int start, int end) {
 	hSession->cbk.screen_changed(hSession,start,end);
 }
 
+static void autostart(H3270 *hSession) {
+	debug("%s",__FUNCTION__);
+}
+
 void lib3270_session_reset_callbacks(H3270 *hSession) {
 	
 	// Default calls
@@ -338,7 +342,7 @@ void lib3270_session_reset_callbacks(H3270 *hSession) {
 	hSession->cbk.update_ssl				= nop_void;
 	hSession->cbk.display					= screen_disp;
 	hSession->cbk.set_width					= nop_void;
-	hSession->cbk.autostart					= nop_void;
+	hSession->cbk.autostart					= autostart;
 	hSession->cbk.set_timer					= nop_void;
 	hSession->cbk.print						= print;
 	hSession->cbk.save						= save;

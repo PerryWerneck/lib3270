@@ -65,6 +65,7 @@ typedef struct _lib3270_session_callbacks {
 	void (*key_aid)(H3270 *hSession, unsigned char aid_code);
 	int	 (*action)(H3270 *hSession, const char *name);
 	void (*ring_bell)(H3270 *hSession, int id);
+	void (*autostart)(H3270 *session);
 
 	// TODO: Check if this are still necessary
 	void (*display)(H3270 *session);
@@ -82,7 +83,6 @@ typedef struct _lib3270_session_callbacks {
 	void (*set_timer)(H3270 *session, unsigned char on);
 	void (*set_selection)(H3270 *session, unsigned char on);
 	void (*ctlr_done)(H3270 *session);
-	void (*autostart)(H3270 *session);
 
 	// Returns 0 to indicate that reconnection is allowed and no error code is present.
 	int (*reconnect_allowed)(H3270 *session);

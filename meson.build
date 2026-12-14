@@ -271,7 +271,6 @@ lib_src += [
   'src/library/array.c',
   'src/library/bounds.c',
   'src/library/charset/charset.c',
-  'src/library/charset/convert.c',
   'src/library/charset/getset.c',
   'src/library/charset/iconv.c',
   'src/library/charset/remap.c',

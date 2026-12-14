@@ -39,7 +39,7 @@ typedef struct _lib3270_charset {
 
  	LIB3270_CHARSET_CONTEXT * context;	///< @brief Charset context.
 
-	const unsigned char (*asc2ebc)(const LIB3270_CHARSET_CONTEXT *context, const char *asc);
+	const unsigned char (*asc2ebc)(const LIB3270_CHARSET_CONTEXT *context, const char **asc);
 	const char * (*ebc2asc)(const LIB3270_CHARSET_CONTEXT *context, unsigned short ebc);
 	const char * (*ebc2cg)(const LIB3270_CHARSET_CONTEXT *context, unsigned short ebc);
 

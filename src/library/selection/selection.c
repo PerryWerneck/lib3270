@@ -316,7 +316,7 @@ LIB3270_EXPORT char * lib3270_get_string_at_address(H3270 *hSession, int offset,
 		len = maxlen;
 	}
 
-	debug("%s: offset=%d len=%d",__FUNCTION__,offset,len);
+//	debug("%s: offset=%d len=%d",__FUNCTION__,offset,len);
 	
 	struct string_context context;
 	memset(&context,0,sizeof(context));

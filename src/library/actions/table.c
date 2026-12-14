@@ -753,7 +753,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.icon = NULL,
 			.label = N_("Test pattern"),
 			.summary = N_("Show test pattern"),
-			.activate = lib3270_screen_load_pattern,
+			.activate = lib3270_screen_display_pattern,
 
 			.group = LIB3270_ACTION_GROUP_OFFLINE,
 			.activatable = lib3270_is_disconnected
@@ -767,7 +767,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.icon = NULL,
 			.label = N_("Charset table"),
 			.summary = N_("Show charset table"),
-			.activate = lib3270_charsettable,
+			.activate = lib3270_screen_display_charset,
 
 			.group = LIB3270_ACTION_GROUP_OFFLINE,
 			.activatable = lib3270_is_disconnected

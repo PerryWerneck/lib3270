@@ -43,6 +43,7 @@ struct ta;
 #include <lib3270/trace.h>
 #include <private/log.h>
 #include <lib3270/toggle.h>
+#include <lib3270/input.h>
 #include <private/ctlr.h>
 #include <stdlib.h>
 
@@ -1606,8 +1607,19 @@ static Boolean remargin(H3270 *hSession, int lmargin) {
 	return True;
 }
 
-LIB3270_EXPORT int lib3270_emulate_input(H3270 *hSession, const char *s, int len, int pasting) {
-	enum { BASE, BACKSLASH, BACKX, BACKP, BACKPA, BACKPF, OCTAL, HEX, XGE } state = BASE;
+LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *input, int pasting) {
+	enum { 
+		BASE, 
+		BACKSLASH, 
+		BACKX, 
+		BACKP, 
+		BACKPA, 
+		BACKPF, 
+		OCTAL, 
+		HEX, 
+		XGE 
+	} state = BASE;
+
 	int literal = 0;
 	int nc = 0;
 	enum iaction ia = pasting ? IA_PASTE : IA_STRING;
@@ -1615,78 +1627,46 @@ LIB3270_EXPORT int lib3270_emulate_input(H3270 *hSession, const char *s, int len
 	int orig_col;
 	Boolean skipped = False;
 
-#if defined(X3270_DBCS) /*[*/
-	unsigned char ebc[2];
-	unsigned char cx;
-	static UChar *w_ibuf = NULL;
-	static size_t w_ibuf_len = 0;
-	UChar c;
-	UChar *ws;
-#else /*][*/
 	char c;
-	const char *ws;
-#endif /*]*/
 
 	orig_addr = hSession->cursor_addr;
 	orig_col  = BA_TO_COL(hSession->cursor_addr);
 
-	if(len < 0)
-		len = strlen(s);
+	// In the switch statements below, "break" generally means "consume
+	// this character," while "continue" means "rescan this character."
+	while (*input) {
 
-	/*
-	 * Convert from a multi-byte string to a Unicode string.
-	 */
-#if defined(X3270_DBCS) /*[*/
-	if (len > w_ibuf_len) {
-		w_ibuf_len = len;
-		w_ibuf = (UChar *)Realloc(w_ibuf, w_ibuf_len * sizeof(UChar));
-	}
-	len = mb_to_unicode(s, len, w_ibuf, w_ibuf_len, NULL);
-	if (len < 0) {
-		return -1; /* failed */
-	}
-	ws = w_ibuf;
-#else /*][*/
-	ws = s;
-#endif /*]*/
-
-	/*
-	 * In the switch statements below, "break" generally means "consume
-	 * this character," while "continue" means "rescan this character."
-	 */
-	while (len) {
-
-		/*
-		 * It isn't possible to unlock the keyboard from a string,
-		 * so if the keyboard is locked, it's fatal
-		 */
+		// It isn't possible to unlock the keyboard from a string,
+		// so if the keyboard is locked, it's fatal
 		if (hSession->kybdlock) {
 			trace_event(hSession,"  keyboard locked, string dropped\n");
-			return errno = EPERM;
+			errno = EPERM;
+			return NULL;
 		}
 
 		if (pasting && IN_3270) {
 
-			/* Check for cursor wrap to top of screen. */
-			if (hSession->cursor_addr < orig_addr)
-				return len-1;		/* wrapped */
+			// Check for cursor wrap to top of screen.
+			if (hSession->cursor_addr < orig_addr) {
+				errno = EOVERFLOW;
+				return input;
+			}
 
-			/* Jump cursor over left margin. */
+			// Jump cursor over left margin.
 			if (lib3270_get_toggle(hSession,LIB3270_TOGGLE_MARGINED_PASTE) && BA_TO_COL(hSession->cursor_addr) < orig_col) {
 				if (!remargin(hSession,orig_col))
-					return len-1;
+					return input;
 				skipped = True;
 			}
 		}
 
-		c = *ws;
-
 		switch (state) {
 		case BASE:
-			switch (c) {
+			switch (*input) {
 			case '\b':
 				lib3270_cursor_left(hSession);
 				skipped = False;
+				input++;
 				break;
 
 			case '\f':
@@ -1696,8 +1676,9 @@ LIB3270_EXPORT int lib3270_emulate_input(H3270 *hSession, const char *s, int len
 					lib3270_clear(hSession);
 					skipped = False;
 					if (IN_3270)
-						return len-1;
+						return input;
 				}
+				input++;
 				break;
 
 			case '\n':
@@ -1709,67 +1690,55 @@ LIB3270_EXPORT int lib3270_emulate_input(H3270 *hSession, const char *s, int len
 					lib3270_enter(hSession);
 					skipped = False;
 					if (IN_3270)
-						return len-1;
+						return input;
 				}
+				input++;
 				break;
 
-			case '\r':	/* ignored */
+			case '\r':	// ignored
+				input++;
 				break;
 
 			case '\t':
 				lib3270_nextfield(hSession);
 				skipped = False;
+				input++;
 				break;
 
-			case '\\':	/* backslashes are NOT special when pasting */
+			case '\\':	// backslashes are NOT special when pasting
 				if (!pasting)
 					state = BACKSLASH;
 				else
 					key_ACharacter(hSession,(unsigned char) c,KT_STD, ia, &skipped);
+				input++;
 				break;
 
-			case '\033': /* ESC is special only when pasting */
+			case '\033': // ESC is special only when pasting
 				if (pasting)
 					state = XGE;
+				input++;
 				break;
 
 			case '[':	/* APL left bracket */
 				key_ACharacter(hSession,(unsigned char) c, KT_STD, ia, &skipped);
+				input++;
 				break;
 
 			case ']':	/* APL right bracket */
 				key_ACharacter(hSession,(unsigned char) c, KT_STD, ia, &skipped);
+				input++;
 				break;
 
 			default:
-				/*
-				#if defined(X3270_DBCS)
-								//
-								// Try mapping it to the 8-bit character set,
-								// otherwise to the 16-bit character set.
-								//
-								if (dbcs_map8(c, &cx)) {
-									key_ACharacter((unsigned char)cx,
-									    KT_STD, ia_cause, &skipped);
-									break;
-								} else if (dbcs_map16(c, ebc)) {
-									(void) key_WCharacter(ebc, &skipped);
-									break;
-								} else {
-									trace_event(hSession,"Cannot convert U+%04x to "
-									    "EBCDIC\n", c & 0xffff);
-									break;
-								}
-				#endif */
-				key_ACharacter(hSession,(unsigned char) c, KT_STD, ia, &skipped);
+				key_ACharacter(hSession,(unsigned char) *input, KT_STD, ia, &skipped);
 				break;
 			}
 			break;
 
-		case BACKSLASH:	/* last character was a backslash */
+		case BACKSLASH:	// last character was a backslash
 			switch (c) {
 			case 'a':
-				popup_an_error(hSession,_( "%s: Bell not supported" ),action_name(String_action));
+				hSession->cbk.ring_bell(hSession,1);
 				state = BASE;
 				break;
 
@@ -1784,7 +1753,7 @@ LIB3270_EXPORT int lib3270_emulate_input(H3270 *hSession, const char *s, int len
 				skipped = False;
 				state = BASE;
 				if (IN_3270)
-					return len-1;
+					return input;
 				else
 					break;
 
@@ -1793,7 +1762,7 @@ LIB3270_EXPORT int lib3270_emulate_input(H3270 *hSession, const char *s, int len
 				skipped = False;
 				state = BASE;
 				if (IN_3270)
-					return len-1;
+					return input;
 				else
 					break;
 
@@ -1852,7 +1821,7 @@ LIB3270_EXPORT int lib3270_emulate_input(H3270 *hSession, const char *s, int len
 			}
 			break;
 
-		case BACKP:	/* last two characters were "\p" */
+		case BACKP:	// last two characters were "\p"
 			switch (c) {
 			case 'a':
 				literal = 0;
@@ -1873,7 +1842,7 @@ LIB3270_EXPORT int lib3270_emulate_input(H3270 *hSession, const char *s, int len
 			}
 			break;
 
-		case BACKPF: /* last three characters were "\pf" */
+		case BACKPF: // last three characters were "\pf"
 			if (nc < 2 && isdigit(c)) {
 				literal = (literal * 10) + (c - '0');
 				nc++;
@@ -1884,13 +1853,13 @@ LIB3270_EXPORT int lib3270_emulate_input(H3270 *hSession, const char *s, int len
 				do_pf(hSession,literal);
 				skipped = False;
 				if (IN_3270)
-					return len-1;
+					return input;
 				state = BASE;
 				continue;
 			}
 			break;
 
-		case BACKPA: /* last three characters were "\pa" */
+		case BACKPA: // last three characters were "\pa"
 			if (nc < 1 && isdigit(c)) {
 				literal = (literal * 10) + (c - '0');
 				nc++;
@@ -1901,13 +1870,13 @@ LIB3270_EXPORT int lib3270_emulate_input(H3270 *hSession, const char *s, int len
 				do_pa(hSession, literal);
 				skipped = False;
 				if (IN_3270)
-					return len-1;
+					return input;
 				state = BASE;
 				continue;
 			}
 			break;
 
-		case BACKX:	/* last two characters were "\x" */
+		case BACKX:	// last two characters were "\x"
 			if (isxdigit(c)) {
 				state = HEX;
 				literal = 0;
@@ -1920,7 +1889,7 @@ LIB3270_EXPORT int lib3270_emulate_input(H3270 *hSession, const char *s, int len
 			}
 			continue;
 
-		case OCTAL:	/* have seen \ and one or more octal digits */
+		case OCTAL:	// have seen \ and one or more octal digits
 			if (nc < 3 && isdigit(c) && c < '8') {
 				literal = (literal * 8) + FROM_HEX(c);
 				nc++;
@@ -1931,7 +1900,7 @@ LIB3270_EXPORT int lib3270_emulate_input(H3270 *hSession, const char *s, int len
 				continue;
 			}
 
-		case HEX:	/* have seen \ and one or more hex digits */
+		case HEX:	// have seen \ and one or more hex digits
 			if (nc < 2 && isxdigit(c)) {
 				literal = (literal * 16) + FROM_HEX(c);
 				nc++;
@@ -1942,13 +1911,13 @@ LIB3270_EXPORT int lib3270_emulate_input(H3270 *hSession, const char *s, int len
 				continue;
 			}
 
-		case XGE:	/* have seen ESC */
+		case XGE:	// have seen ESC
 			switch (c) {
 			case ';':	/* FM */
 				key_Character(hSession, EBC_fm, False, True, &skipped);
 				break;
 
-			case '*':	/* DUP */
+			case '*':	// DUP
 				key_Character(hSession, EBC_dup, False, True, &skipped);
 				break;
 
@@ -1959,8 +1928,6 @@ LIB3270_EXPORT int lib3270_emulate_input(H3270 *hSession, const char *s, int len
 			state = BASE;
 			break;
 		}
-		ws++;
-		len--;
 	}
 
 	switch (state) {
@@ -1998,8 +1965,7 @@ LIB3270_EXPORT int lib3270_emulate_input(H3270 *hSession, const char *s, int len
 		break;
 	}
 
-	hSession->cbk.display(hSession);
-	return len;
+	return input;
 }
 
 #if defined(X3270_FT) /*[*/

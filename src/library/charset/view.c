@@ -117,7 +117,7 @@ LIB3270_EXPORT int lib3270_screen_display_charset(H3270 *hSession)
 			);
 		}
 
-		static const char *utf = "çÇ ãõÃÕ áéíóú ÁÉÍÓÚ âêîôû ÂÊÎÔÛ";
+		static const char *utf = "çÇ ãõÃÕ áéíóú ÁÉÍÓÚ âêîôû ÂÊÎÔÛ ºª§";
 
 		static const unsigned short ebcdic[] = {
 			0x48, 0x68, 0x40,								// çÇ
@@ -125,7 +125,8 @@ LIB3270_EXPORT int lib3270_screen_display_charset(H3270 *hSession)
 			0x45, 0x51, 0x55, 0xce, 0xde, 0x40,				// áéíóú
 			0x65, 0x71, 0x75, 0xee, 0xfe, 0x40,				// ÁÉÍÓÚ
 			0x42, 0x52, 0x56, 0xcb, 0xdb, 0x40,				// âêîôû
-			0x62, 0x72, 0x76, 0xeb, 0xfb					// ÂÊÎÔÛ
+			0x62, 0x72, 0x76, 0xeb, 0xfb, 0x40,				// ÂÊÎÔÛ
+			0x9b, 0x9a, 0xb5								// ºª§
 		};
 
 		int baddr = lib3270_translate_to_address(hSession,++row,margin_left);

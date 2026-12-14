@@ -95,10 +95,7 @@
 
  static int show_charset(H3270 *hSession) {
 
-	lib3270_set_display_charset(hSession,"ISO-8859-1");
 	lib3270_screen_display_charset(hSession);
-	
-	lib3270_set_display_charset(hSession,"UTF-8");
 	unsigned int cols = lib3270_screen_get_width(hSession);
 
 	for(unsigned int row = 0; row < lib3270_screen_get_height(hSession); row++) {

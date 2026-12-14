@@ -321,6 +321,8 @@ void lib3270_session_reset_callbacks(H3270 *hSession) {
 	// Actions
 	hSession->cbk.key_aid					= nop_void;
 
+	// Misc
+	hSession->cbk.check_policy				= check_policy;
 
 	// Legacy
 	hSession->cbk.update_viewsize			= nop_void;
@@ -343,7 +345,6 @@ void lib3270_session_reset_callbacks(H3270 *hSession) {
 	hSession->cbk.action					= default_action;
 	hSession->cbk.word_selected				= nop_void;
 	hSession->cbk.reconnect_allowed			= reconnect_allowed;
-	hSession->cbk.check_policy			=	 check_policy;
 
 	#pragma GCC diagnostic pop
 

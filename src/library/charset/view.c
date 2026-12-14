@@ -42,7 +42,7 @@
 
 /*---[ Implement ]------------------------------------------------------------------------------------------------------------*/
 
-LIB3270_EXPORT int lib3270_charsettable(H3270 *hSession)
+LIB3270_EXPORT int lib3270_screen_display_charset(H3270 *hSession)
 {
 	static const char *hChars = "0123456789ABCDEF";
 	static const char *label = "Name:";

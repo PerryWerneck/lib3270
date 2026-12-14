@@ -127,7 +127,20 @@ LIB3270_EXPORT unsigned int lib3270_screen_get_length(const H3270 *h);
 /// @return 0 if Ok, non zero if not (sets errno)
 /// @retval EINVAL Invalid session handle
 /// @retval EISCONN Session is online
-LIB3270_EXPORT int lib3270_screen_load_pattern(H3270 *hSession);
+LIB3270_EXPORT int lib3270_screen_display_pattern(H3270 *hSession);
+
+///
+/// @brief Show the host charset table.
+///
+/// Replace the screen contents with hexadecimal row and column labels,
+/// the EBCDIC glyphs from 0x40 through 0xFF, and the host charset name.
+///
+/// @param hSession	TN3270 Session handle.
+///
+/// @return 0 if Ok, non zero if not (sets errno)
+/// @retval EINVAL Invalid session handle
+/// @retval EISCONN Session is online
+LIB3270_EXPORT int lib3270_screen_display_charset(H3270 *hSession);
 
 #ifdef __cplusplus
 }

@@ -506,17 +506,6 @@ LIB3270_EXPORT int lib3270_deletefield(H3270 *hSession);
 LIB3270_EXPORT int lib3270_sysreq(H3270 *hSession);
 
 /**
- *
- * @brief
- *
- * @param hSession	TN3270 Session handle.
- *
- * @return 0 if Ok, non zero if not (sets errno)
- *
- */
-LIB3270_EXPORT int lib3270_charsettable(H3270 *hSession);
-
-/**
  * @brief Get lib3270 action by name.
  *
  * @return Action descriptor or NULL if failed (sets errno).

@@ -22,7 +22,6 @@
 #include <lib3270/defs.h>
 #include <lib3270/oia.h>
 
-LIB3270_INTERNAL void 		status_compose(int on, unsigned char c, enum keytype keytype);
 LIB3270_INTERNAL void 		status_ctlr_done(H3270 *session);
 
 LIB3270_INTERNAL void 		status_oerr(H3270 *session, int error_type);

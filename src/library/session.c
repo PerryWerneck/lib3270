@@ -219,6 +219,10 @@ static void screen_disp(H3270 *session) {
 	screen_update(session,0,session->view.rows*session->view.cols);
 }
 
+static void screen_changed(H3270 *session, int from, int to) {
+	screen_update(session,from,to);
+}
+
 ///
 /// @brief Check if reconnection is allowed.
 ///
@@ -282,6 +286,7 @@ void lib3270_session_reset_callbacks(H3270 *hSession) {
 	// Screen
 	hSession->cbk.screen_erase				= screen_disp;
 	hSession->cbk.screen_update				= nop_void;
+	hSession->cbk.screen_changed			= screen_changed;
 
 	// OIA
 	hSession->cbk.program_message			= nop_void;

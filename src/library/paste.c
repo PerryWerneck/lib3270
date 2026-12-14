@@ -115,88 +115,93 @@ static int remargin(H3270 *hSession, int lmargin) {
 	return -1;
 }
 
-static int paste_char(H3270 *hSession, PASTE_DATA *data, unsigned char c) {
+// static int paste_char(H3270 *hSession, PASTE_DATA *data, unsigned char c) {
 
-	if(lib3270_get_toggle(hSession,LIB3270_TOGGLE_SMART_PASTE)) {
-		int faddr = lib3270_field_addr(hSession,hSession->cursor_addr);
-		if(FA_IS_PROTECTED(hSession->ea_buf[faddr].fa))
-			hSession->cursor_addr++;
-		else
-			key_ACharacter(hSession, c, KT_STD, IA_PASTE, NULL);
-	} else {
-		key_ACharacter(hSession, c, KT_STD, IA_PASTE, NULL);
-	}
+// 	if(lib3270_get_toggle(hSession,LIB3270_TOGGLE_SMART_PASTE)) {
+// 		int faddr = lib3270_field_addr(hSession,hSession->cursor_addr);
+// 		if(FA_IS_PROTECTED(hSession->ea_buf[faddr].fa))
+// 			hSession->cursor_addr++;
+// 		else
+// 			key_ACharacter(hSession, c, KT_STD, IA_PASTE, NULL);
+// 	} else {
+// 		key_ACharacter(hSession, c, KT_STD, IA_PASTE, NULL);
+// 	}
 
-	data->qtd++;
+// 	data->qtd++;
 
-	if(BA_TO_ROW(hSession->cursor_addr) != ((unsigned int) data->row)) {
-		debug("Row changed from %d to %d",data->row,BA_TO_ROW(hSession->cursor_addr));
-		if(!remargin(hSession,data->orig_col))
-			return 0;
-		data->row = BA_TO_ROW(hSession->cursor_addr);
-		return '\n';
-	}
+// 	if(BA_TO_ROW(hSession->cursor_addr) != ((unsigned int) data->row)) {
+// 		debug("Row changed from %d to %d",data->row,BA_TO_ROW(hSession->cursor_addr));
+// 		if(!remargin(hSession,data->orig_col))
+// 			return 0;
+// 		data->row = BA_TO_ROW(hSession->cursor_addr);
+// 		return '\n';
+// 	}
 
-	return c;
-}
+// 	return c;
+// }
 
 static int set_string(H3270 *hSession, const unsigned char *str, int length) {
-	PASTE_DATA data;
-	unsigned char last = 1;
-	int ix;
 
-	memset(&data,0,sizeof(data));
-	data.row		= BA_TO_ROW(hSession->cursor_addr);
-	data.orig_addr	= hSession->cursor_addr;
-	data.orig_col	= BA_TO_COL(hSession->cursor_addr);
+	// TODO: Refactor
 
-	if(length < 0)
-		length = (int) strlen((const char *) str);
+	return errno = ENOTSUP;
 
-//	while(*str && last && !hSession->kybdlock && hSession->cursor_addr >= data.orig_addr)
-	for(ix = 0; ix < length && *str && last && !hSession->kybdlock && hSession->cursor_addr >= data.orig_addr; ix++) {
-		switch(*str) {
-		case '\t':
-			last = paste_char(hSession,&data, ' ');
-			break;
+// 	PASTE_DATA data;
+// 	unsigned char last = 1;
+// 	int ix;
 
-		case '\n':
-			if(last != '\n') {
-				int baddr;
-				int faddr;
-				unsigned char fa;
+// 	memset(&data,0,sizeof(data));
+// 	data.row		= BA_TO_ROW(hSession->cursor_addr);
+// 	data.orig_addr	= hSession->cursor_addr;
+// 	data.orig_col	= BA_TO_COL(hSession->cursor_addr);
 
-				baddr = (hSession->cursor_addr + hSession->view.cols) % (hSession->view.cols * hSession->view.rows);   /* down */
-				baddr = (baddr / hSession->view.cols) * hSession->view.cols;               /* 1st col */
-				faddr = lib3270_field_addr(hSession,baddr);
-				fa = hSession->ea_buf[faddr].fa;
-				if (faddr != baddr && !FA_IS_PROTECTED(fa))
-					cursor_move(hSession,baddr);
-				else
-					cursor_move(hSession,lib3270_get_next_unprotected(hSession,baddr));
-				data.row = BA_TO_ROW(hSession->cursor_addr);
-			}
-			last = ' ';
-			data.qtd++;
-			break;
+// 	if(length < 0)
+// 		length = (int) strlen((const char *) str);
 
-		default:
-			last = paste_char(hSession,&data, *str);
+// //	while(*str && last && !hSession->kybdlock && hSession->cursor_addr >= data.orig_addr)
+// 	for(ix = 0; ix < length && *str && last && !hSession->kybdlock && hSession->cursor_addr >= data.orig_addr; ix++) {
+// 		switch(*str) {
+// 		case '\t':
+// 			last = paste_char(hSession,&data, ' ');
+// 			break;
 
-		}
+// 		case '\n':
+// 			if(last != '\n') {
+// 				int baddr;
+// 				int faddr;
+// 				unsigned char fa;
 
-		str++;
+// 				baddr = (hSession->cursor_addr + hSession->view.cols) % (hSession->view.cols * hSession->view.rows);   /* down */
+// 				baddr = (baddr / hSession->view.cols) * hSession->view.cols;               /* 1st col */
+// 				faddr = lib3270_field_addr(hSession,baddr);
+// 				fa = hSession->ea_buf[faddr].fa;
+// 				if (faddr != baddr && !FA_IS_PROTECTED(fa))
+// 					cursor_move(hSession,baddr);
+// 				else
+// 					cursor_move(hSession,lib3270_get_next_unprotected(hSession,baddr));
+// 				data.row = BA_TO_ROW(hSession->cursor_addr);
+// 			}
+// 			last = ' ';
+// 			data.qtd++;
+// 			break;
 
-		if(IN_3270 && lib3270_get_toggle(hSession,LIB3270_TOGGLE_MARGINED_PASTE) && BA_TO_COL(hSession->cursor_addr) < ((unsigned int) data.orig_col)) {
-			if(!remargin(hSession,data.orig_col))
-				last = 0;
-		}
+// 		default:
+// 			last = paste_char(hSession,&data, *str);
 
-		if(hSession->cursor_addr == data.orig_addr)
-			break;
-	}
+// 		}
 
-	return data.qtd;
+// 		str++;
+
+// 		if(IN_3270 && lib3270_get_toggle(hSession,LIB3270_TOGGLE_MARGINED_PASTE) && BA_TO_COL(hSession->cursor_addr) < ((unsigned int) data.orig_col)) {
+// 			if(!remargin(hSession,data.orig_col))
+// 				last = 0;
+// 		}
+
+// 		if(hSession->cursor_addr == data.orig_addr)
+// 			break;
+// 	}
+
+// 	return data.qtd;
 }
 
 /// @brief Set string at defined position.

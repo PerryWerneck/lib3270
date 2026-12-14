@@ -42,6 +42,35 @@ extern "C" {
 /// @return Pointer to the first unprocessed character or NULL if failed (set errno).
 LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *input, int pasting);
 
+/// @brief Send the Clear AID key.
+///
+/// Erases the display and, in 3270 mode, sends the Clear attention
+/// identifier (AID_CLEAR, X'6D') as a short read. The host receives the
+/// AID byte and no field data, and the keyboard shows X Wait until the
+/// host replies. In SSCP-LU mode Clear is accepted without that wait.
+///
+/// The local clear removes the text, field formatting, and extended
+/// attributes, moves the cursor to the first screen position, and drops
+/// the selection unless the keep-selected toggle is on. When screen
+/// tracing is on and the display has data, that screen is written to the
+/// trace before it is erased.
+///
+/// In ANSI or NVT mode the session sends the erase-line sequence
+/// ESC [ 2 K.
+///
+/// A locked keyboard on a connected session queues the clear as typeahead.
+/// The X -f lock drops the key. With no host session, only the local
+/// screen is cleared.
+///
+/// A form feed, or the escape @c \\f, in a non-paste string passed to
+/// @c lib3270_emulate_input calls this function.
+///
+/// @param hSession	Session handle.
+///
+/// @return 0.
+LIB3270_EXPORT int lib3270_clear_aid_key(H3270 *hSession);
+
+
 #ifdef __cplusplus
 }
 #endif

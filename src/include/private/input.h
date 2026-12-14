@@ -92,6 +92,8 @@ enum iaction {
 /// @return @p input advanced past the consumed character.
 LIB3270_INTERNAL const char * key_ACharacter(H3270 *hSession, const char *input, enum keytype keytype, enum iaction cause, char *skipped);
 
+// LIB3270_INTERNAL void status_compose(int on, unsigned char c, enum keytype keytype);
+
 #ifdef __cplusplus
 }
 #endif

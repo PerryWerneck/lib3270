@@ -41,6 +41,7 @@
 #include <lib3270/screen.h>
 #include <lib3270/cursor.h>
 #include <lib3270/screen.h>
+#include <lib3270/input.h>
 
 /*---[ Implement ]------------------------------------------------------------------------------------------------------------*/
 
@@ -590,7 +591,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.icon = "edit-clear-all",
 			.label = N_("Clear"),
 			.summary = N_( "Clear AID key" ),
-			.activate = lib3270_clear,
+			.activate = lib3270_clear_aid_key,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
 			.activatable = lib3270_is_connected

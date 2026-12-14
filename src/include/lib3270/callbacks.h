@@ -35,6 +35,7 @@ typedef struct _lib3270_session_callbacks {
 	// Screen
 	void (*screen_update)(H3270 *session, const lib3270_screen_contents *out);
 	void (*screen_erase)(H3270 *session);
+	void (*screen_changed)(H3270 *session, int from, int to);
 
 	// OIA
 	void (*program_message)(H3270 *session, LIB3270_MESSAGE id, const char *message);

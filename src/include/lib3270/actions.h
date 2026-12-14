@@ -232,17 +232,6 @@ LIB3270_EXPORT int lib3270_kybdreset(H3270 *hSession);
 
 /**
  *
- * @brief Clear AID key
- *
- * @param hSession	TN3270 Session handle.
- *
- * @return 0 if Ok, non zero if not (sets errno)
- *
- */
-LIB3270_EXPORT int lib3270_clear(H3270 *hSession);
-
-/**
- *
  * @brief
  *
  * @param hSession	TN3270 Session handle.

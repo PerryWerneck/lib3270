@@ -869,28 +869,33 @@ static Boolean key_Character(H3270 *hSession, int code, Boolean with_ge, Boolean
 }
 
 LIB3270_EXPORT int lib3270_input_string(H3270 *hSession, const unsigned char *str, int length) {
-	int rc = 0;
 
-	if(check_online_session(hSession)) {
-		debug("%s: %s",__FUNCTION__,strerror(errno));
-		return errno;
-	}
+	// TODO: Refactor
 
-	if(length < 0)
-		length = strlen((char *) str);
+	return errno = ENOTSUP;
 
-	int pos;
-	for(pos = 0; pos < length && str[pos] && !rc; pos++) {
-		if (KYBDLOCK_IS_OERR(hSession))
-			return (errno = EPERM);
+	// int rc = 0;
 
-		rc = key_ACharacter(hSession,(str[pos] & 0xff), KT_STD, IA_KEY, NULL);
-		debug("%s: key_ACharacter(%c)=%d",__FUNCTION__,str[pos] & 0xff,rc);
-	}
+	// if(check_online_session(hSession)) {
+	// 	debug("%s: %s",__FUNCTION__,strerror(errno));
+	// 	return errno;
+	// }
 
-	screen_update(hSession,0,hSession->view.rows * hSession->view.cols);
+	// if(length < 0)
+	// 	length = strlen((char *) str);
 
-	return rc;
+	// int pos;
+	// for(pos = 0; pos < length && str[pos] && !rc; pos++) {
+	// 	if (KYBDLOCK_IS_OERR(hSession))
+	// 		return (errno = EPERM);
+
+	// 	rc = key_ACharacter(hSession,(str[pos] & 0xff), KT_STD, IA_KEY, NULL);
+	// 	debug("%s: key_ACharacter(%c)=%d",__FUNCTION__,str[pos] & 0xff,rc);
+	// }
+
+	// screen_update(hSession,0,hSession->view.rows * hSession->view.cols);
+
+	// return rc;
 }
 
 // @brief Handle an ordinary character key.
@@ -1238,15 +1243,11 @@ LIB3270_EXPORT int lib3270_sysreq(H3270 *hSession) {
 	return 0;
 }
 
-/**
- * @brief Clear AID key
- */
-LIB3270_EXPORT int lib3270_clear(H3270 *hSession) {
-//	reset_idle_timer();
+LIB3270_EXPORT int lib3270_clear_aid_key(H3270 *hSession) {
 	if (hSession->kybdlock & KL_OIA_MINUS)
 		return 0;
 	if (hSession->kybdlock && CONNECTED) {
-		enq_action(hSession, lib3270_clear);
+		enq_action(hSession, lib3270_clear_aid_key);
 		return 0;
 	}
 #if defined(X3270_ANSI) /*[*/
@@ -1619,11 +1620,9 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 	int literal = 0;
 	int nc = 0;
 	enum iaction ia = pasting ? IA_PASTE : IA_STRING;
-	int orig_addr;
-	int orig_col;
+	int orig_addr = hSession->cursor_addr;
+	int orig_col = BA_TO_COL(hSession->cursor_addr);
 	Boolean skipped = False;
-	orig_addr = hSession->cursor_addr;
-	orig_col  = BA_TO_COL(hSession->cursor_addr);
 
 	// In the switch statements below, "break" generally means "consume
 	// this character," while "continue" means "rescan this character."
@@ -1642,13 +1641,24 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 			// Check for cursor wrap to top of screen.
 			if (hSession->cursor_addr < orig_addr) {
 				errno = EOVERFLOW;
+				hSession->cbk.screen_changed(
+					hSession,
+					orig_addr,
+					hSession->view.rows*hSession->view.cols
+				);
 				return input;
 			}
 
 			// Jump cursor over left margin.
 			if (lib3270_get_toggle(hSession,LIB3270_TOGGLE_MARGINED_PASTE) && BA_TO_COL(hSession->cursor_addr) < orig_col) {
-				if (!remargin(hSession,orig_col))
+				if (!remargin(hSession,orig_col)) {
+					hSession->cbk.screen_changed(
+						hSession,
+						orig_addr,
+						hSession->cursor_addr
+					);
 					return input;
+				}
 				skipped = True;
 			}
 		}
@@ -1667,10 +1677,16 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 					static const char *str = " ";
 					key_ACharacter(hSession,str,KT_STD, ia, &skipped);
 				} else {
-					lib3270_clear(hSession);
+					lib3270_clear_aid_key(hSession);
 					skipped = False;
-					if (IN_3270)
+					if (IN_3270) {
+						hSession->cbk.screen_changed(
+							hSession,
+							orig_addr,
+							hSession->cursor_addr
+						);
 						return input;
+					}
 				}
 				input++;
 				break;
@@ -1683,8 +1699,14 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 				} else {
 					lib3270_enter(hSession);
 					skipped = False;
-					if (IN_3270)
+					if (IN_3270) {
+						hSession->cbk.screen_changed(
+							hSession,
+							orig_addr,
+							hSession->cursor_addr
+						);
 						return input;
+					}
 				}
 				input++;
 				break;
@@ -1745,24 +1767,34 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 				break;
 
 			case 'f':
-				lib3270_clear(hSession);
+				lib3270_clear_aid_key(hSession);
 				input++;
 				skipped = False;
 				state = BASE;
-				if (IN_3270)
+				if (IN_3270) {
+					hSession->cbk.screen_changed(
+						hSession,
+						orig_addr,
+						hSession->cursor_addr
+					);
 					return input;
-				else
-					break;
+				}
+				break;
 
 			case 'n':
 				lib3270_enter(hSession);
 				input++;
 				skipped = False;
 				state = BASE;
-				if (IN_3270)
+				if (IN_3270) {
+					hSession->cbk.screen_changed(
+						hSession,
+						orig_addr,
+						hSession->cursor_addr
+					);
 					return input;
-				else
-					break;
+				}
+				break;
 
 			case 'p':
 				state = BACKP;
@@ -1868,8 +1900,14 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 			} else {
 				do_pf(hSession,literal);
 				skipped = False;
-				if (IN_3270)
+				if (IN_3270) {
+					hSession->cbk.screen_changed(
+						hSession,
+						orig_addr,
+						hSession->cursor_addr
+					);
 					return input;
+				}
 				state = BASE;
 				continue;
 			}
@@ -1889,8 +1927,14 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 			} else {
 				do_pa(hSession, literal);
 				skipped = False;
-				if (IN_3270)
+				if (IN_3270) {
+					hSession->cbk.screen_changed(
+						hSession,
+						orig_addr,
+						hSession->cursor_addr
+					);
 					return input;
+				}
 				state = BASE;
 				continue;
 			}
@@ -1996,7 +2040,13 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 		break;
 	}
 
+	hSession->cbk.screen_changed(
+		hSession,
+		orig_addr,
+		hSession->cursor_addr
+	);
 	return input;
+
 }
 
 #if defined(X3270_FT) /*[*/

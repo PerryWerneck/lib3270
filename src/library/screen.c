@@ -484,23 +484,11 @@ int screen_enumerate_contents(H3270 *hSession, const lib3270_charset *charset, i
 	return send_buffer(hSession,&out,callback,userdata);
 }
 
-static int do_screen_update(H3270 *hSession, const lib3270_screen_contents *contents, void *) {
-	// debug("row=%02d col=%03d |%s|",(int) contents->row, (int) contents->col, contents->asc);
-	hSession->cbk.screen_update(hSession,contents);
-	return 0;
-}
 
 void screen_update(H3270 *hSession, int bstart, int bend) {
 
 	debug("%s",__FUNCTION__);
-	screen_enumerate_contents(
-		hSession, 
-		&hSession->charset,
-		bstart, 
-		bend, 
-		do_screen_update,
-		NULL
-	);
+	hSession->cbk.screen_changed(hSession,bstart,bend);
 
 	debug("Starting=%s formatted = %s kybdlock=%s in_3270=%s",
 		(hSession->starting ? "yes" : "no"),

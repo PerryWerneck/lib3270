@@ -23,7 +23,7 @@
  #include <lib3270/pointer.h>
  #include <lib3270/callbacks.h>
  
-  __attribute__((always_inline)) inline void pointer_locked(H3270 *hSession) {
+ __attribute__((always_inline)) inline void pointer_locked(H3270 *hSession) {
 	hSession->cbk.pointer_mode(hSession,LIB3270_POINTER_LOCKED);
  }
 

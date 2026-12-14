@@ -37,6 +37,9 @@ typedef struct _lib3270_session_callbacks {
 	void (*screen_erase)(H3270 *session);
 	void (*screen_changed)(H3270 *session, int from, int to);
 
+	// Selection
+	void (*selection_update)(H3270 *session, int start, int end);
+
 	// OIA
 	void (*program_message)(H3270 *session, LIB3270_MESSAGE id, const char *message);
 
@@ -73,7 +76,6 @@ typedef struct _lib3270_session_callbacks {
 	void (*update_luname)(H3270 *session, const char *name);
 	void (*update_connect)(H3270 *session, unsigned char connected);
 	void (*update_model)(H3270 *session, const char *name, int model, int rows, int cols);
-	void (*update_selection)(H3270 *session, int start, int end);
 	void (*update_ssl)(H3270 *session, LIB3270_SSL_STATE state);
 	void (*update_url)(H3270 *session, const char *url);
 

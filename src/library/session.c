@@ -55,7 +55,7 @@
 #include <private/log.h>
 #include <lib3270/properties.h>
 #include <private/mainloop.h>
-
+#include <private/screen.h>
 
 /*---[ Implement ]------------------------------------------------------------------------------------------------------------*/
 
@@ -215,12 +215,26 @@ static int load(H3270 *session, const char GNUC_UNUSED(*filename)) {
 	return errno = ENOTSUP;
 }
 
-static void screen_disp(H3270 *session) {
-	screen_update(session,0,session->view.rows*session->view.cols);
+static void screen_disp(H3270 *hSession) {
+	hSession->cbk.screen_changed(hSession,0,hSession->view.rows*hSession->view.cols);
 }
 
-static void screen_changed(H3270 *session, int from, int to) {
-	screen_update(session,from,to);
+static int do_screen_update(H3270 *hSession, const lib3270_screen_contents *contents, void *) {
+	// debug("row=%02d col=%03d |%s|",(int) contents->row, (int) contents->col, contents->asc);
+	hSession->cbk.screen_update(hSession,contents);
+	return 0;
+}
+
+static void screen_changed(H3270 *hSession, int bstart, int bend) {
+	debug("%s",__FUNCTION__);
+	screen_enumerate_contents(
+		hSession, 
+		&hSession->charset,
+		bstart, 
+		bend, 
+		do_screen_update,
+		NULL
+	);
 }
 
 ///
@@ -271,8 +285,8 @@ static int check_policy(H3270 *hSession, const char *name, int default_value) {
 	return default_value;
 }
 
-static void update_selection(H3270 *session, int start, int end) {
-	screen_update(session,start,end);
+static void selection_update(H3270 *hSession, int start, int end) {
+	hSession->cbk.screen_changed(hSession,start,end);
 }
 
 void lib3270_session_reset_callbacks(H3270 *hSession) {
@@ -284,9 +298,12 @@ void lib3270_session_reset_callbacks(H3270 *hSession) {
 	#pragma GCC diagnostic ignored "-Wincompatible-pointer-types"
 
 	// Screen
-	hSession->cbk.screen_erase				= screen_disp;
 	hSession->cbk.screen_update				= nop_void;
+	hSession->cbk.screen_erase				= screen_disp;
 	hSession->cbk.screen_changed			= screen_changed;
+
+	// Selection
+	hSession->cbk.selection_update			= selection_update;
 
 	// OIA
 	hSession->cbk.program_message			= nop_void;
@@ -313,7 +330,6 @@ void lib3270_session_reset_callbacks(H3270 *hSession) {
 	hSession->cbk.set_selection 			= nop_void;
 	hSession->cbk.ctlr_done					= nop_void;
 	hSession->cbk.changed					= nop_void;
-	hSession->cbk.update_selection			= update_selection;
 	hSession->cbk.update_ssl				= nop_void;
 	hSession->cbk.display					= screen_disp;
 	hSession->cbk.set_width					= nop_void;

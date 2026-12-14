@@ -283,7 +283,7 @@
 	cbk->update_url = handle_url_changed;
 	cbk->set_timer = handle_set_timer;
 	cbk->changed = handle_changed;
-	cbk->update_selection = handle_selection_changed;
+	cbk->selection_update = handle_selection_changed;
 	cbk->program_message = handle_message_changed;
 	cbk->screen_erase = handle_erase;
 	cbk->display = handle_display;

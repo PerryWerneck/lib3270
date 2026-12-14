@@ -52,7 +52,7 @@ LIB3270_EXPORT int lib3270_unselect(H3270 *hSession) {
 
 		hSession->cbk.set_selection(hSession,0);
 		if(start != -1) {
-			hSession->cbk.update_selection(hSession,start,end);
+			hSession->cbk.selection_update(hSession,start,end);
 		}
 	
 		lib3270_action_group_notify(hSession,LIB3270_ACTION_GROUP_SELECTION);

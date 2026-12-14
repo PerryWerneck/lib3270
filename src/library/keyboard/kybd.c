@@ -1624,6 +1624,14 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 	int orig_col = BA_TO_COL(hSession->cursor_addr);
 	Boolean skipped = False;
 
+	if(!(input && *input)) {
+		errno = EINVAL;
+		return input;
+	}
+
+	if(hSession->selected && !lib3270_get_toggle(hSession,LIB3270_TOGGLE_KEEP_SELECTED))
+		lib3270_unselect(hSession);
+
 	// In the switch statements below, "break" generally means "consume
 	// this character," while "continue" means "rescan this character."
 	while (*input) {

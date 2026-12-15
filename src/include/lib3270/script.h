@@ -24,6 +24,9 @@ extern "C"
 {
 #endif
 
+	LIB3270_EXPORT int lib3270_script_run(H3270 *hSession, const char *script_name);
+
+	LIB3270_EXPORT int lib3270_script_is_running(const H3270 *hSession);
 
 #ifdef __cplusplus
 }

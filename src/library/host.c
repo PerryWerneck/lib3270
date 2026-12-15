@@ -534,10 +534,6 @@ LIB3270_EXPORT int lib3270_host_set_url(H3270 *hSession, const char *url) {
 	return 0;
 }
 
-// LIB3270_EXPORT int lib3270_has_active_script(const H3270 *h) {
-// 	return (h->oia.flag[LIB3270_OIA_SCRIPT] != 0);
-// }
-
 // LIB3270_EXPORT int lib3270_get_typeahead(const H3270 *h) {
 // 	return (h->oia.flag[LIB3270_OIA_TYPEAHEAD] != 0);
 // }

@@ -56,8 +56,8 @@
 #include <lib3270/properties.h>
 #include <private/mainloop.h>
 #include <private/screen.h>
-
-/*---[ Implement ]------------------------------------------------------------------------------------------------------------*/
+#include <lib3270/script.h>
+#include <stdlib.h>
 
 LIB3270_EXPORT void lib3270_autoptr_cleanup_H3270(H3270 **ptr) {
 	lib3270_session_free(*ptr);
@@ -293,7 +293,13 @@ static void selection_update(H3270 *hSession, int start, int end) {
 }
 
 static void autostart(H3270 *hSession) {
+
 	debug("%s",__FUNCTION__);
+	const char *script_name = getenv("LIB3270_AUTOSTART_SCRIPT");
+	if(script_name) {
+		lib3270_log_write(hSession,"autostart","%s","Running autostart script");
+		lib3270_script_run(hSession,script_name);
+	}
 }
 
 void lib3270_session_reset_callbacks(H3270 *hSession) {
@@ -318,6 +324,7 @@ void lib3270_session_reset_callbacks(H3270 *hSession) {
 	hSession->cbk.session_ownership_state	= nop_void;
 	hSession->cbk.typeahead_state			= nop_void;
 	hSession->cbk.session_active_state		= nop_void;
+	hSession->cbk.script_state				= nop_void;
 
 	// Cursor
 	hSession->cbk.cursor_move				= nop_void;

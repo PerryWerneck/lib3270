@@ -463,6 +463,7 @@ LIB3270_INTERNAL int set_utf_8_charset(H3270 *hSession, const char *host_charset
 
 		"Ⓣ",		// LIB3270_SYMBOL_TYPEAHEAD
 		"🖶",		// LIB3270_SYMBOL_PRINTER
+		"S",		// LIB3270_SYMBOL_SCRIPT
 
 	};
 	

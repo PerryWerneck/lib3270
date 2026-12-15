@@ -219,8 +219,11 @@
 
 	struct {
 		LIB3270_MESSAGE		  status;
-		// unsigned char		  flag[LIB3270_OIA_STATUS_COUNT];
 	} oia;
+
+	struct {
+		const char *name;
+	} script;
 
 	// Misc
 	H3270FT					* ft;					///< @brief Active file transfer session.

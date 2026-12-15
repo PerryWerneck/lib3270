@@ -323,6 +323,7 @@ LIB3270_INTERNAL int set_iso_8859_1_charset(H3270 *hSession, const char *host_ch
 
 		"T",		// LIB3270_SYMBOL_TYPEAHEAD
 		"P",		// LIB3270_SYMBOL_PRINTER
+		"S",		// LIB3270_SYMBOL_SCRIPT
 
 	};
 

@@ -406,7 +406,6 @@ LIB3270_EXPORT int lib3270_is_connected(const H3270 *h);
 
 LIB3270_EXPORT int lib3270_is_disconnected(const H3270 *h);
 
-// // LIB3270_EXPORT int lib3270_has_active_script(const H3270 *h);
 // LIB3270_EXPORT int lib3270_get_typeahead(const H3270 *h);
 LIB3270_EXPORT int lib3270_pconnected(const H3270 *h);
 LIB3270_EXPORT int lib3270_half_connected(const H3270 *h);

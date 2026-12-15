@@ -34,6 +34,7 @@
  #include <sys/time.h>
  #include <lib3270/callbacks.h>
  #include <lib3270/host.h>
+ #include <lib3270/script.h>
 
  #include <private/linkedlist.h>
  #include <private/toggle.h>
@@ -215,15 +216,13 @@
 		char *buffer;
 	} remap;
 
-	lib3270_charset	  charset;
+	lib3270_charset			  charset;
+	lib3270_script 	 		* script;
 
 	struct {
-		LIB3270_MESSAGE		  status;
+		/// @brief 3270 OIA program message.
+		LIB3270_MESSAGE		  program_message;
 	} oia;
-
-	struct {
-		const char *name;
-	} script;
 
 	// Misc
 	H3270FT					* ft;					///< @brief Active file transfer session.

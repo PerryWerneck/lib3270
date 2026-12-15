@@ -99,6 +99,11 @@ void lib3270_session_free(H3270 *h) {
 		lib3270_log_write(h,LIB3270_STRINGIZE_VALUE_OF(PRODUCT_NAME),"Destroying session with %u active task(s)",h->tasks);
 	}
 
+	// Is there any active script? If yes, finalize it.
+	if(h->script) {
+		lib3270_script_finalize(h,-1);
+	}
+
 	shutdown_toggles(h);
 
 	// Release state change callbacks
@@ -390,7 +395,7 @@ static void session_init(H3270 *hSession, const char *model, const char *display
 	hSession->connection.state		= LIB3270_NOT_CONNECTED;
 	hSession->connection.timeout	= 10;
 	hSession->connection.retry		= 0;
-	hSession->oia.status			= LIB3270_MESSAGE_DISCONNECTED;
+	hSession->oia.program_message	= LIB3270_MESSAGE_DISCONNECTED;
 	hSession->kybdlock 				= KL_NOT_CONNECTED;
 	hSession->aid 					= AID_NO;
 	hSession->reply_mode 			= SF_SRM_FIELD;

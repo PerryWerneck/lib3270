@@ -21,7 +21,6 @@
 #include <lib3270/defs.h>
 #include <lib3270/script.h>
 #include <lib3270/popup.h>
-#include <lib3270/oia.h>
 #include <private/session.h>
 #include <sys/stat.h>
 #include <errno.h>
@@ -42,20 +41,21 @@
 #endif // HAVE_UNISTD_H
 
 struct active_script {
+	lib3270_script parent;
 	char running;
 	char *script_ptr;
+	const void *listener;
 	const char *txtptr;
 	size_t length;
 	int fd;
-	const void *listener;
 };
 
 static void finalize(H3270 *hSession, struct active_script *script) {
 
-	hSession->script.name = NULL;
+	script->parent.name = NULL;
 
 	if(script->listener) {
-		lib3270_unregister_lock_change(hSession,script->listener);
+		lib3270_unregister_state_change(hSession,LIB3270_MESSAGE_NONE,script->listener);
 	}
 
 #ifdef HAVE_MMAP
@@ -72,52 +72,72 @@ static void finalize(H3270 *hSession, struct active_script *script) {
 		close(script->fd);
 	}
 
-	hSession->cbk.script_state(hSession,0,hSession->charset.symbols[LIB3270_SYMBOL_BLANK]);
+}
 
+LIB3270_EXPORT int lib3270_script_finalize(H3270 *hSession, int status) {
+	if(!hSession->script) {
+		return errno = ENODATA;
+	}
+	hSession->script->finalize(hSession,hSession->script);
+	hSession->script = NULL;
+	hSession->cbk.script_state(hSession,0,hSession->charset.symbols[LIB3270_SYMBOL_BLANK]);
+	return 0;
 }
 
 LIB3270_EXPORT int lib3270_script_is_running(const H3270 *hSession) {
- 	return (hSession->script.name != NULL);
+ 	return (hSession->script != NULL);
 }
 
-static void run_script(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE state, struct active_script *script) {
+static int run(H3270 *hSession, struct active_script *script) {
+
+	debug("Message changes to '%s'",lib3270_get_program_message_as_string(hSession));
 
 	if(script->running) {
-		return;
-	}
-
-	if(state & LIB3270_KL_NOT_CONNECTED) {
-		debug("%s: Connection lost",__FUNCTION__);
-		finalize(hSession,script);
-	}
-
-	if(state != LIB3270_KL_UNLOCKED) {
-		debug("%s: Ignoring state %02x",__FUNCTION__,(int) state);
-		return;
+		debug("%s: Ignoring change, script is running",__FUNCTION__);
+		return 0;
 	}
 
 	if(*script->txtptr) {
+
+#ifdef DEBUG
+		{
+			lib3270_autoptr(char) text = lib3270_get_string_at_address(hSession,0,-1,"\n");
+			debug("Before input:\n%s\n",text);
+		}
+#endif
+
 		script->running = 1;
-		script->txtptr = lib3270_emulate_input(hSession,script->txtptr,0);
+		const char *new_txtptr = lib3270_emulate_input(hSession,script->txtptr,0);
+		if(!new_txtptr) {
+			int err = errno;
+			LIB3270_POPUP popup = {
+				.name		= "script-failed",
+				.type		= LIB3270_NOTIFY_ERROR,
+				.title		= _("Script failed"),
+				.summary	= _("Unexpected error processing script input"),
+				.body		= strerror(err),
+				.label		= _("OK")
+			};
+			lib3270_popup_async(hSession, &popup);
+			return err;
+		}
+
+		if(new_txtptr == script->txtptr) {
+			// Something wrong
+			debug("%s: Something wrong --------------------\n%s\n",__FUNCTION__,script->txtptr);
+			return -1;
+		}
+
+		script->txtptr = new_txtptr;
 		script->running = 0;
+		debug("Pending:\n%s\n",script->txtptr);
 	}
 
-	if(!*script->txtptr) {
-		debug("%s: Script complete",__FUNCTION__);
-		finalize(hSession,script);
-	}
-	
+	return (*script->txtptr ? 0 : -1);
+
 } 
 
-LIB3270_EXPORT int lib3270_script_run(H3270 *hSession, const char *script_name) {
-
-	if(hSession->script.name) {
-		return errno = EBUSY;
-	}
-
-	if(!hSession->cbk.check_policy(hSession, "allow_script", 1)) {
-		return errno = EPERM;
-	}
+static lib3270_script * simple_script_new(H3270 *hSession, const char *script_name) {
 
 	struct active_script *script;
 	{
@@ -126,9 +146,9 @@ LIB3270_EXPORT int lib3270_script_run(H3270 *hSession, const char *script_name) 
 		strncpy((char *) (script+1),script_name,namelen+1);
 	}
 	memset(script,0,sizeof(struct active_script));
-	hSession->script.name = (char *) (script+1);
-
-	hSession->cbk.script_state(hSession,0,hSession->charset.symbols[LIB3270_SYMBOL_SCRIPT]);
+	script->parent.name = (char *) (script+1);
+	script->parent.finalize = (int (*)(H3270 *, lib3270_script *)) finalize;
+	script->parent.run = (int (*)(H3270 *, lib3270_script *)) run;
 
 	// Check script file
 	{
@@ -145,9 +165,9 @@ LIB3270_EXPORT int lib3270_script_run(H3270 *hSession, const char *script_name) 
 				.body		= strerror(rc),
 				.label		= _("OK")
 			};
+			lib3270_script_finalize(hSession,rc);
 			lib3270_popup_async(hSession, &popup);
-			finalize(hSession,script);
-			return rc;
+			return NULL;
 
 		}
 
@@ -167,9 +187,9 @@ LIB3270_EXPORT int lib3270_script_run(H3270 *hSession, const char *script_name) 
 			.body		= strerror(rc),
 			.label		= _("OK")
 		};
+		lib3270_script_finalize(hSession,rc);
 		lib3270_popup_async(hSession, &popup);
-		finalize(hSession,script);
-		return rc;
+		return NULL;
 	}
 
 #ifdef HAVE_MMAP
@@ -187,30 +207,70 @@ LIB3270_EXPORT int lib3270_script_run(H3270 *hSession, const char *script_name) 
 			.body		= strerror(rc),
 			.label		= _("OK")
 		};
+		lib3270_script_finalize(hSession,rc);
 		lib3270_popup_async(hSession, &popup);
-		finalize(hSession,script);
-		return rc;
+		return NULL;
     }
 
 #else
 
-	finalize(script);
+	lib3270_script_finalize(hSession,ENOTSUP);
 	return ENOTSUP;
 
 #endif // HAVE_MMAP
 
 	script->txtptr = script->script_ptr;
 
-	script->listener = lib3270_register_lock_change(
-		hSession,
-		(void (*)(H3270 *, LIB3270_KEYBOARD_LOCK_STATE, void *)) run_script,
-		script
-	);
 
-	if(lib3270_keyboard_is_unlocked(hSession)) {
-		run_script(hSession,LIB3270_KL_UNLOCKED,script);
+	return (lib3270_script *) script;
+
+}
+
+LIB3270_EXPORT int lib3270_script_run(H3270 *hSession, const char *script_name) {
+
+	if(hSession->script) {
+		return errno = EBUSY;
+	}
+
+	if(!hSession->cbk.check_policy(hSession, "allow_script", 1)) {
+		return errno = EPERM;
+	}
+
+	// TODO: Probe registered runners
+
+
+	// No registered runners, use the internal one.
+	lib3270_script *script = simple_script_new(hSession,script_name);
+
+	// Initialize
+	if(!script->finalize) {
+		lib3270_log_write(hSession,"script","Script '%s' rejected by missing 'finalize' pointer",script_name);
+		return EINVAL;
+	}
+
+	if(hSession->script) {
+		lib3270_log_write(hSession,"script","Cant run '%s', script engine is busy",script_name);
+		script->finalize(hSession,script);
+		return errno = EBUSY;
+	}
+
+	if(!script->name) {
+		lib3270_log_write(hSession,"script","Unnamed script '%s' rejected",script_name);
+		script->finalize(hSession,script);
+		return EINVAL;
+	}
+
+	hSession->script = script;
+	hSession->cbk.script_state(hSession,0,hSession->charset.symbols[LIB3270_SYMBOL_SCRIPT]);
+
+	if(lib3270_get_lock_status(hSession) == LIB3270_MESSAGE_NONE) {
+		int rc = script->run(hSession,script);
+		if(rc) {
+			lib3270_script_finalize(hSession,rc);
+		}
 	}
 
 	return 0;
 
 }
+

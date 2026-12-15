@@ -291,7 +291,7 @@ static int flush_ta(H3270 *hSession) {
 	return any;
 }
 
-LIB3270_INTERNAL void kybdlock_set(H3270 *hSession, unsigned int bits) {
+LIB3270_INTERNAL void kybdlock_set(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE bits) {
 	unsigned int n = hSession->kybdlock | bits;
 	if (n != hSession->kybdlock) {
 #if defined(KYBDLOCK_TRACE)
@@ -1615,14 +1615,12 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 
 	if(!(input && *input)) {
 		errno = EINVAL;
-		return input;
+		return NULL;
 	}
 
 	if(hSession->selected && !lib3270_get_toggle(hSession,LIB3270_TOGGLE_KEEP_SELECTED))
 		lib3270_unselect(hSession);
 
-	// In the switch statements below, "break" generally means "consume
-	// this character," while "continue" means "rescan this character."
 	while (*input) {
 
 		// It isn't possible to unlock the keyboard from a string,
@@ -1687,9 +1685,11 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 				if (pasting) {
 					if (!skipped)
 						lib3270_newline(hSession);
+					input++;
 					skipped = False;
 				} else {
 					lib3270_enter(hSession);
+					input++;
 					skipped = False;
 					if (IN_3270) {
 						hSession->cbk.screen_changed(
@@ -1700,7 +1700,6 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 						return input;
 					}
 				}
-				input++;
 				break;
 
 			case '\r':	// ignored

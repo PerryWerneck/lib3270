@@ -83,18 +83,18 @@ LIB3270_EXPORT const char * lib3270_get_program_message_as_string(const H3270 *h
 			N_( "X Connecting" )
 	};
 
-	LIB3270_MESSAGE id = lib3270_get_program_message(hSession);
+	if(hSession->oia.program_message > (sizeof(messages)/sizeof(messages[0]))) {
+		return _("Unknown");
+	}
 
+	// Does the charset overrides?
 	if(hSession->charset.program_message) {
-		return hSession->charset.program_message(id);
+		return dgettext(GETTEXT_PACKAGE,hSession->charset.program_message(hSession->oia.program_message));
 	} 
 	
-	if( id < (sizeof(messages)/sizeof(messages[0]))) {
-		dgettext(GETTEXT_PACKAGE,messages[id]);
-	} 
+	// Return the default message.
+	return dgettext(GETTEXT_PACKAGE,messages[hSession->oia.program_message]);
 	
-	return _("Unknown");
-
 }
 
 LIB3270_EXPORT const char * lib3270_get_ssl_state_as_string(const H3270 * hSession) {

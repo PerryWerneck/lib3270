@@ -17,6 +17,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#pragma once
 #include <lib3270/defs.h>
 
 #ifdef __cplusplus
@@ -24,7 +25,22 @@ extern "C"
 {
 #endif
 
+	typedef struct _lib3270_script {
+
+		const char *name;
+
+		/// @brief Terminal is ready for inputs.
+		int (*run)(H3270 *hSession, struct _lib3270_script *script);
+
+		/// @brief Release script resources.
+		int (*finalize)(H3270 *hSession, struct _lib3270_script *script);
+
+
+	} lib3270_script;
+
 	LIB3270_EXPORT int lib3270_script_run(H3270 *hSession, const char *script_name);
+
+	LIB3270_EXPORT int lib3270_script_finalize(H3270 *hSession, int status);
 
 	LIB3270_EXPORT int lib3270_script_is_running(const H3270 *hSession);
 

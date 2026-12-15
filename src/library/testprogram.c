@@ -35,6 +35,7 @@
  #include <lib3270/charset.h>
  #include <lib3270/log.h>
  #include <lib3270/trace.h>
+ #include <lib3270/script.h>
 
  #ifdef HAVE_UNISTD_H
 	#include <unistd.h>
@@ -135,6 +136,15 @@
 	return 0;
  }
 
+ static int test_script(H3270 *hSession) {
+
+	lib3270_script *script = lib3270_script_new(hSession,"testscripts/mvs-admin.script");
+
+
+	lib3270_script_free(script);
+	return 0;
+ }
+
  static int test_select(H3270 *hSession) {
 
 	lib3270_unselect(hSession);
@@ -151,7 +161,8 @@
 		{ "pattern", show_pattern},
 		{ "charset", show_charset},
 		{ "connect", test_connect},
-		{ "select", test_select}
+		{ "select", test_select},
+		{ "script", test_script}
 	};
 
 	size_t arg;

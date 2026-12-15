@@ -34,9 +34,9 @@ extern "C"
 		/// @return 0 if ok, error code if not.
 		int (*initialize)(struct _lib3270_script *script);
 
-		/// @brief Terminal is ready for inputs.
+		/// @brief Run script.
 		/// @return 0 if ok, error code if not.
-		int (*ready)(struct _lib3270_script *script);
+		int (*run)(struct _lib3270_script *script);
 
 		/// @brief Release script resources.
 		/// @return 0 if ok, error code if not.

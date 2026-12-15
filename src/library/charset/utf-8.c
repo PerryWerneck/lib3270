@@ -442,18 +442,18 @@ LIB3270_INTERNAL int set_utf_8_charset(H3270 *hSession, const char *host_charset
 		" ",	// LIB3270_SYMBOL_BLANK
 		"·",	// LIB3270_SYMBOL_FIELD_MARK
 
-		// • Column 1 ([4]): Indicates an active physical/logical connection to a 3174/3274-style Control Unit (or TCP/IP host emulating one).
+		// Column 1 ([4]): Indicates an active physical/logical connection to a 3174/3274-style Control Unit (or TCP/IP host emulating one).
 		"④",	// LIB3270_SYMBOL_CONNECTED
 		
 		// • Column 2 (A or B): Indicates the protocol mode (in TN3270 emulators, A = standard TN3270, B = TN3270E; on physical hardware, it denoted coax port group A or B).
 		"A",	// LIB3270_SYMBOL_TN3270	
 		"B",	// LIB3270_SYMBOL_TN3270E
 		
-		// • Column 3 (∎, N, S, or ?): Indicates the session ownership/state:
-		//		• ∎ (solid rectangle): Active 3270 host application session (LU-LU mode).
-		//		• S or stick figure (🧍): SSCP-LU (system services / VTAM) session.
-		//		• N: NVT (ASCII/line) mode.
-		//		• ?: Unbound (connected to the server, but not yet bound to an LU
+		// Column 3 (∎, N, S, or ?): Indicates the session ownership/state:
+		//		∎ (solid rectangle): Active 3270 host application session (LU-LU mode).
+		//		S or stick figure (🧍): SSCP-LU (system services / VTAM) session.
+		//		N: NVT (ASCII/line) mode.
+		//		?: Unbound (connected to the server, but not yet bound to an LU
 		"∎",		// LIB3270_SYMBOL_LU_LU
 		"🧍",		// LIB3270_SYMBOL_SSCP_LU
 		"N",		// LIB3270_SYMBOL_NVT
@@ -463,7 +463,7 @@ LIB3270_INTERNAL int set_utf_8_charset(H3270 *hSession, const char *host_charset
 
 		"Ⓣ",		// LIB3270_SYMBOL_TYPEAHEAD
 		"🖶",		// LIB3270_SYMBOL_PRINTER
-		"S",		// LIB3270_SYMBOL_SCRIPT
+		"▶",		// LIB3270_SYMBOL_SCRIPT
 
 	};
 	

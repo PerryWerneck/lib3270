@@ -298,7 +298,7 @@ int set_cstate(H3270 *hSession, LIB3270_CSTATE cstate) {
 	case LIB3270_NOT_CONNECTED:
 		hSession->cbk.control_unit_state(
 			hSession,
-			1, 
+			0, 
 			hSession->charset.symbols[LIB3270_SYMBOL_BLANK]
 		);
 		hSession->cbk.session_ownership_state(
@@ -321,6 +321,11 @@ int set_cstate(H3270 *hSession, LIB3270_CSTATE cstate) {
 
 	case LIB3270_CONNECTING:
 	case LIB3270_PENDING:
+		hSession->cbk.session_ownership_state(
+			hSession,
+			hSession->connection.state, 
+			hSession->charset.symbols[LIB3270_SYMBOL_BLANK]
+		);
 		break;
 
 	case LIB3270_CONNECTED_INITIAL:
@@ -409,9 +414,7 @@ int set_cstate(H3270 *hSession, LIB3270_CSTATE cstate) {
 
 }
 
-/**
- * @brief The host has entered 3270 or ANSI mode, or switched between them.
- */
+/// @brief The host has entered 3270 or ANSI mode, or switched between them.
 void host_in3270(H3270 *hSession, LIB3270_CSTATE new_cstate) {
 	Boolean now3270 = (new_cstate == LIB3270_CONNECTED_3270 ||
 	                   new_cstate == LIB3270_CONNECTED_SSCP ||
@@ -424,9 +427,7 @@ void host_in3270(H3270 *hSession, LIB3270_CSTATE new_cstate) {
 
 void set_connected_initial(H3270 *hSession) {
 	set_cstate(hSession,LIB3270_CONNECTED_INITIAL);
-
 	hSession->starting	= 1;	// Enable autostart
-
 	notify_new_state(hSession, LIB3270_STATE_CONNECT, True);
 	hSession->cbk.update_connect(hSession,1);
 }

@@ -293,12 +293,14 @@ static void selection_update(H3270 *hSession, int start, int end) {
 }
 
 static void autostart(H3270 *hSession) {
-
 	debug("%s",__FUNCTION__);
-	const char *script_name = getenv("LIB3270_AUTOSTART_SCRIPT");
-	if(script_name) {
-		lib3270_log_write(hSession,"autostart","%s","Running autostart script");
-		lib3270_script_run(hSession,script_name);
+	{
+		const char *script_name = getenv("LIB3270_AUTOSTART_SCRIPT");
+		if(script_name) {
+			lib3270_log_write(hSession,"autostart","%s","Running autostart script");
+			lib3270_script_run(hSession,script_name);
+			return;
+		}
 	}
 }
 

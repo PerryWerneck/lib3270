@@ -48,7 +48,7 @@ typedef struct _lib3270_action {
 
 	LIB3270_ACTION_TYPE type;					///< @brief Action type.
 
-	int (*activate)(H3270 *hSession);			///< @brief lib3270 associated method.
+	int (*activate)(H3270 *hSession, const char *arg);			///< @brief lib3270 associated method.
 	int (*activatable)(const H3270 *hSession);	///< @brief Is the action activatable?
 
 	const char *keys;							///< @brief Default accelerators (or NULL if no default).
@@ -95,6 +95,7 @@ LIB3270_EXPORT void lib3270_unregister_action_group_listener(H3270 *hSession, LI
  *
  * @param hSession	TN3270 Session handle.
  * @param name	Name of the action to call.
+ * @param arg	Optional argument for the action, or NULL.
  *
  * @return The action return code.
  *
@@ -103,20 +104,21 @@ LIB3270_EXPORT void lib3270_unregister_action_group_listener(H3270 *hSession, LI
  * @retval ENOTSUP	Action name is invalid.
  *
  */
-LIB3270_EXPORT int lib3270_activate_by_name(H3270 *hSession, const char *name);
+LIB3270_EXPORT int lib3270_activate_by_name(H3270 *hSession, const char *name, const char *arg);
 
 /**
  * @brief activate an action.
  *
  * @param action	Pointer to the action descriptor
  * @param hSession	TN3270 Session handle.
+ * @param arg	Optional argument for the action, or NULL.
  *
  * @return The action return code.
  *
  * @retval EPERM	Action is disabled.
  *
  */
-LIB3270_EXPORT int lib3270_action_activate(const LIB3270_ACTION *action, H3270 *hSession);
+LIB3270_EXPORT int lib3270_action_activate(const LIB3270_ACTION *action, H3270 *hSession, const char *arg);
 
 /**
  * @brief Check if the action is activatable

@@ -150,15 +150,17 @@ LIB3270_EXPORT int lib3270_session_run_script(H3270 *hSession, const char *filen
 		return rc;
 	}
 
-	hSession->cbk.script_state(hSession,0,hSession->charset.symbols[LIB3270_SYMBOL_SCRIPT]);
 	
 	if(lib3270_get_lock_status(hSession) == LIB3270_MESSAGE_NONE) {
+		hSession->cbk.script_state(hSession,0,hSession->charset.symbols[LIB3270_SYMBOL_SCRIPT_RUNNING]);
 		int rc = hSession->script->ready(hSession->script);
 		debug("Script block returned rc=%d",rc);
 		if(rc) {
 			lib3270_script_free(hSession->script);
 			return rc;
 		}
+	} else {
+		hSession->cbk.script_state(hSession,0,hSession->charset.symbols[LIB3270_SYMBOL_SCRIPT_WAITING]);
 	}
 
 	return 0;

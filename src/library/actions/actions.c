@@ -53,7 +53,7 @@ LIB3270_EXPORT int lib3270_action_is_activatable(const LIB3270_ACTION *action, H
 	return action->activatable(hSession) > 0;
 }
 
-LIB3270_EXPORT int lib3270_action_activate(const LIB3270_ACTION *action, H3270 *hSession) {
+LIB3270_EXPORT int lib3270_action_activate(const LIB3270_ACTION *action, H3270 *hSession, const char *arg) {
 
 	if(!action->activatable(hSession)) {
 		trace_event(hSession,"Action \"%s\" is disabled\n",action->name);
@@ -62,15 +62,15 @@ LIB3270_EXPORT int lib3270_action_activate(const LIB3270_ACTION *action, H3270 *
 
 	trace_event(hSession,"Activating action \"%s\"\n",action->name);
 
-	return action->activate(hSession);
+	return action->activate(hSession, arg);
 
 }
 
-LIB3270_EXPORT int lib3270_activate_by_name(H3270 *hSession, const char *name) {
+LIB3270_EXPORT int lib3270_activate_by_name(H3270 *hSession, const char *name, const char *arg) {
 	const LIB3270_ACTION *action = lib3270_action_get_by_name(name);
 
 	if(action)
-		return lib3270_action_activate(action, hSession);
+		return lib3270_action_activate(action, hSession, arg);
 
 	return hSession->cbk.action(hSession,name);
 }

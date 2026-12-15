@@ -36,57 +36,101 @@
 
 /*---[ Implement ]------------------------------------------------------------------------------------------------------------*/
 
-static int paste_file(H3270 *hSession) {
-	return lib3270_load(hSession,NULL);
+static int paste_file(H3270 *hSession, const char *arg) {
+	return lib3270_load(hSession,arg);
 }
 
-static int connect_host(H3270 *hSession) {
+static int connect_host(H3270 *hSession, const char GNUC_UNUSED(*arg)) {
 	return lib3270_session_connect(hSession,hSession->connection.timeout);
 }
 
-static int select_up(H3270 *hSession) {
+static int select_up(H3270 *hSession, const char GNUC_UNUSED(*arg)) {
 	return lib3270_cursor_move(hSession,-1,0,1);
 }
 
-static int select_down(H3270 *hSession) {
+static int select_down(H3270 *hSession, const char GNUC_UNUSED(*arg)) {
 	return lib3270_cursor_move(hSession,1,0,1);
 }
 
-static int select_left(H3270 *hSession) {
+static int select_left(H3270 *hSession, const char GNUC_UNUSED(*arg)) {
 	return lib3270_cursor_move(hSession,0,-1,1);
 }
 
-static int select_right(H3270 *hSession) {
+static int select_right(H3270 *hSession, const char GNUC_UNUSED(*arg)) {
 	return lib3270_cursor_move(hSession,0,1,1);
 }
 
-static int selection_up(H3270 *hSession) {
+static int selection_up(H3270 *hSession, const char GNUC_UNUSED(*arg)) {
 	return lib3270_move_selection(hSession,LIB3270_DIR_UP);
 }
 
-static int selection_down(H3270 *hSession) {
+static int selection_down(H3270 *hSession, const char GNUC_UNUSED(*arg)) {
 	return lib3270_move_selection(hSession,LIB3270_DIR_DOWN);
 }
 
-static int selection_left(H3270 *hSession) {
+static int selection_left(H3270 *hSession, const char GNUC_UNUSED(*arg)) {
 	return lib3270_move_selection(hSession,LIB3270_DIR_LEFT);
 }
 
-static int selection_right(H3270 *hSession) {
+static int selection_right(H3270 *hSession, const char GNUC_UNUSED(*arg)) {
 	return lib3270_move_selection(hSession,LIB3270_DIR_RIGHT);
 }
 
-static int pa1(H3270 *hSession) {
+static int pa1(H3270 *hSession, const char GNUC_UNUSED(*arg)) {
 	return lib3270_pakey(hSession,1);
 }
 
-static int pa2(H3270 *hSession) {
+static int pa2(H3270 *hSession, const char GNUC_UNUSED(*arg)) {
 	return lib3270_pakey(hSession,2);
 }
 
-static int pa3(H3270 *hSession) {
+static int pa3(H3270 *hSession, const char GNUC_UNUSED(*arg)) {
 	return lib3270_pakey(hSession,3);
 }
+
+#define DEFINE_ACTION_ADAPTER(fn) \
+	static int fn##_action(H3270 *hSession, const char GNUC_UNUSED(*arg)) { \
+		return fn(hSession); \
+	}
+
+DEFINE_ACTION_ADAPTER(lib3270_session_disconnect)
+DEFINE_ACTION_ADAPTER(lib3270_cursor_up)
+DEFINE_ACTION_ADAPTER(lib3270_cursor_down)
+DEFINE_ACTION_ADAPTER(lib3270_cursor_left)
+DEFINE_ACTION_ADAPTER(lib3270_cursor_right)
+DEFINE_ACTION_ADAPTER(lib3270_newline)
+DEFINE_ACTION_ADAPTER(lib3270_previousword)
+DEFINE_ACTION_ADAPTER(lib3270_nextword)
+DEFINE_ACTION_ADAPTER(lib3270_select_all)
+DEFINE_ACTION_ADAPTER(lib3270_unselect)
+DEFINE_ACTION_ADAPTER(lib3270_reselect)
+DEFINE_ACTION_ADAPTER(lib3270_select_word)
+DEFINE_ACTION_ADAPTER(lib3270_select_field)
+DEFINE_ACTION_ADAPTER(lib3270_fieldend)
+DEFINE_ACTION_ADAPTER(lib3270_firstfield)
+DEFINE_ACTION_ADAPTER(lib3270_nextfield)
+DEFINE_ACTION_ADAPTER(lib3270_previousfield)
+DEFINE_ACTION_ADAPTER(lib3270_deleteword)
+DEFINE_ACTION_ADAPTER(lib3270_deletefield)
+DEFINE_ACTION_ADAPTER(lib3270_eraseinput)
+DEFINE_ACTION_ADAPTER(lib3270_eraseeof)
+DEFINE_ACTION_ADAPTER(lib3270_eraseeol)
+DEFINE_ACTION_ADAPTER(lib3270_erase)
+DEFINE_ACTION_ADAPTER(lib3270_clear_aid_key)
+DEFINE_ACTION_ADAPTER(lib3270_enter)
+DEFINE_ACTION_ADAPTER(lib3270_kybdreset)
+DEFINE_ACTION_ADAPTER(lib3270_delete)
+DEFINE_ACTION_ADAPTER(lib3270_dup)
+DEFINE_ACTION_ADAPTER(lib3270_fieldmark)
+DEFINE_ACTION_ADAPTER(lib3270_backspace)
+DEFINE_ACTION_ADAPTER(lib3270_attn)
+DEFINE_ACTION_ADAPTER(lib3270_break)
+DEFINE_ACTION_ADAPTER(lib3270_paste_next)
+DEFINE_ACTION_ADAPTER(lib3270_sysreq)
+DEFINE_ACTION_ADAPTER(lib3270_screen_display_pattern)
+DEFINE_ACTION_ADAPTER(lib3270_screen_display_charset)
+
+#undef DEFINE_ACTION_ADAPTER
 
 /**
  * @brief Get LIB3270 action table;
@@ -122,7 +166,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_( "_Disconnect" ),
 			.summary = N_( "Disconnect from the host" ),
 			.description = N_( "End the current connection. You can reconnect later with the same address." ),
-			.activate = lib3270_session_disconnect,
+			.activate = lib3270_session_disconnect_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
 			.activatable = lib3270_is_connected
@@ -140,7 +184,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_("Up"),
 			.summary = N_( "Move the cursor up" ),
 			.description = N_( "Move the cursor up one row. From the top row it continues at the bottom." ),
-			.activate = lib3270_cursor_up,
+			.activate = lib3270_cursor_up_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
 			.activatable = lib3270_is_connected
@@ -155,7 +199,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_("Down"),
 			.summary = N_( "Move the cursor down" ),
 			.description = N_( "Move the cursor down one row. From the bottom row it continues at the top." ),
-			.activate = lib3270_cursor_down,
+			.activate = lib3270_cursor_down_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
 			.activatable = lib3270_is_connected
@@ -170,7 +214,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_("Left"),
 			.summary = N_( "Move the cursor left" ),
 			.description = N_( "Move the cursor one position to the left. At the start of a line it continues at the end of the line above." ),
-			.activate = lib3270_cursor_left,
+			.activate = lib3270_cursor_left_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
 			.activatable = lib3270_is_connected
@@ -185,7 +229,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_("Right"),
 			.summary = N_( "Move the cursor right" ),
 			.description = N_( "Move the cursor one position to the right. At the end of a line it continues at the start of the line below." ),
-			.activate = lib3270_cursor_right,
+			.activate = lib3270_cursor_right_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
 			.activatable = lib3270_is_connected
@@ -200,7 +244,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_("New line"),
 			.summary = N_( "Move to the next line" ),
 			.description = N_( "Move the cursor to the beginning of the next line, or to the next place you can type if that spot is locked." ),
-			.activate = lib3270_newline,
+			.activate = lib3270_newline_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
 			.activatable = lib3270_is_connected
@@ -215,7 +259,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_("Previous word"),
 			.summary = N_( "Move to the previous word" ),
 			.description = N_( "Move the cursor to the beginning of the previous word you can type in." ),
-			.activate = lib3270_previousword,
+			.activate = lib3270_previousword_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
 			.activatable = lib3270_is_connected
@@ -230,7 +274,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_("Next word"),
 			.summary = N_( "Move to the next word" ),
 			.description = N_( "Move the cursor to the beginning of the next word you can type in." ),
-			.activate = lib3270_nextword,
+			.activate = lib3270_nextword_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
 			.activatable = lib3270_is_connected
@@ -263,7 +307,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_( "Select all" ),
 			.summary = N_( "Select the whole screen" ),
 			.description = N_( "Highlight every character on the screen so you can copy it." ),
-			.activate = lib3270_select_all,
+			.activate = lib3270_select_all_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
 			.activatable = lib3270_is_connected
@@ -278,7 +322,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_( "Remove selection" ),
 			.summary = N_( "Clear the highlight" ),
 			.description = N_( "Remove the highlight from the text you selected." ),
-			.activate = lib3270_unselect,
+			.activate = lib3270_unselect_action,
 
 			.group = LIB3270_ACTION_GROUP_SELECTION,
 			.activatable = lib3270_get_has_selection
@@ -293,7 +337,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_( "Reselect" ),
 			.summary = N_( "Bring back the last selection" ),
 			.description = N_( "Highlight the same area again after the selection was cleared." ),
-			.activate = lib3270_reselect,
+			.activate = lib3270_reselect_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
 			.activatable = lib3270_is_connected
@@ -308,7 +352,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_( "Select word" ),
 			.summary = N_( "Select the word at the cursor" ),
 			.description = N_( "Highlight the word under the cursor." ),
-			.activate = lib3270_select_word,
+			.activate = lib3270_select_word_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
 			.activatable = lib3270_is_connected
@@ -445,7 +489,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_( "Select field" ),
 			.summary = N_( "Select the current field" ),
 			.description = N_( "Highlight the field that contains the cursor." ),
-			.activate = lib3270_select_field,
+			.activate = lib3270_select_field_action,
 
 			.group = LIB3270_ACTION_GROUP_FORMATTED,
 			.activatable = lib3270_is_formatted
@@ -461,7 +505,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_("End of field"),
 			.summary = N_( "Move to the end of what you typed" ),
 			.description = N_( "Move the cursor to the first blank after the last character in this field. If the field is full, the cursor stays on the last character." ),
-			.activate = lib3270_fieldend,
+			.activate = lib3270_fieldend_action,
 
 			.group = LIB3270_ACTION_GROUP_FORMATTED,
 			.activatable = lib3270_is_formatted
@@ -476,7 +520,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_("First field"),
 			.summary = N_( "Move to the first field you can type in" ),
 			.description = N_( "Move the cursor to the first place on the screen where typing is allowed." ),
-			.activate = lib3270_firstfield,
+			.activate = lib3270_firstfield_action,
 
 			.group = LIB3270_ACTION_GROUP_FORMATTED,
 			.activatable = lib3270_is_formatted
@@ -491,7 +535,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_("Next field"),
 			.summary = N_( "Move to the next field you can type in" ),
 			.description = N_( "Move the cursor to the next place on the screen where typing is allowed." ),
-			.activate = lib3270_nextfield,
+			.activate = lib3270_nextfield_action,
 
 			.group = LIB3270_ACTION_GROUP_FORMATTED,
 			.activatable = lib3270_is_formatted
@@ -506,7 +550,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_("Previous field"),
 			.summary = N_( "Move to the previous field you can type in" ),
 			.description = N_( "Move the cursor back to the previous place on the screen where typing is allowed." ),
-			.activate = lib3270_previousfield,
+			.activate = lib3270_previousfield_action,
 
 			.group = LIB3270_ACTION_GROUP_FORMATTED,
 			.activatable = lib3270_is_formatted
@@ -525,7 +569,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_("Delete word"),
 			.summary = N_( "Delete the word before the cursor" ),
 			.description = N_( "Erase the word to the left of the cursor, including the blank space in front of it." ),
-			.activate = lib3270_deleteword,
+			.activate = lib3270_deleteword_action,
 
 			.group = LIB3270_ACTION_GROUP_LOCK_STATE,
 			.activatable = lib3270_keyboard_is_unlocked
@@ -540,7 +584,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_( "Delete field" ),
 			.summary = N_( "Clear the current field" ),
 			.description = N_( "Erase everything in the field and leave the cursor at the start of it." ),
-			.activate = lib3270_deletefield,
+			.activate = lib3270_deletefield_action,
 
 			.group = LIB3270_ACTION_GROUP_FORMATTED,
 			.activatable = lib3270_is_formatted
@@ -556,7 +600,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_("Erase input"),
 			.summary = N_( "Clear everything you can type" ),
 			.description = N_( "Erase every field you are allowed to change, and move the cursor to the first of them. Text you cannot change is left as it is." ),
-			.activate = lib3270_eraseinput,
+			.activate = lib3270_eraseinput_action,
 
 			.group = LIB3270_ACTION_GROUP_FORMATTED,
 			.activatable = lib3270_is_connected
@@ -571,7 +615,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_( "Erase to end of field" ),
 			.summary = N_( "Erase from the cursor to the end of the field" ),
 			.description = N_( "Clear the rest of this field, starting at the cursor. The cursor stays where it is." ),
-			.activate = lib3270_eraseeof,
+			.activate = lib3270_eraseeof_action,
 
 			.group = LIB3270_ACTION_GROUP_FORMATTED,
 			.activatable = lib3270_is_formatted
@@ -586,7 +630,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_( "Erase to end of line" ),
 			.summary = N_( "Erase from the cursor to the end of the line" ),
 			.description = N_( "Clear the rest of this line, starting at the cursor. The cursor stays where it is." ),
-			.activate = lib3270_eraseeol,
+			.activate = lib3270_eraseeol_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
 			.activatable = lib3270_is_connected
@@ -601,7 +645,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_("Erase"),
 			.summary = N_( "Erase the previous character" ),
 			.description = N_( "Move the cursor back one position and delete the character that was there." ),
-			.activate = lib3270_erase,
+			.activate = lib3270_erase_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
 			.activatable = lib3270_is_connected
@@ -616,7 +660,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_("Clear"),
 			.summary = N_( "Clear the screen" ),
 			.description = N_( "Erase the whole screen and tell the host that you pressed Clear." ),
-			.activate = lib3270_clear_aid_key,
+			.activate = lib3270_clear_aid_key_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
 			.activatable = lib3270_is_connected
@@ -634,7 +678,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_("Enter"),
 			.summary = N_( "Send the screen to the host" ),
 			.description = N_( "Send what you have typed and wait for the host to answer." ),
-			.activate = lib3270_enter,
+			.activate = lib3270_enter_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
 			.activatable = lib3270_is_connected
@@ -650,7 +694,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_("Reset keyboard"),
 			.summary = N_( "Unlock the keyboard" ),
 			.description = N_( "Clear a stuck keyboard and remove the current selection so you can type again." ),
-			.activate = lib3270_kybdreset,
+			.activate = lib3270_kybdreset_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
 			.activatable = lib3270_is_connected
@@ -666,7 +710,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_("Delete"),
 			.summary = N_( "Delete the character at the cursor" ),
 			.description = N_( "Remove the character under the cursor and shift the rest of the field to the left." ),
-			.activate = lib3270_delete,
+			.activate = lib3270_delete_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
 			.activatable = lib3270_is_connected
@@ -681,7 +725,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_("Duplicate"),
 			.summary = N_( "Copy the rest of the field from the previous record" ),
 			.description = N_( "Mark the remainder of this field as a copy of the same field in the previous record, then move to the next field." ),
-			.activate = lib3270_dup,
+			.activate = lib3270_dup_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
 			.activatable = lib3270_is_connected
@@ -696,7 +740,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_("Field mark"),
 			.summary = N_( "Insert a field mark" ),
 			.description = N_( "Type a field-mark character at the cursor. The host uses it to separate values inside a field." ),
-			.activate = lib3270_fieldmark,
+			.activate = lib3270_fieldmark_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
 			.activatable = lib3270_is_connected
@@ -711,7 +755,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_("Backspace"),
 			.summary = N_( "Move back one character" ),
 			.description = N_( "Move the cursor one position to the left. The character stays on the screen." ),
-			.activate = lib3270_backspace,
+			.activate = lib3270_backspace_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
 			.activatable = lib3270_is_connected
@@ -726,7 +770,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_("Attention"),
 			.summary = N_( "Ask the host to interrupt" ),
 			.description = N_( "Signal the host to stop what it is doing and pay attention to the terminal." ),
-			.activate = lib3270_attn,
+			.activate = lib3270_attn_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
 			.activatable = lib3270_is_connected
@@ -741,7 +785,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_("Break"),
 			.summary = N_( "Send a break to the host" ),
 			.description = N_( "Interrupt the host with a break signal." ),
-			.activate = lib3270_break,
+			.activate = lib3270_break_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
 			.activatable = lib3270_is_connected
@@ -756,7 +800,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_( "Paste remainder" ),
 			.summary = N_( "Paste the text that did not fit" ),
 			.description = N_( "Continue a paste that ran out of room, typing the leftover text at the cursor." ),
-			.activate = lib3270_paste_next,
+			.activate = lib3270_paste_next_action,
 
 			.group = LIB3270_ACTION_GROUP_LOCK_STATE,
 			.activatable = lib3270_keyboard_is_unlocked
@@ -771,7 +815,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_( "System request" ),
 			.summary = N_( "Ask the system for attention" ),
 			.description = N_( "Send a system request, for example to switch between the application and the system screen." ),
-			.activate = lib3270_sysreq,
+			.activate = lib3270_sysreq_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
 			.activatable = lib3270_is_connected
@@ -790,7 +834,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_("Test pattern"),
 			.summary = N_( "Fill the screen with a sample pattern" ),
 			.description = N_( "Show letters, lines, and colors so you can check that the display looks right. Available only while disconnected." ),
-			.activate = lib3270_screen_display_pattern,
+			.activate = lib3270_screen_display_pattern_action,
 
 			.group = LIB3270_ACTION_GROUP_OFFLINE,
 			.activatable = lib3270_is_disconnected
@@ -805,7 +849,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_( "Character set" ),
 			.summary = N_( "Show the current character set" ),
 			.description = N_( "Fill the screen with the letters, numbers, and symbols of the character set in use. Available only while disconnected." ),
-			.activate = lib3270_screen_display_charset,
+			.activate = lib3270_screen_display_charset_action,
 
 			.group = LIB3270_ACTION_GROUP_OFFLINE,
 			.activatable = lib3270_is_disconnected

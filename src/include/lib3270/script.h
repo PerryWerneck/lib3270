@@ -40,6 +40,19 @@ extern "C"
 
 	LIB3270_EXPORT int lib3270_script_run(H3270 *hSession, const char *script_name);
 
+	/// @brief End the active script.
+	///
+	/// Calls the script's @c finalize method, which releases its resources,
+	/// then detaches the script from @p hSession. The script indicator is
+	/// cleared. @p status is the completion code written to the script log:
+	/// 0 when the script finishes, an error code when a step fails, and -1
+	/// when the session is destroyed while a script is still active.
+	///
+	/// @param hSession Session handle.
+	/// @param status Completion code recorded in the script log.
+	///
+	/// @return 0 when a script was finalized.
+	/// @retval ENODATA No script is active. @c errno is set to @c ENODATA.
 	LIB3270_EXPORT int lib3270_script_finalize(H3270 *hSession, int status);
 
 	LIB3270_EXPORT int lib3270_script_is_running(const H3270 *hSession);

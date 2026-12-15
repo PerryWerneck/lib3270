@@ -72,12 +72,16 @@ static void finalize(H3270 *hSession, struct active_script *script) {
 		close(script->fd);
 	}
 
+	lib3270_free(script);
+
 }
 
 LIB3270_EXPORT int lib3270_script_finalize(H3270 *hSession, int status) {
 	if(!hSession->script) {
 		return errno = ENODATA;
 	}
+	debug("%s: %s",__FUNCTION__,hSession->script->name);
+	lib3270_log_write(hSession,"script","Finalizing script '%s' with rc=%d",hSession->script->name,status);
 	hSession->script->finalize(hSession,hSession->script);
 	hSession->script = NULL;
 	hSession->cbk.script_state(hSession,0,hSession->charset.symbols[LIB3270_SYMBOL_BLANK]);
@@ -130,10 +134,15 @@ static int run(H3270 *hSession, struct active_script *script) {
 
 		script->txtptr = new_txtptr;
 		script->running = 0;
-		debug("Pending:\n%s\n",script->txtptr);
+		debug("Pending: (%d bytes)\n%s\n",strlen(script->txtptr),script->txtptr);
+
+		if(!*script->txtptr) {
+			debug("%s:----- Finalizing",__FUNCTION__);
+			lib3270_script_finalize(hSession,0);
+		}
 	}
 
-	return (*script->txtptr ? 0 : -1);
+	return 0;
 
 } 
 
@@ -265,6 +274,7 @@ LIB3270_EXPORT int lib3270_script_run(H3270 *hSession, const char *script_name) 
 
 	if(lib3270_get_lock_status(hSession) == LIB3270_MESSAGE_NONE) {
 		int rc = script->run(hSession,script);
+		debug("Script finished with rc=%d",rc);
 		if(rc) {
 			lib3270_script_finalize(hSession,rc);
 		}

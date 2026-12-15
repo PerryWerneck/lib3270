@@ -27,35 +27,27 @@ extern "C"
 
 	typedef struct _lib3270_script {
 
-		const char *name;
+		H3270 *hSession;
+		const char *filename;
+
+		/// @brief Initialize script.
+		/// @return 0 if ok, error code if not.
+		int (*initialize)(struct _lib3270_script *script);
 
 		/// @brief Terminal is ready for inputs.
-		int (*run)(H3270 *hSession, struct _lib3270_script *script);
+		/// @return 0 if ok, error code if not.
+		int (*ready)(struct _lib3270_script *script);
 
 		/// @brief Release script resources.
-		int (*finalize)(H3270 *hSession, struct _lib3270_script *script);
-
+		/// @return 0 if ok, error code if not.
+		int (*finalize)(struct _lib3270_script *script);
 
 	} lib3270_script;
 
-	LIB3270_EXPORT int lib3270_script_run(H3270 *hSession, const char *script_name);
+	LIB3270_EXPORT lib3270_script * lib3270_script_new(H3270 *hSession, const char *filename);
+	LIB3270_EXPORT int lib3270_script_free(lib3270_script *script);
 
-	/// @brief End the active script.
-	///
-	/// Calls the script's @c finalize method, which releases its resources,
-	/// then detaches the script from @p hSession. The script indicator is
-	/// cleared. @p status is the completion code written to the script log:
-	/// 0 when the script finishes, an error code when a step fails, and -1
-	/// when the session is destroyed while a script is still active.
-	///
-	/// @param hSession Session handle.
-	/// @param status Completion code recorded in the script log.
-	///
-	/// @return 0 when a script was finalized.
-	/// @retval ENODATA No script is active. @c errno is set to @c ENODATA.
-	LIB3270_EXPORT int lib3270_script_finalize(H3270 *hSession, int status);
-
-	LIB3270_EXPORT int lib3270_script_is_running(const H3270 *hSession);
+	LIB3270_EXPORT int lib3270_session_run_script(H3270 *hSession, const char *filename);
 
 #ifdef __cplusplus
 }

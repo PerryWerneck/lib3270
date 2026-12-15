@@ -676,10 +676,10 @@ void message_changed(H3270 *hSession, LIB3270_MESSAGE program_message) {
 	);
 
 	if(program_message == LIB3270_MESSAGE_NONE && !hSession->kybdlock && hSession->script) {
-		int rc = hSession->script->run(hSession,hSession->script);
+		int rc = hSession->script->ready(hSession->script);
 		if(rc) {
 			debug("Script finished with rc=%d",rc);
-			lib3270_script_finalize(hSession,rc);
+			lib3270_script_free(hSession->script);
 		}
 	}
 

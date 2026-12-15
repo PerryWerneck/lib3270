@@ -101,7 +101,7 @@ void lib3270_session_free(H3270 *h) {
 
 	// Is there any active script? If yes, finalize it.
 	if(h->script) {
-		lib3270_script_finalize(h,-1);
+		lib3270_script_free(h->script);
 	}
 
 	shutdown_toggles(h);
@@ -303,7 +303,7 @@ static void autostart(H3270 *hSession) {
 		const char *script_name = getenv("LIB3270_AUTOSTART_SCRIPT");
 		if(script_name) {
 			lib3270_log_write(hSession,"autostart","%s","Running autostart script");
-			lib3270_script_run(hSession,script_name);
+			lib3270_session_run_script(hSession,script_name);
 			return;
 		}
 	}

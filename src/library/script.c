@@ -115,6 +115,10 @@ LIB3270_EXPORT int lib3270_script_run(H3270 *hSession, const char *script_name) 
 		return errno = EBUSY;
 	}
 
+	if(!hSession->cbk.check_policy(hSession, "allow_script", 1)) {
+		return errno = EPERM;
+	}
+
 	struct active_script *script;
 	{
 		size_t namelen = strlen(script_name);

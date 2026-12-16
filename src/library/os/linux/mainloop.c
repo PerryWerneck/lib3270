@@ -365,7 +365,6 @@
 				nSocks--;
 
 				if(inputs[sock]->fd < 0 || !inputs[sock]->enabled) {
-					debug("Ignoring %d",sock);
 					continue;
 				}
 
@@ -516,6 +515,9 @@
 
 	task->call = call;
 	mutex_unlock(hSession);
+
+	hSession->event.wakeup(hSession,hSession->event.context);
+	debug("%s: Added task %p",__FUNCTION__,task);
 	
 	return task;
  }
@@ -525,7 +527,7 @@
 		task->enabled = 0;
 		hSession->event.wakeup(hSession,hSession->event.context);
 	}
- }
+}
 
  static void task_finalize(H3270 *hSession, LIB3270_TASK_CONTEXT * context) {
 	lib3270_linked_list_free((lib3270_linked_list *) context);

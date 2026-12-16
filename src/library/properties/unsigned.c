@@ -85,8 +85,7 @@ const LIB3270_UINT_PROPERTY * lib3270_get_unsigned_properties_list(void) {
 		{
 			.name = "color_type",									// Property name.
 			.default_value = 16,									// Default value for the property.
-			.group = LIB3270_ACTION_GROUP_OFFLINE,					// Property group.
-			.description = N_( "The color type" ),					// Property description.
+			.summary = N_( "The color type" ),					// Property description.
 			.get = lib3270_get_color_type,							// Get value.
 			.set = lib3270_set_color_type							// Set value.
 		},
@@ -94,18 +93,16 @@ const LIB3270_UINT_PROPERTY * lib3270_get_unsigned_properties_list(void) {
 		{
 			.name = "host_type",									// Property name.
 			.default_value = (unsigned int) LIB3270_HOST_S390,
-			.group = LIB3270_ACTION_GROUP_OFFLINE,					// Property group.
-			.description = N_( "Host type number" ),				// Property description.
+			.summary = N_( "Host type number" ),				// Property description.
 			.get = lib3270_host_get_type_number,					// Get value.
 			.set = lib3270_host_set_type_number						// Set value.
 		},
 
 		{
 			.name = "model_number",									// Property name.
-			.group = LIB3270_ACTION_GROUP_OFFLINE,					// Property group.
 			.icon = "video-display",								// Property Icon.
 			.label = N_("Terminal model"),							// Property label.
-			.description = N_( "The model number" ),				// Property description.
+			.summary = N_( "The model number" ),				// Property description.
 			.min = 2,												// Minimum allowable value.
 			.max = 5,												// Maximum allowable value.
 			.default_value = 2,										// Default value for the property.
@@ -115,35 +112,35 @@ const LIB3270_UINT_PROPERTY * lib3270_get_unsigned_properties_list(void) {
 
 		{
 			.name = "width",										//  Property name.
-			.description = N_( "Current screen width in columns" ),	//  Property description.
+			.summary = N_( "Current screen width in columns" ),	//  Property description.
 			.get = lib3270_screen_get_width,								//  Get value.
 			.set = NULL												//  Set value.
 		},
 
 		{
 			.name = "height",										//  Property name.
-			.description = N_( "Current screen height in rows" ),	//  Property description.
+			.summary = N_( "Current screen height in rows" ),	//  Property description.
 			.get = lib3270_screen_get_height,								//  Get value.
 			.set = NULL												//  Set value.
 		},
 
 		{
 			.name = "max_width",									//  Property name.
-			.description = N_( "Maximum screen width in columns" ),	//  Property description.
+			.summary = N_( "Maximum screen width in columns" ),	//  Property description.
 			.get = lib3270_screen_get_max_width,							//  Get value.
 			.set = NULL												//  Set value.
 		},
 
 		{
 			.name = "max_height",									//  Property name.
-			.description = N_( "Maximum screen height in rows" ),	//  Property description.
+			.summary = N_( "Maximum screen height in rows" ),	//  Property description.
 			.get = lib3270_screen_get_max_height,							//  Get value.
 			.set = NULL												//  Set value.
 		},
 
 		{
 			.name = "length",										//  Property name.
-			.description = N_( "Screen buffer length in bytes" ),	//  Property description.
+			.summary = N_( "Screen buffer length in bytes" ),	//  Property description.
 			.get = lib3270_screen_get_length,								//  Get value.
 			.set = NULL												//  Set value.
 		},
@@ -151,14 +148,13 @@ const LIB3270_UINT_PROPERTY * lib3270_get_unsigned_properties_list(void) {
 		{
 			.name = "auto_reconnect",								// Property name.
 			.default_value = 5000,									// Default value for the property.
-			.description = N_( "Time for auto-reconnect" ),			// Property description.
+			.summary = N_( "Time for auto-reconnect" ),			// Property description.
 			.get = lib3270_get_auto_reconnect,						// Get value.
 			.set = lib3270_set_auto_reconnect						// Set value.
 		},
 
 		{
 			.name = "unlock_delay",																				//  Property name.
-			.group = LIB3270_ACTION_GROUP_OFFLINE,																// Property group.
 #ifdef UNLOCK_MS
 			.default_value = UNLOCK_MS,
 #else
@@ -167,28 +163,28 @@ const LIB3270_UINT_PROPERTY * lib3270_get_unsigned_properties_list(void) {
 			.min = 0,
 			.max = 1000000,
 			.label = N_("Unlock delay"),
-			.description = N_( "The delay between the host unlocking the keyboard and the actual unlock" ),		//  Property description.
+			.summary = N_( "The delay between the host unlocking the keyboard and the actual unlock" ),		//  Property description.
 			.get = lib3270_get_unlock_delay,																	//  Get value.
 			.set = lib3270_set_unlock_delay																		//  Set value.
 		},
 
 		{
 			.name = "kybdlock",																					//  Property name.
-			.description = N_( "Keyboard lock status" ),														//  Property description.
+			.summary = N_( "Keyboard lock status" ),														//  Property description.
 			.get = lib3270_get_kybdlock_as_int,																	//  Get value.
 			.set = NULL																							//  Set value.
 		},
 
 		{
 			.name = "auto_disconnect",																			//  Property name.
-			.description = N_( "Time, in minutes, to auto-disconnect" ),											//  Property description.
+			.summary = N_( "Time, in minutes, to auto-disconnect" ),											//  Property description.
 			.get = lib3270_get_auto_disconnect,																	//  Get value.
 			.set = lib3270_set_auto_disconnect																	//  Set value.
 		},
 
 		{
 			.name = NULL,
-			.description = NULL,
+			.summary = NULL,
 			.get = NULL,
 			.set = NULL
 		}

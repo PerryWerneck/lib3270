@@ -90,6 +90,11 @@ void lib3270_session_free(H3270 *h) {
 		h->poll.context = NULL;
 	}
 
+	if(h->task.context) {
+		h->task.finalize(h,h->task.context);
+		h->task.context = NULL;
+	}
+	
 	if(h->event.finalize) {
 		h->event.finalize(h,h->event.context);
 	}

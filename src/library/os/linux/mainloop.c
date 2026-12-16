@@ -239,26 +239,6 @@
 
 	do {
 
-		// Run tasks, with mutex unlocked
-		if(hSession->task.context->first) {
-			task_t *task = (task_t *) hSession->task.context->first;
-			while(task) {
-
-				if(!task->enabled) {
-					// Disabled, remove
-					task = (task_t *) lib3270_linked_list_delete_node((lib3270_linked_list *) hSession->task.context,task);
-				} else if(task->call(hSession,task->userdata)) {
-					// Failed, remove.
-					task = (task_t *) lib3270_linked_list_delete_node((lib3270_linked_list *) hSession->task.context,task);
-					continue;
-				} else {
-					// Success, check next.
-					task = (task_t *) task->next;
-				}
-
-			}		
-		}
-
 		mutex_lock(hSession);
 
 		unsigned long poll_timeout = 0;
@@ -297,8 +277,8 @@
 
 			// Load events
 			if(evfd.fd > 0) {
-				// Add eventfd
 				inputs[sockets] = &evfd;
+				evfd.enabled = 1;
 				setup_poll(&fds[sockets],inputs[sockets]);
 				sockets++;
 			}
@@ -315,7 +295,7 @@
 					);
 					hSession->poll.context->count--;
 
-				} else {
+				} else if(ip->enabled) {
 
 					// Add to list ...
 					inputs[sockets] = ip;
@@ -329,6 +309,10 @@
 					// ... and get the next
 					ip = (input_t *) ip->next;
 
+				} else {
+
+					ip = (input_t *) ip->next;
+
 				}
 
 			}
@@ -340,8 +324,34 @@
 		// Wait
 		int nSocks = poll(fds, sockets, poll_timeout);
 
+		debug("%s: nsocks=%d",__FUNCTION__,nSocks);
+
 		// Process socks.
-		if(nSocks > 0) {
+		if(nSocks == 0) {
+
+			// Timeout on poll, run idle tasks
+			if(hSession->task.context->first) {
+				task_t *task = (task_t *) hSession->task.context->first;
+				while(task) {
+
+					if(!task->enabled) {
+						// Disabled, remove
+						task = (task_t *) lib3270_linked_list_delete_node((lib3270_linked_list *) hSession->task.context,task);
+					} else if(task->call(hSession,task->userdata)) {
+						// Failed, remove.
+						task = (task_t *) lib3270_linked_list_delete_node((lib3270_linked_list *) hSession->task.context,task);
+						continue;
+					} else {
+						// Success, check next.
+						task = (task_t *) task->next;
+					}
+
+				}		
+			}
+
+		} else if(nSocks > 0) {
+
+			// Have sockets, process then
 			size_t sock;
 			for(sock = 0; sock < sockets && nSocks; sock++) {
 
@@ -355,6 +365,7 @@
 				nSocks--;
 
 				if(inputs[sock]->fd < 0 || !inputs[sock]->enabled) {
+					debug("Ignoring %d",sock);
 					continue;
 				}
 
@@ -381,6 +392,8 @@
 			}
 
 		} else if(nSocks < 0) {
+
+			// Poll error.
 			block = 0;
 			processed_any = -1;
 		}

@@ -57,20 +57,20 @@ typedef enum _lib3270_action_group {
 } LIB3270_ACTION_GROUP;
 
 typedef struct _lib3270_action {
-	const char * name;							///< @brief The action name.
-	const char * label;							///< @brief The action label.
-	const char * icon;							///< @brief The action icon.
-	const char * summary;						///< @brief Action summary.
-	const char * description;					///< @brief Action description.
+	const char * name;									///< @brief The action name.
+	const char * label;									///< @brief The action label.
+	const char * icon;									///< @brief The action icon.
+	const char * summary;								///< @brief Action summary.
+	const char * description;							///< @brief Action description.
 
-	LIB3270_ACTION_GROUP group;					///< @brief Action group.
-	LIB3270_ACTION_TYPE type;					///< @brief Action type.
+	LIB3270_ACTION_GROUP group;							///< @brief Action group.
+	LIB3270_ACTION_TYPE type;							///< @brief Action type.
 
-	const char * (*status)(const H3270 *);		///< @brief Get string with the current action status.
-	int (*activate)(H3270 *hSession);			///< @brief lib3270 associated method.
-	int (*activatable)(const H3270 *);			///< @brief Is the action activatable?
+	const char * (*status)(const H3270 *);				///< @brief Get string with the current action status.
+	int (*activate)(H3270 *hSession, const char *arg);	///< @brief lib3270 associated method.
+	int (*activatable)(const H3270 *);					///< @brief Is the action activatable?
 
-	const char *keys;							///< @brief Default accelerators (or NULL if no default).
+	const char *keys;									///< @brief Default accelerators (or NULL if no default).
 } LIB3270_ACTION;
 
 /**

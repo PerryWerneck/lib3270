@@ -43,16 +43,34 @@ typedef enum _lib3270_action_type {
 	LIB3270_ACTION_CUSTOM						///< @brief Custom action/Number of actions.
 } LIB3270_ACTION_TYPE;
 
-typedef struct _lib3270_action {
-	LIB3270_PROPERTY_HEAD
+/// @brief Action groups.
+typedef enum _lib3270_action_group {
+	LIB3270_ACTION_GROUP_NONE,					///< @brief Simple action, no signals os special treatment.
+	LIB3270_ACTION_GROUP_ONLINE,				///< @brief Action requires online state.
+	LIB3270_ACTION_GROUP_OFFLINE,				///< @brief Action requires offline state.
+	LIB3270_ACTION_GROUP_SELECTION,				///< @brief Action depends on selection.
+	LIB3270_ACTION_GROUP_LOCK_STATE,			///< @brief Action depends on keyboard lock state.
+	LIB3270_ACTION_GROUP_FORMATTED,				///< @brief Action depends on a formatted screen.
+	LIB3270_ACTION_GROUP_COPY,					///< @brief Action depends on stored string.
 
+	LIB3270_ACTION_GROUP_CUSTOM					///< @brief Custom group/Number of groups.
+} LIB3270_ACTION_GROUP;
+
+typedef struct _lib3270_action {
+	const char * name;							///< @brief The action name.
+	const char * label;							///< @brief The action label.
+	const char * icon;							///< @brief The action icon.
+	const char * summary;						///< @brief Action summary.
+	const char * description;					///< @brief Action description.
+
+	LIB3270_ACTION_GROUP group;					///< @brief Action group.
 	LIB3270_ACTION_TYPE type;					///< @brief Action type.
 
-	int (*activate)(H3270 *hSession, const char *arg);			///< @brief lib3270 associated method.
-	int (*activatable)(const H3270 *hSession);	///< @brief Is the action activatable?
+	const char * (*status)(const H3270 *);		///< @brief String with the current action status.
+	int (*activate)(H3270 *hSession);			///< @brief lib3270 associated method.
+	int (*activatable)(const H3270 *);			///< @brief Is the action activatable?
 
 	const char *keys;							///< @brief Default accelerators (or NULL if no default).
-
 } LIB3270_ACTION;
 
 /**

@@ -38,16 +38,14 @@
  extern "C" {
  #endif
 
- 
- /// @brief Head for property descriptors.
+  /// @brief Head for property descriptors.
   #define LIB3270_PROPERTY_HEAD	\
 	const char * name; \
-	LIB3270_ACTION_GROUP group; \
 	const char * label; \
 	const char * icon; \
 	const char * summary; \
 	const char * description; \
-	const char * (*describe)(const H3270 *);
+	const char * (*status)(const H3270 *);
 
  typedef struct _lib3270_property {
 	LIB3270_PROPERTY_HEAD
@@ -213,13 +211,6 @@ LIB3270_EXPORT const LIB3270_STRING_PROPERTY * lib3270_get_string_properties_lis
  LIB3270_EXPORT const char * lib3270_get_ssl_state_as_string(const H3270 * hSession);
  LIB3270_EXPORT const char * lib3270_get_termtype(const H3270 *hSession);
  LIB3270_EXPORT const char * lib3270_get_termname(const H3270 *hSession);
-
- 
- typedef enum _lib3270_msg_type {
-	LIB3270_CHARSET_ANSI,
-	LIB3270_CHARSET_UTF8,
-	LIB3270_CHARSET_HTML
- } LIB3270_MSG_TYPE;
 
  #ifdef __cplusplus
  }

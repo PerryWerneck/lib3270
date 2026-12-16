@@ -67,7 +67,7 @@ LIB3270_EXPORT const LIB3270_STRING_PROPERTY * lib3270_get_string_properties_lis
 
 		{
 			.name = "associated_lu",												//  Property name.
-			.description = N_( "The name of the LU associated with the session" ),	//  Property description.
+			.summary = N_( "The name of the LU associated with the session" ),	//  Property description.
 			.get = lib3270_get_associated_luname,									//  Get value.
 			.set = NULL																//  Set value.
 		},
@@ -77,39 +77,35 @@ LIB3270_EXPORT const LIB3270_STRING_PROPERTY * lib3270_get_string_properties_lis
 #ifdef LIB3270_DEFAULT_HOST
 			.default_value = LIB3270_STRINGIZE_VALUE_OF(LIB3270_DEFAULT_HOST),		// Default value.
 #endif // LIB3270_DEFAULT_HOST
-			.group = LIB3270_ACTION_GROUP_OFFLINE,									// Property group.
 			.icon = "network-server",												// Property icon.
-			.description = N_( "URL of the current host" ),							// Property description.
+			.summary = N_( "URL of the current host" ),							// Property description.
 			.get = lib3270_host_get_url,													// Get value.
 			.set = lib3270_host_set_url													// Set value.
 		},
 
 		{
 			.name = "model_name",													// Property name.
-			.group = LIB3270_ACTION_GROUP_OFFLINE,									// Property group.
-			.description = N_( "Model name" ),										// Property description.
+			.summary = N_( "Model name" ),										// Property description.
 			.get = lib3270_get_model_name,											// Get value.
 			.set = lib3270_set_model_name											// Set value.
 		},
 
 		{
 			.name = "host_type_name",												// Property name.
-			.group = LIB3270_ACTION_GROUP_OFFLINE,									// Property group.
-			.description = N_( "Host type name" ),									// Property description.
+			.summary = N_( "Host type name" ),									// Property description.
 			.get = lib3270_host_get_type_name,										// Get value.
 			.set = lib3270_host_set_type_by_name									// Set value.
 		},
 
 		{
 			.name = "termtype",														//  Property name.
-			.description = N_( "Terminal type" ),									//  Property description.
 			.get = lib3270_get_termtype,											//  Get value.
 			.set = NULL																//  Set value.
 		},
 
 		{
 			.name = "termname",														//  Property name.
-			.description = N_( "Terminal name" ),									//  Property description.
+			.summary = N_( "Terminal name" ),									//  Property description.
 			.get = lib3270_get_termname,											//  Get value.
 			.set = NULL																//  Set value.
 		},
@@ -117,29 +113,28 @@ LIB3270_EXPORT const LIB3270_STRING_PROPERTY * lib3270_get_string_properties_lis
 		{
 			.name = "host_charset",													// Property name.
 			.default_value = "bracket",												// Default charset.
-			.group = LIB3270_ACTION_GROUP_OFFLINE,									// Property group.
-			.description = N_( "Host charset" ),									// Property description.
+			.summary = N_( "Host charset" ),									// Property description.
 			.get = lib3270_get_host_charset,										// Get value.
 			.set = lib3270_set_host_charset											// Set value.
 		},
 
 		{
 			.name = "display_charset",								//  Property name.
-			.description = N_( "Display charset" ),					//  Property description.
+			.summary = N_( "Display charset" ),					//  Property description.
 			.get = lib3270_get_display_charset,						//  Get value.
 			.set = NULL												//  Set value.
 		},
 
 		{
 			.name = "version",										//  Property name.
-			.description = N_( "Protocol library version" ),		//  Property description.
+			.summary = N_( "Protocol library version" ),		//  Property description.
 			.get = get_version,										//  Get value.
 			.set = NULL												//  Set value.
 		},
 
 		{
 			.name = "revision",										// Property name.
-			.description = N_( "Protocol library revision" ),		// Property description.
+			.summary = N_( "Protocol library revision" ),		// Property description.
 			.get = get_revision,									// Get value.
 			.set = NULL												// Set value.
 		},
@@ -148,7 +143,7 @@ LIB3270_EXPORT const LIB3270_STRING_PROPERTY * lib3270_get_string_properties_lis
 		{
 			.name = "crl_preferred_protocol",									// Property name.
 			.group = LIB3270_ACTION_GROUP_OFFLINE,								// Property group.
-			.description = N_( "Preferred protocol for CRL download" ),			// Property description.
+			.summary = N_( "Preferred protocol for CRL download" ),			// Property description.
 			.get = lib3270_crl_get_preferred_protocol,							// Get value.
 			.set = lib3270_crl_set_preferred_protocol,							// Set value.
 		},
@@ -156,50 +151,49 @@ LIB3270_EXPORT const LIB3270_STRING_PROPERTY * lib3270_get_string_properties_lis
 
 		{
 			.name = "default_host",												// Property name.
-			.description = N_( "Default host URL" ),							// Property description.
+			.summary = N_( "Default host URL" ),							// Property description.
 			.get = lib3270_get_default_host,									// Get value.
 			.set = NULL															// Set value.
 		},
 
 		{
 			.name = "sslmessage",												//  Property name.
-			.description = N_( "The security state" ),							//  Property description.
+			.summary = N_( "The security state" ),							//  Property description.
 			.get = lib3270_get_ssl_state_message,								//  Get value.
 			.set = NULL															//  Set value.
 		},
 
 		{
 			.name = "ssldescription",											//  Property name.
-			.description = N_( "Description of the current security state" ),	//  Property description.
+			.summary = N_( "Description of the current security state" ),	//  Property description.
 			.get = lib3270_get_ssl_state_description,							//  Get value.
 			.set = NULL															//  Set value.
 		},
 
 		{
 			.name = "oversize",														//  Property name.
-			.group = LIB3270_ACTION_GROUP_OFFLINE,									// Property group.
-			.description = N_( "Screen oversize if larger than the chosen model"),	//  Property description.
+			.summary = N_( "Screen oversize if larger than the chosen model"),	//  Property description.
 			.get = lib3270_get_oversize,											//  Get value.
 			.set = lib3270_set_oversize												//  Set value.
 		},
 
 		{
 			.name = "tracefile",													//  Property name.
-			.description = N_( "Trace filename"),									//  Property description.
+			.summary = N_( "Trace filename"),									//  Property description.
 			.get = lib3270_trace_get_filename,										//  Get value.
 			.set = lib3270_trace_open_file											//  Set value.
 		},
 
 		{
 			.name = "logfile",														//  Property name.
-			.description = N_( "Log filename"),										//  Property description.
+			.summary = N_( "Log filename"),										//  Property description.
 			.get = lib3270_log_get_filename,										//  Get value.
 			.set = log_open															//  Set value.
 		},
 
 		{
 			.name = NULL,
-			.description = NULL,
+			.summary = NULL,
 			.get = NULL,
 			.set = NULL
 		}

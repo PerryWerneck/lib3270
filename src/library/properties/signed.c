@@ -133,43 +133,42 @@ const LIB3270_INT_PROPERTY * lib3270_get_int_properties_list(void) {
 
 		{
 			.name = "cstate",									//  Property name.
-			.description = N_( "Connection state" ),			//  Property description.
+			.summary = N_( "Connection state" ),			//  Property description.
 			.get = lib3270_get_connection_state_as_int,			//  Get value.
 			.set = NULL,										//  Set value.
-			.describe = lib3270_get_connection_state_as_string
+			.status = lib3270_get_connection_state_as_string
 		},
 
 		{
 			.name = "cursor_address",								// Property name.
-			.group = LIB3270_ACTION_GROUP_ONLINE,					// Property group.
-			.description = N_( "Cursor address" ),					// Property description.
+			.summary = N_( "Cursor address" ),					// Property description.
 			.get = lib3270_cursor_get_address,						// Get value.
 			.set = lib3270_cursor_set_address,						// Set value.
-			.describe = NULL
+			.status = NULL
 		},
 
 		{
 			.name = "program_message",									//  Property name.
-			.description = N_( "Latest program message" ),				//  Property description.
+			.summary = N_( "Latest program message" ),				//  Property description.
 			.get = lib3270_get_program_message_as_int,					//  Get value.
 			.set = NULL,												//  Set value.
-			.describe = lib3270_get_program_message_as_string
+			.status = lib3270_get_program_message_as_string
 		},
 
 		{
 			.name = "ssl_state",										//  Property name.
-			.description = N_( "ID of the session security state" ),	//  Property description.
+			.summary = N_( "ID of the session security state" ),	//  Property description.
 			.get = lib3270_get_ssl_state_as_int,						//  Get value.
 			.set = NULL,												//  Set value.
-			.describe = lib3270_get_ssl_state_as_string
+			.status = lib3270_get_ssl_state_as_string
 		},
 
 		{
 			.name = NULL,
-			.description = NULL,
+			.summary = NULL,
 			.get = NULL,
 			.set = NULL,										//  Set value.
-			.describe = NULL
+			.status = NULL
 		}
 	};
 

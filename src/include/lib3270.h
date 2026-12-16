@@ -31,6 +31,8 @@
 #include <stdarg.h>
 #include <errno.h>
 #include <lib3270/defs.h>
+#include <lib3270/properties.h>
+#include <lib3270/actions.h>
 #include <lib3270/contents.h>
 #include <lib3270/cursor.h>
 
@@ -134,20 +136,6 @@ typedef struct _lib3270_field  {
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-
-/// @brief Action/property groups.
-typedef enum _lib3270_action_group {
-	LIB3270_ACTION_GROUP_NONE,					///< @brief Simple action, no signals os special treatment.
-	LIB3270_ACTION_GROUP_ONLINE,				///< @brief Action requires online state.
-	LIB3270_ACTION_GROUP_OFFLINE,				///< @brief Action requires offline state.
-	LIB3270_ACTION_GROUP_SELECTION,				///< @brief Action depends on selection.
-	LIB3270_ACTION_GROUP_LOCK_STATE,			///< @brief Action depends on keyboard lock state.
-	LIB3270_ACTION_GROUP_FORMATTED,				///< @brief Action depends on a formatted screen.
-	LIB3270_ACTION_GROUP_COPY,					///< @brief Action depends on stored string.
-
-	LIB3270_ACTION_GROUP_CUSTOM					///< @brief Custom group/Number of groups.
-} LIB3270_ACTION_GROUP;
 
 
 /**

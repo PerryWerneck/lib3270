@@ -40,6 +40,7 @@
 #include <private/log.h>
 #include <lib3270/actions.h>
 #include <lib3270/toggle.h>
+#include <lib3270/properties.h>
 
 #include <stdlib.h>
 #include <private/3270ds.h>

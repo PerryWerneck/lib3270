@@ -66,6 +66,10 @@
 	LIB3270_LINKED_LIST
  };
 
+ struct _lib3270_task_context {
+	LIB3270_LINKED_LIST
+ };
+
  struct _lib3270_event_context {
 	int efd;
 	uint64_t increment;
@@ -86,6 +90,12 @@
 	LIB3270_IO_FLAG	  flag;
 	void (*call)(H3270 *, int, LIB3270_IO_FLAG, void *);
  } input_t;
+
+ typedef struct _task_t {
+	LIB3270_LINKED_LIST_HEAD
+	unsigned char	  enabled;
+	 int(*call)(H3270 *, void *);
+ } task_t;
 
  static void * timer_add(H3270 *session, unsigned long interval_ms, int (*proc)(H3270 *session, void *userdata), void *userdata) {
 
@@ -229,12 +239,32 @@
 
 	do {
 
+		// Run tasks, with mutex unlocked
+		if(hSession->task.context->first) {
+			task_t *task = (task_t *) hSession->task.context->first;
+			while(task) {
+
+				if(!task->enabled) {
+					// Disabled, remove
+					task = (task_t *) lib3270_linked_list_delete_node((lib3270_linked_list *) hSession->task.context,task);
+				} else if(task->call(hSession,task->userdata)) {
+					// Failed, remove.
+					task = (task_t *) lib3270_linked_list_delete_node((lib3270_linked_list *) hSession->task.context,task);
+					continue;
+				} else {
+					// Success, check next.
+					task = (task_t *) task->next;
+				}
+
+			}		
+		}
+
 		mutex_lock(hSession);
 
 		unsigned long poll_timeout = 0;
-		// Compute pool timeout
-		if (block) {
+		if (block && !hSession->task.context->first) {
 
+			// Will block, compute pool timeout
 			if (hSession->timer.context->first) {
 				(void) gettimeofday(&now, (void *)NULL);
 				twait.tv_sec = ((timeout_t *) hSession->timer.context->first)->tv.tv_sec - now.tv_sec;
@@ -277,15 +307,17 @@
 			while(ip) {
 
 				if(ip->fd == -1) {
-					// Remove
-					ip = (input_t *) lib3270_linked_list_delete_node((lib3270_linked_list *) hSession->poll.context,ip);
-					hSession->poll.context->count--;
-					if(!ip) {
-						break;
-					}
-				}
 
-				if(ip->enabled) {
+					// Remove
+
+					ip = (input_t *) lib3270_linked_list_delete_node(
+						(lib3270_linked_list *) hSession->poll.context,ip
+					);
+					hSession->poll.context->count--;
+
+				} else {
+
+					// Add to list ...
 					inputs[sockets] = ip;
 					setup_poll(&fds[sockets],inputs[sockets]);
 					sockets++;
@@ -293,9 +325,12 @@
 						debug("%s: Overflow in the socket list",__FUNCTION__);
 						abort();
 					}
+
+					// ... and get the next
+					ip = (input_t *) ip->next;
+
 				}
 
-				ip = (input_t *) ip->next;
 			}
 
 		}
@@ -458,6 +493,32 @@
 	pthread_mutex_unlock(&context->guard);
  }
 
+ static void * task_add(H3270 *hSession, int (*call)(H3270 *session, void *userdata), void *userdata) {
+	mutex_lock(hSession);
+	task_t *task = (task_t *) lib3270_linked_list_append_node(
+									(lib3270_linked_list *) hSession->task.context,
+									sizeof(task_t), 
+									userdata
+								);
+
+	task->call = call;
+	mutex_unlock(hSession);
+	
+	return task;
+ }
+
+ static void task_remove(H3270 *hSession, task_t *task) {
+	if(task) {
+		task->enabled = 0;
+		hSession->event.wakeup(hSession,hSession->event.context);
+	}
+ }
+
+ static void task_finalize(H3270 *hSession, LIB3270_TASK_CONTEXT * context) {
+	lib3270_linked_list_free((lib3270_linked_list *) context);
+	lib3270_free(context);
+ }
+
  /// @brief Set default mainloop implementation.
  LIB3270_INTERNAL void setup_default_mainloop(H3270 *hSession) {
 
@@ -474,17 +535,22 @@
 	hSession->event.wakeup = wakeup;
 	hSession->event.finalize = finalize;
 
+	hSession->timer.context = lib3270_new(struct _lib3270_timer_context);
  	hSession->timer.add = timer_add;
  	hSession->timer.remove = timer_remove;
-	hSession->timer.context = lib3270_new(struct _lib3270_timer_context);
 	hSession->timer.finalize = timer_finalize;
 	memset(hSession->timer.context,0,sizeof(struct _lib3270_timer_context));
 
+	hSession->poll.context = lib3270_new(struct _lib3270_poll_context);
  	hSession->poll.add = poll_add;
  	hSession->poll.remove = (void *) poll_remove;
-	hSession->poll.context = lib3270_new(struct _lib3270_poll_context);
 	hSession->poll.finalize = poll_finalize;
 	memset(hSession->poll.context,0,sizeof(struct _lib3270_poll_context));
+
+	hSession->task.context = lib3270_new(struct _lib3270_task_context);
+ 	hSession->task.add = task_add;
+ 	hSession->task.remove = (void *) task_remove;
+	hSession->task.finalize = task_finalize;
 
  	hSession->mainloop.run = run;
 	hSession->mainloop.post = post;

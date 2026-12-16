@@ -53,6 +53,7 @@
 
  typedef struct _lib3270_timer_context LIB3270_TIMER_CONTEXT;
  typedef struct _lib3270_poll_context LIB3270_POLL_CONTEXT;
+ typedef struct _lib3270_task_context LIB3270_TASK_CONTEXT;
  typedef struct _lib3270_event_context LIB3270_EVENT_CONTEXT;
  typedef struct _lib3270_remap_char LIB3270_REMAP_CHAR;
  typedef struct _lib3270_trace_context lib3270_trace_context;
@@ -99,6 +100,14 @@
 		void	(*finalize)(H3270 *session, LIB3270_TIMER_CONTEXT * context);
 		LIB3270_TIMER_CONTEXT * context;
 	} timer;
+
+	/// @brief Extra tasks.
+	struct {
+		void *	(*add)(H3270 *session, int (*proc)(H3270 *session, void *userdata), void *userdata);
+		void	(*remove)(H3270 *session, void *timer);
+		void	(*finalize)(H3270 *session, LIB3270_TASK_CONTEXT * context);
+		LIB3270_TASK_CONTEXT *context;
+	} task;
 
 	/// @brief Network I/O handlers.
 #ifdef _WIN32

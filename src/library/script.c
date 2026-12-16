@@ -17,6 +17,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+/// @file script.c
+/// @brief Implement the script object.
+///
+/// Implement the public script handler. 
+///
+/// @author Perry Werneck <perry.werneck@gmail.com>
+
 #include <config.h>
 #include <lib3270/defs.h>
 #include <lib3270/script.h>
@@ -45,6 +52,13 @@ LIB3270_EXPORT lib3270_script * lib3270_script_new(H3270 *hSession, const char *
 	}
 
 	return script;
+}
+
+LIB3270_EXPORT int lib3270_script_cancel(lib3270_script *script) {
+	if(!script->cancel) {
+		return ENOTSUP;
+	}
+	return script->cancel(script);
 }
 
 LIB3270_EXPORT int lib3270_script_free(lib3270_script *script) {

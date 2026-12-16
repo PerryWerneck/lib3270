@@ -38,6 +38,11 @@ extern "C"
 		/// @return 0 if ok, error code if not.
 		int (*run)(struct _lib3270_script *script);
 
+		/// @brief Cancel script (null if the script cant be cancelled)
+		/// @return 0 if ok, error code if not.
+		/// @retval EAGAIN Cant cancel now, try again later.
+		int (*cancel)(struct _lib3270_script *script);
+
 		/// @brief Release script resources.
 		/// @return 0 if ok, error code if not.
 		int (*finalize)(struct _lib3270_script *script);
@@ -45,6 +50,15 @@ extern "C"
 	} lib3270_script;
 
 	LIB3270_EXPORT lib3270_script * lib3270_script_new(H3270 *hSession, const char *filename);
+
+	/// @brief Cancel script.
+	/// @param script the script to cancel.
+	/// @return 0 if ok, error code if not.
+	/// @retval EAGAIN Cant cancel now, try again later.
+	/// @retval ENOTAVAIL Cant cancel this script.
+	/// @retval ENOTSUP This script doesnt support cancelling
+	LIB3270_EXPORT int lib3270_script_cancel(lib3270_script *script);
+
 	LIB3270_EXPORT int lib3270_script_free(lib3270_script *script);
 
 	LIB3270_EXPORT int lib3270_session_run_script(H3270 *hSession, const char *filename);

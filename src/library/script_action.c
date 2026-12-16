@@ -17,6 +17,14 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+/// @file script_action.c
+/// @brief Implement the action based script handler.
+///
+/// Implement the methods for the internal script handler,
+/// it just reads a text file calling the defined actions. 
+///
+/// @author Perry Werneck <perry.werneck@gmail.com>
+
 #include <config.h>
 #include <lib3270/defs.h>
 #include <lib3270/script.h>
@@ -100,6 +108,7 @@ static int action_initialize(struct action_script_context *context) {
 
 #ifdef HAVE_MMAP
 
+	// Map file contents.
 	char *contents = (char *) mmap(NULL, length, PROT_READ, MAP_SHARED, context->fd, 0);
 	if(contents == MAP_FAILED) {
 		int rc = errno;
@@ -145,12 +154,18 @@ static int action_initialize(struct action_script_context *context) {
 			} else if(mode == SEARCHING_FOR_START) {
 
 				// If the line starts with an alphanumeric char, start copying
-				if(isalpha(contents[src])) {
+				if(contents[src] == '#' || contents[src] == ';') {
+
+					// It's a comment, ignore it.
+					mode = SKIPPING;
+
+				} else if(isalpha(contents[src])) {
+
+					// Found a character, start copy.
 					*(dst++) = contents[src];
 					eol = dst;
 					mode = COPYING;
-				} else {
-					mode = SKIPPING;
+
 				}
 
 			} else if(mode == COPYING) {

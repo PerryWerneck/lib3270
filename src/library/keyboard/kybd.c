@@ -291,7 +291,7 @@ static int flush_ta(H3270 *hSession) {
 	return any;
 }
 
-LIB3270_INTERNAL void kybdlock_set(H3270 *hSession, unsigned int bits) {
+LIB3270_INTERNAL void kybdlock_set(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE bits) {
 	unsigned int n = hSession->kybdlock | bits;
 	if (n != hSession->kybdlock) {
 #if defined(KYBDLOCK_TRACE)

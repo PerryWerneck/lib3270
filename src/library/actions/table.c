@@ -143,7 +143,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 		// Network actions
 		//
 		{
-			.name = "reconnect",
+			.name = "connect",
 			.type = LIB3270_ACTION_TYPE_NETWORK,
 
 			.keys = NULL,

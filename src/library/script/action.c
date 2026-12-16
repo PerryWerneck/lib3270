@@ -31,6 +31,7 @@
 #include <ctype.h>
 #include <sys/stat.h>
 #include <private/trace.h>
+#include <lib3270/actions.h>
 
 #ifdef HAVE_UNISTD_H
 	#include <unistd.h>
@@ -45,6 +46,9 @@ struct action_script_context {
 	int fd;
 	char *text;
 	char *txtptr;
+
+	/// @brief The pending action.
+	const LIB3270_ACTION *pending;
 };
 
 static int action_initialize(struct action_script_context *context) {
@@ -255,10 +259,111 @@ static int run(struct action_script_context *context) {
 
 
 		} else {
+
 			debug("Running %s('%s')",action,arg);
 
-		}
+			const LIB3270_ACTION *runner = lib3270_action_get_by_name(action);
 
+			if(!runner) {
+				int rc = errno;
+				lib3270_autoptr(char) msg = lib3270_strdup_printf(
+					_("The action '%s' is not available"),
+					action
+				);
+
+				LIB3270_POPUP popup = {
+					.name		= "script-invalid-action",
+					.type		= LIB3270_NOTIFY_ERROR,
+					.title		= _("Invalid action"),
+					.summary	= _("Unable to handle script action"),
+					.body		= msg,
+					.label		= _("OK")
+				};
+				lib3270_popup_async(context->parent.hSession, &popup);
+				return rc;
+			}
+
+			if(!lib3270_action_is_activatable(runner,context->parent.hSession)) {
+
+				// Action is not activatable, pause script.
+
+				switch(runner->group) {
+				case LIB3270_ACTION_GROUP_OFFLINE:
+					if(lib3270_session_disconnect(context->parent.hSession)) {
+						// Disconnect failed
+						int err = errno;
+						LIB3270_POPUP popup = {
+							.name		= "script-failed-action",
+							.type		= LIB3270_NOTIFY_ERROR,
+							.title		= _("Invalid action"),
+							.summary	= _("Unable to disconnect from host"),
+							.body		= strerror(err),
+							.label		= _("OK")
+						};
+						lib3270_popup_async(context->parent.hSession, &popup);
+						return err;
+					}
+					break;
+
+				case LIB3270_ACTION_GROUP_ONLINE:
+					if(lib3270_session_connect(context->parent.hSession,120)) {
+						// Reconnect failed
+						int err = errno;
+						LIB3270_POPUP popup = {
+							.name		= "script-failed-action",
+							.type		= LIB3270_NOTIFY_ERROR,
+							.title		= _("Invalid action"),
+							.summary	= _("Unable to reconnect"),
+							.body		= strerror(err),
+							.label		= _("OK")
+						};
+						lib3270_popup_async(context->parent.hSession, &popup);
+						return err;
+					}
+					break;
+				}
+
+				// Wait for action to be activatable.
+				trace_event(context->parent.hSession,"Waiting for required state for '%s'\n",action);
+
+				context->pending = runner;
+				context->parent.hSession->cbk.script_state(
+					context->parent.hSession,
+					2,
+					context->parent.hSession->charset.symbols[LIB3270_SYMBOL_SCRIPT_WAITING]
+				);
+
+				return 0;
+			}
+
+			// Execute action
+			int rc = runner->activate(
+				context->parent.hSession, 
+				arg
+			);
+
+			if(rc) {
+
+				lib3270_autoptr(char) msg = lib3270_strdup_printf(
+					_("The action '%s(%s)' failed"),
+					action,
+					arg
+				);
+
+				LIB3270_POPUP popup = {
+					.name		= "script-failed-action",
+					.type		= LIB3270_NOTIFY_ERROR,
+					.title		= _("Requested action has failed"),
+					.summary	= msg,
+					.body		= strerror(rc),
+					.label		= _("OK")
+				};
+				lib3270_popup_async(context->parent.hSession, &popup);
+				return rc;
+
+			}
+
+		}
 
 		// Get next line.
 		context->txtptr = strchr(context->txtptr,'\0');

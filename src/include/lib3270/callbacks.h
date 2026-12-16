@@ -65,7 +65,7 @@ typedef struct _lib3270_session_callbacks {
 
 	// Actions
 	void (*key_aid)(H3270 *hSession, unsigned char aid_code);
-	int	 (*action)(H3270 *hSession, const char *name);
+	int	 (*action)(H3270 *hSession, const char *name, const char *arg);
 	void (*ring_bell)(H3270 *hSession, int id);
 	void (*autostart)(H3270 *session);
 

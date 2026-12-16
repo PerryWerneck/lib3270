@@ -72,7 +72,7 @@ LIB3270_EXPORT int lib3270_activate_by_name(H3270 *hSession, const char *name, c
 	if(action)
 		return lib3270_action_activate(action, hSession, arg);
 
-	return hSession->cbk.action(hSession,name);
+	return hSession->cbk.action(hSession,name,arg);
 }
 
 LIB3270_EXPORT void lib3270_action_group_notify(H3270 *hSession, LIB3270_ACTION_GROUP group) {

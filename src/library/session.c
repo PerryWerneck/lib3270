@@ -175,7 +175,7 @@ void lib3270_session_free(H3270 *h) {
 static void nop_void() {
 }
 
-static int default_action(H3270 GNUC_UNUSED(*hSession), const char GNUC_UNUSED(*name)) {
+static int default_action(H3270, const char *, const char *) {
 	return errno = ENOENT;
 }
 

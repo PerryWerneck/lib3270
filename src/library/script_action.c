@@ -55,6 +55,8 @@ struct action_script_context {
 	char *text;
 	char *txtptr;
 
+	const void *listener;
+
 	/// @brief The pending action.
 	const LIB3270_ACTION *pending;
 };
@@ -217,6 +219,14 @@ static int action_finalize(struct action_script_context *context) {
 
 	debug("%s: Finalizing %s",__FUNCTION__,context->parent.filename);
 
+	if(context->listener) {
+		lib3270_unregister_action_group_listener(
+			context->parent.hSession,
+			context->pending->group,
+			context->listener
+		);
+	}
+
 	if(context->fd > 0) {
 		close(context->fd);
 	}
@@ -231,6 +241,31 @@ static int action_finalize(struct action_script_context *context) {
 	lib3270_free(context);
 	return 0;
 }
+
+static void state_changed(H3270 *, struct action_script_context *context) {
+
+	if(context->pending->activatable(context->parent.hSession)) {
+
+		trace_event(context->parent.hSession,"Action '%s' is now activatable\n",context->pending->name);
+
+		// Action is now activatable, continue script.
+		lib3270_unregister_action_group_listener(
+			context->parent.hSession,
+			context->pending->group,
+			context->listener
+		);
+		context->listener = NULL;
+		context->pending = NULL;
+
+		debug("%s: Action is now available, call it",__FUNCTION__);
+
+	}
+
+}
+
+// static int run(H3270 *hSession, struct action_script_context *context) {
+
+// }
 
 static int run(struct action_script_context *context) {
 
@@ -346,6 +381,13 @@ static int run(struct action_script_context *context) {
 					context->parent.hSession,
 					2,
 					context->parent.hSession->charset.symbols[LIB3270_SYMBOL_SCRIPT_WAITING]
+				);
+
+				context->listener = lib3270_register_action_group_listener(
+					context->parent.hSession,
+					runner->group,
+					(void (*)(H3270 *, void *)) state_changed,
+					context
 				);
 
 				return 0;

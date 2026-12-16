@@ -78,12 +78,14 @@ LIB3270_EXPORT int lib3270_activate_by_name(H3270 *hSession, const char *name, c
 LIB3270_EXPORT void lib3270_action_group_notify(H3270 *hSession, LIB3270_ACTION_GROUP group) {
 
 	if(group < (sizeof(hSession->listeners.actions)/sizeof(hSession->listeners.actions[0]))) {
-		struct lib3270_linked_list_node * node;
 
-		for(node = hSession->listeners.actions[group].first; node; node = node->next) {
+		struct lib3270_linked_list_node * node = hSession->listeners.actions[group].first;
+		while(node) {
+			struct lib3270_linked_list_node * next = node->next;
 			((struct lib3270_action_callback *) node)->func(hSession,node->userdata);
+			node = next;
 		}
-
+		
 	}
 
 }

@@ -66,7 +66,6 @@ typedef struct _lib3270_action {
 	LIB3270_ACTION_GROUP group;							///< @brief Action group.
 	LIB3270_ACTION_TYPE type;							///< @brief Action type.
 
-	const char * (*status)(const H3270 *);				///< @brief Get string with the current action status.
 	int (*activate)(H3270 *hSession, const char *arg);	///< @brief lib3270 associated method.
 	int (*activatable)(const H3270 *);					///< @brief Is the action activatable?
 

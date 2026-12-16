@@ -912,7 +912,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 }
 
 static int default_activatable_state(const H3270 *hSession) {
-	return hSession == NULL ? 0 : 1;
+	return 1;
 }
 
 LIB3270_EXPORT int lib3270_action_group_get_activatable(const H3270 *hSession, const LIB3270_ACTION_GROUP group) {
@@ -924,15 +924,15 @@ LIB3270_EXPORT int lib3270_action_group_get_activatable(const H3270 *hSession, c
 		{ lib3270_is_connected			},	// LIB3270_ACTION_GROUP_ONLINE
 		{ lib3270_is_disconnected		},	// LIB3270_ACTION_GROUP_OFFLINE
 		{ lib3270_get_has_selection		},	// LIB3270_ACTION_GROUP_SELECTION
-		{ lib3270_keyboard_is_unlocked			},	// LIB3270_ACTION_GROUP_LOCK_STATE
+		{ lib3270_keyboard_is_unlocked	},	// LIB3270_ACTION_GROUP_LOCK_STATE
 		{ lib3270_is_formatted			},	// LIB3270_ACTION_GROUP_FORMATTED
 		{ lib3270_get_has_copy			},	// LIB3270_ACTION_GROUP_COPY
 	};
 
-	if(group < (sizeof(activatable)/sizeof(activatable[0]))) {
+	if(hSession && group < (sizeof(activatable)/sizeof(activatable[0]))) {
 		return activatable[group].get(hSession);
 	}
 
-	return default_activatable_state(hSession);
+	return 0;
 
 }

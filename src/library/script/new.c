@@ -43,11 +43,6 @@ LIB3270_EXPORT lib3270_script * lib3270_script_new(H3270 *hSession, const char *
 		return script;
 	}
 
-	if(script->initialize(script)) {
-		lib3270_script_free(script);
-		return NULL;
-	}
-
 	return script;
 }
 

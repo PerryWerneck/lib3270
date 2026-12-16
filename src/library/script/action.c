@@ -47,6 +47,10 @@ struct action_script_context {
 
 static int action_initialize(struct action_script_context *context) {
 
+	// if(context->text) {
+	// 	return errno = EBUSY;
+	// }
+
 	// Check script file
 	size_t length;
 	{
@@ -112,9 +116,9 @@ static int action_initialize(struct action_script_context *context) {
 #endif // HAVE_MMAP
 
 	// Load file removing comments and unnecessary spaces
-	context->text = lib3270_malloc(length+1);
 	{
-		char *dst = context->text;
+		char *buffer = lib3270_malloc(length+1);
+		char *dst = buffer;
 		enum {
 			SEARCHING_FOR_START,
 			SKIPPING,
@@ -161,7 +165,9 @@ static int action_initialize(struct action_script_context *context) {
 			}
 		}
 		*(dst++) = 0;
-		context->text = lib3270_realloc(context->text,dst-context->text);
+		debug("Text length will be set to %u bytes",(unsigned int) (dst-buffer));
+		context->text = lib3270_realloc(buffer,dst-buffer);
+		debug("Text stored at %p on context %p",context->text,context);
 
 #ifdef DEBUG
 		{
@@ -188,11 +194,14 @@ static int action_initialize(struct action_script_context *context) {
 
 static int action_finalize(struct action_script_context *context) {
 
+	debug("%s: Finalizing %s",__FUNCTION__,context->parent.filename);
+
 	if(context->fd > 0) {
 		close(context->fd);
 	}
 
 	if(context->text) {
+		debug("Releasing text stored at %p",context->text);
 		lib3270_free(context->text);
 	}
 

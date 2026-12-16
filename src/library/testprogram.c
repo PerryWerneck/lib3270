@@ -137,12 +137,7 @@
  }
 
  static int test_script(H3270 *hSession) {
-
-	lib3270_script *script = lib3270_script_new(hSession,"testscripts/mvs-admin.script");
-
-
-	lib3270_script_free(script);
-	return 0;
+	return lib3270_session_run_script(hSession,"testscripts/mvs-admin.script");;
  }
 
  static int test_select(H3270 *hSession) {

@@ -30,6 +30,7 @@
 #include <private/charset.h>
 #include <ctype.h>
 #include <sys/stat.h>
+#include <private/trace.h>
 
 #ifdef HAVE_UNISTD_H
 	#include <unistd.h>
@@ -43,6 +44,7 @@ struct action_script_context {
 	lib3270_script parent;
 	int fd;
 	char *text;
+	char *txtptr;
 };
 
 static int action_initialize(struct action_script_context *context) {
@@ -211,17 +213,70 @@ static int action_finalize(struct action_script_context *context) {
 	return 0;
 }
 
-static int action_run(struct action_script_context *context) {
+static int run(struct action_script_context *context) {
 
-// #ifdef DEBUG
-// 	{
-// 		lib3270_autoptr(char) text = lib3270_get_string_at_address(context->parent.hSession,0,-1,"\n");
-// 		debug("Current screen:\n%s\n",text);
-// 	}
-// #endif
+	if(!*context->txtptr) {
+		debug("%s: Script complete",__FUNCTION__);
+		lib3270_script_free((lib3270_script *) context);
+		return 0;
+	}
 
+#ifdef DEBUG
+	{
+		lib3270_autoptr(char) text = lib3270_get_string_at_address(context->parent.hSession,0,-1,"\n");
+		debug("Current screen:\n%s\n",text);
+	}
+#endif
+
+	while(*context->txtptr) {
+
+		// Run command in context->txtptr
+
+		size_t szLine = strlen(context->txtptr);
+		char line[szLine+1];
+		strncpy(line,context->txtptr,szLine);
+		line[szLine] = 0;
+		char * action = line;
+		char *arg = strchr(action,'(');
+		if(arg) {
+			*(arg++) = 0;
+			char *ptr = strrchr(arg,')');
+			if(ptr) {
+				*ptr = 0;
+			}
+		} else {
+			arg = "";
+		}
+
+		trace_event(context->parent.hSession,"Running %s('%s')\n",action,arg);
+
+		if(!strcasecmp(action,"input")) {
+			debug("input '%s'",arg);
+
+
+		} else {
+			debug("Running %s('%s')",action,arg);
+
+		}
+
+
+		// Get next line.
+		context->txtptr = strchr(context->txtptr,'\0');
+		if(context->txtptr) {
+			context->txtptr++;
+		}
+	}
 
 	return 0;
+}
+
+static int action_run(struct action_script_context *context) {
+
+	// Reset pointer to beginning of script.
+	context->txtptr = context->text;
+
+	// Run script
+	return run(context);
 }
 
 LIB3270_INTERNAL lib3270_script * script_action_new(H3270 *hSession, const char *filename) {

@@ -27,6 +27,7 @@
 #include <private/log.h>
 #include <private/charset.h>
 #include <private/script.h>
+#include <private/trace.h>
 
 LIB3270_EXPORT lib3270_script * lib3270_script_new(H3270 *hSession, const char *filename) {
 
@@ -54,6 +55,7 @@ LIB3270_EXPORT int lib3270_script_free(lib3270_script *script) {
 		hSession->script = NULL;
 	}
 
+	trace_event(hSession,"Finalizing %s\n",script->filename);
 	int rc = script->finalize(script);
 	hSession->cbk.script_state(hSession,0,hSession->charset.symbols[LIB3270_SYMBOL_BLANK]);
 
@@ -75,12 +77,26 @@ LIB3270_EXPORT int lib3270_session_run_script(H3270 *hSession, const char *filen
 		return -1;
 	}
 
+	trace_event(hSession,"Initializing %s\n",hSession->script->filename);
 	int rc = hSession->script->initialize(hSession->script);
 	if(rc) {
 		lib3270_log_write(
 			hSession,
 			"script",
 			"Unable to initialize %s (rc=%d)",
+			hSession->script->filename,
+			rc
+		);
+		return rc;
+	}
+
+	trace_event(hSession,"Starting %s\n",hSession->script->filename);
+	rc = hSession->script->run(hSession->script);
+	if(rc) {
+		lib3270_log_write(
+			hSession,
+			"script",
+			"%s failed with rc=%d",
 			hSession->script->filename,
 			rc
 		);

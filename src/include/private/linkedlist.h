@@ -53,7 +53,7 @@ typedef struct _lib3270_linked_list {
 LIB3270_INTERNAL void	* lib3270_linked_list_append_node(lib3270_linked_list *head, size_t szBlock, void *userdata);
 LIB3270_INTERNAL void	  lib3270_linked_list_free(lib3270_linked_list *head);
 
-/// @brief Remove an item from linked list.
+/// @brief Remove an item from linked list, release used memory.
 /// @param head Pointer to the linked list
 /// @param node The node to remove.
 /// @return The node following the removed.

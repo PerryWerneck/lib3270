@@ -77,6 +77,7 @@ LIB3270_EXPORT int lib3270_script_free(lib3270_script *script) {
 	trace_event(hSession,"Finalizing %s\n",script->filename);
 
 	if(script->iterator) {
+		debug("Removing iterator %p",script->iterator);
 		hSession->task.remove(hSession,script->iterator);
 		script->iterator = NULL;
 	}

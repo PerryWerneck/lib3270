@@ -67,7 +67,8 @@ LIB3270_EXPORT const LIB3270_STRING_PROPERTY * lib3270_get_string_properties_lis
 
 		{
 			.name = "associated_lu",												//  Property name.
-			.summary = N_( "The name of the LU associated with the session" ),	//  Property description.
+			.summary = N_( "Name the host gave this session" ),
+			.description = N_( "The name the host assigned to this session. It stays empty until you are connected and the host has given you one." ),
 			.get = lib3270_get_associated_luname,									//  Get value.
 			.set = NULL																//  Set value.
 		},
@@ -78,34 +79,40 @@ LIB3270_EXPORT const LIB3270_STRING_PROPERTY * lib3270_get_string_properties_lis
 			.default_value = LIB3270_STRINGIZE_VALUE_OF(LIB3270_DEFAULT_HOST),		// Default value.
 #endif // LIB3270_DEFAULT_HOST
 			.icon = "network-server",												// Property icon.
-			.summary = N_( "URL of the current host" ),							// Property description.
+			.summary = N_( "Address of the host" ),
+			.description = N_( "The address used to reach the host, such as tn3270://host:23, or tn3270s://host:23 for a secure connection. If none is saved, reading this shows the built-in default address. You can change it only while disconnected." ),
 			.get = lib3270_host_get_url,													// Get value.
 			.set = lib3270_host_set_url													// Set value.
 		},
 
 		{
 			.name = "model_name",													// Property name.
-			.summary = N_( "Model name" ),										// Property description.
+			.summary = N_( "Name of the screen model" ),
+			.description = N_( "The model name that goes with the screen size, such as 3279-2 for a color screen or 3278-2 for black and white. An E at the end means the screen can use extra features. You can change it only while disconnected, using a model from 2 to 5, written as 2, 3279-2, or 3278-2." ),
 			.get = lib3270_get_model_name,											// Get value.
 			.set = lib3270_set_model_name											// Set value.
 		},
 
 		{
 			.name = "host_type_name",												// Property name.
-			.summary = N_( "Host type name" ),									// Property description.
+			.summary = N_( "Kind of host" ),
+			.description = N_( "The kind of host, written as a name: S390 for a mainframe, TSO, AS400, or VM/CMS. You can change it only while disconnected." ),
 			.get = lib3270_host_get_type_name,										// Get value.
 			.set = lib3270_host_set_type_by_name									// Set value.
 		},
 
 		{
 			.name = "termtype",														//  Property name.
+			.summary = N_( "Terminal type told to the host" ),
+			.description = N_( "The terminal name the host was given. If a terminal name is set, that name is used. A screen larger than the model is called IBM-DYNAMIC. Otherwise this is the full model name, such as IBM-3279-2." ),
 			.get = lib3270_get_termtype,											//  Get value.
 			.set = NULL																//  Set value.
 		},
 
 		{
 			.name = "termname",														//  Property name.
-			.summary = N_( "Terminal name" ),									//  Property description.
+			.summary = N_( "Terminal name for this session" ),
+			.description = N_( "A terminal name saved for this session. When it is filled in, that is the name the host is told. When it is empty, the name comes from the screen model. You can only look this up." ),
 			.get = lib3270_get_termname,											//  Get value.
 			.set = NULL																//  Set value.
 		},
@@ -113,28 +120,32 @@ LIB3270_EXPORT const LIB3270_STRING_PROPERTY * lib3270_get_string_properties_lis
 		{
 			.name = "host_charset",													// Property name.
 			.default_value = "bracket",												// Default charset.
-			.summary = N_( "Host charset" ),									// Property description.
+			.summary = N_( "Character set used with the host" ),
+			.description = N_( "How letters and symbols are translated for the host. The usual value is bracket. The program also knows us and cp500." ),
 			.get = lib3270_get_host_charset,										// Get value.
 			.set = lib3270_set_host_charset											// Set value.
 		},
 
 		{
 			.name = "display_charset",								//  Property name.
-			.summary = N_( "Display charset" ),					//  Property description.
+			.summary = N_( "Character set used on your screen" ),
+			.description = N_( "The character set used to draw the screen on your computer. You can only look this up." ),
 			.get = lib3270_get_display_charset,						//  Get value.
 			.set = NULL												//  Set value.
 		},
 
 		{
 			.name = "version",										//  Property name.
-			.summary = N_( "Protocol library version" ),		//  Property description.
+			.summary = N_( "Version of this program" ),
+			.description = N_( "The version number of the terminal library. It is the same for every session. You can only look this up." ),
 			.get = get_version,										//  Get value.
 			.set = NULL												//  Set value.
 		},
 
 		{
 			.name = "revision",										// Property name.
-			.summary = N_( "Protocol library revision" ),		// Property description.
+			.summary = N_( "Revision told to the host" ),
+			.description = N_( "The revision the terminal reports when the host asks what software is connected. You can only look this up." ),
 			.get = get_revision,									// Get value.
 			.set = NULL												// Set value.
 		},
@@ -151,42 +162,48 @@ LIB3270_EXPORT const LIB3270_STRING_PROPERTY * lib3270_get_string_properties_lis
 
 		{
 			.name = "default_host",												// Property name.
-			.summary = N_( "Default host URL" ),							// Property description.
+			.summary = N_( "Built-in host address" ),
+			.description = N_( "The host address this program uses when you have not chosen one. You can only look this up." ),
 			.get = lib3270_get_default_host,									// Get value.
 			.set = NULL															// Set value.
 		},
 
 		{
 			.name = "sslmessage",												//  Property name.
-			.summary = N_( "The security state" ),							//  Property description.
+			.summary = N_( "Short security message" ),
+			.description = N_( "A short sentence about the security of the connection. If there is nothing more specific, it says the connection is insecure." ),
 			.get = lib3270_get_ssl_state_message,								//  Get value.
 			.set = NULL															//  Set value.
 		},
 
 		{
 			.name = "ssldescription",											//  Property name.
-			.summary = N_( "Description of the current security state" ),	//  Property description.
+			.summary = N_( "Longer security message" ),
+			.description = N_( "A longer explanation of the security of the connection. It is empty when there is nothing extra to say." ),
 			.get = lib3270_get_ssl_state_description,							//  Get value.
 			.set = NULL															//  Set value.
 		},
 
 		{
 			.name = "oversize",														//  Property name.
-			.summary = N_( "Screen oversize if larger than the chosen model"),	//  Property description.
+			.summary = N_( "Screen larger than the model" ),
+			.description = N_( "A size written as columns times rows, such as 132x43, when you want a screen bigger than the chosen model. It must be at least as wide and as tall as that model, and small enough for the program to show. Change this only while disconnected, and only when the screen allows a larger size." ),
 			.get = lib3270_get_oversize,											//  Get value.
 			.set = lib3270_set_oversize												//  Set value.
 		},
 
 		{
 			.name = "tracefile",													//  Property name.
-			.summary = N_( "Trace filename"),									//  Property description.
+			.summary = N_( "File for a detailed trace" ),
+			.description = N_( "The file where a detailed record of the session is written. Setting this name starts that record." ),
 			.get = lib3270_trace_get_filename,										//  Get value.
 			.set = lib3270_trace_open_file											//  Set value.
 		},
 
 		{
 			.name = "logfile",														//  Property name.
-			.summary = N_( "Log filename"),										//  Property description.
+			.summary = N_( "File for the session log" ),
+			.description = N_( "The file where session messages are written. Setting this name starts the log. If that file is already more than a day old, it is replaced." ),
 			.get = lib3270_log_get_filename,										//  Get value.
 			.set = log_open															//  Set value.
 		},

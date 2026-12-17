@@ -85,7 +85,8 @@ const LIB3270_UINT_PROPERTY * lib3270_get_unsigned_properties_list(void) {
 		{
 			.name = "color_type",									// Property name.
 			.default_value = 16,									// Default value for the property.
-			.summary = N_( "The color type" ),					// Property description.
+			.summary = N_( "How many colors the screen uses" ),
+			.description = N_( "16 or 0 means a color screen with 16 colors. 8 means eight colors. 2 means black and white. The usual value is 16. Change this only while disconnected." ),
 			.get = lib3270_get_color_type,							// Get value.
 			.set = lib3270_set_color_type							// Set value.
 		},
@@ -93,7 +94,8 @@ const LIB3270_UINT_PROPERTY * lib3270_get_unsigned_properties_list(void) {
 		{
 			.name = "host_type",									// Property name.
 			.default_value = (unsigned int) LIB3270_HOST_S390,
-			.summary = N_( "Host type number" ),				// Property description.
+			.summary = N_( "Kind of host, as a number" ),
+			.description = N_( "6 is an IBM mainframe, which is the usual setting. 2 is TSO, 1 is an IBM AS/400, and 0 is VM/CMS. Change this only while disconnected." ),
 			.get = lib3270_host_get_type_number,					// Get value.
 			.set = lib3270_host_set_type_number						// Set value.
 		},
@@ -102,7 +104,8 @@ const LIB3270_UINT_PROPERTY * lib3270_get_unsigned_properties_list(void) {
 			.name = "model_number",									// Property name.
 			.icon = "video-display",								// Property Icon.
 			.label = N_("Terminal model"),							// Property label.
-			.summary = N_( "The model number" ),				// Property description.
+			.summary = N_( "Screen size model" ),
+			.description = N_( "Chooses the screen size. 2 is 24 rows by 80 columns, 3 is 32 by 80, 4 is 43 by 80, and 5 is 27 by 132. The usual value is 2. Change this only while disconnected." ),
 			.min = 2,												// Minimum allowable value.
 			.max = 5,												// Maximum allowable value.
 			.default_value = 2,										// Default value for the property.
@@ -112,35 +115,40 @@ const LIB3270_UINT_PROPERTY * lib3270_get_unsigned_properties_list(void) {
 
 		{
 			.name = "width",										//  Property name.
-			.summary = N_( "Current screen width in columns" ),	//  Property description.
+			.summary = N_( "Columns on the screen" ),
+			.description = N_( "How many characters fit on one row of the screen you are looking at." ),
 			.get = lib3270_screen_get_width,								//  Get value.
 			.set = NULL												//  Set value.
 		},
 
 		{
 			.name = "height",										//  Property name.
-			.summary = N_( "Current screen height in rows" ),	//  Property description.
+			.summary = N_( "Rows on the screen" ),
+			.description = N_( "How many rows are on the screen you are looking at." ),
 			.get = lib3270_screen_get_height,								//  Get value.
 			.set = NULL												//  Set value.
 		},
 
 		{
 			.name = "max_width",									//  Property name.
-			.summary = N_( "Maximum screen width in columns" ),	//  Property description.
+			.summary = N_( "Widest screen, in columns" ),
+			.description = N_( "The largest number of columns this screen is set up to use." ),
 			.get = lib3270_screen_get_max_width,							//  Get value.
 			.set = NULL												//  Set value.
 		},
 
 		{
 			.name = "max_height",									//  Property name.
-			.summary = N_( "Maximum screen height in rows" ),	//  Property description.
+			.summary = N_( "Tallest screen, in rows" ),
+			.description = N_( "The largest number of rows this screen is set up to use." ),
 			.get = lib3270_screen_get_max_height,							//  Get value.
 			.set = NULL												//  Set value.
 		},
 
 		{
 			.name = "length",										//  Property name.
-			.summary = N_( "Screen buffer length in bytes" ),	//  Property description.
+			.summary = N_( "Character positions on the screen" ),
+			.description = N_( "How many character positions the current screen has. This is the number of rows multiplied by the number of columns." ),
 			.get = lib3270_screen_get_length,								//  Get value.
 			.set = NULL												//  Set value.
 		},
@@ -148,7 +156,8 @@ const LIB3270_UINT_PROPERTY * lib3270_get_unsigned_properties_list(void) {
 		{
 			.name = "auto_reconnect",								// Property name.
 			.default_value = 5000,									// Default value for the property.
-			.summary = N_( "Time for auto-reconnect" ),			// Property description.
+			.summary = N_( "Wait before trying to connect again" ),
+			.description = N_( "How long to wait, in thousandths of a second, before trying to connect again after a failure. 5000 means 5 seconds. Use 0 so it does not try again on its own." ),
 			.get = lib3270_get_auto_reconnect,						// Get value.
 			.set = lib3270_set_auto_reconnect						// Set value.
 		},
@@ -163,21 +172,24 @@ const LIB3270_UINT_PROPERTY * lib3270_get_unsigned_properties_list(void) {
 			.min = 0,
 			.max = 1000000,
 			.label = N_("Unlock delay"),
-			.summary = N_( "The delay between the host unlocking the keyboard and the actual unlock" ),		//  Property description.
+			.summary = N_( "Pause before the keyboard unlocks" ),
+			.description = N_( "After you press Enter, Clear, PA, or PF, the keyboard stays locked until the host answers. This is how many thousandths of a second to keep it locked after the host says you can type. The usual value is 350. Use 0 to unlock as soon as the host allows it." ),
 			.get = lib3270_get_unlock_delay,																	//  Get value.
 			.set = lib3270_set_unlock_delay																		//  Set value.
 		},
 
 		{
 			.name = "kybdlock",																					//  Property name.
-			.summary = N_( "Keyboard lock status" ),														//  Property description.
+			.summary = N_( "Why the keyboard is locked" ),
+			.description = N_( "Zero means you can type. Any other number means the keyboard is locked. The status line shows the reason, such as a locked field, a numbers-only field, a full field, not connected, waiting for the host, or a key the host does not accept." ),
 			.get = lib3270_get_kybdlock_as_int,																	//  Get value.
 			.set = NULL																							//  Set value.
 		},
 
 		{
 			.name = "auto_disconnect",																			//  Property name.
-			.summary = N_( "Time, in minutes, to auto-disconnect" ),											//  Property description.
+			.summary = N_( "Minutes to wait for the host" ),
+			.description = N_( "How many minutes the connection will wait for the host to send something before giving up. Zero means it waits as long as it needs. Change this only while disconnected." ),
 			.get = lib3270_get_auto_disconnect,																	//  Get value.
 			.set = lib3270_set_auto_disconnect																	//  Set value.
 		},

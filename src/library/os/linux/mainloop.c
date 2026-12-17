@@ -347,7 +347,7 @@
 						task = (task_t *) lib3270_linked_list_delete_node((lib3270_linked_list *) hSession->task.context,task);
 						lib3270_free(tsk);
 						continue;
-						
+
 					} else {
 						// Success, check next.
 						task = (task_t *) task->next;
@@ -490,7 +490,7 @@
 	lib3270_free(context);
  }
 
- static int	wakeup(H3270 *session,LIB3270_EVENT_CONTEXT *context) {
+ static int	wakeup(H3270 *,LIB3270_EVENT_CONTEXT *context) {
 	if(context->efd < 0) {
 		debug("%s: Wakeup mainloop is not available",__FUNCTION__);
 		return ENAVAIL;
@@ -500,7 +500,7 @@
 		debug("%s: Wakeup mainloop",__FUNCTION__);
 		return 0;
 	}
-	debug("%s: Error '%s' waking up main loop",__FUNCTION__,strerror(errno));
+	debug("%s: Error '%s' waking up main loop (efd=%d)",__FUNCTION__,strerror(errno),context->efd);
 	return errno;
  }
 
@@ -549,6 +549,7 @@
 	pthread_mutex_init(&hSession->event.context->guard,NULL);
 
 	hSession->event.context->efd = eventfd(0, EFD_NONBLOCK);
+	debug("-------- efd=%d context=%p",hSession->event.context->efd,hSession->event.context);
 	hSession->event.context->increment = 0;
 	hSession->event.dispatcher = dispatcher;
 	hSession->event.lock = lock;

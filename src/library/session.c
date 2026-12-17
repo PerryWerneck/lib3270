@@ -73,6 +73,8 @@ LIB3270_EXPORT void lib3270_autoptr_cleanup_H3270(H3270 **ptr) {
 void lib3270_session_free(H3270 *h) {
 	size_t f;
 
+	debug("%s(%p)",__FUNCTION__,h);
+
 	if(!h)
 		return;
 
@@ -80,6 +82,11 @@ void lib3270_session_free(H3270 *h) {
 		connection_close(h,-1);
 	}
 
+	if(h->task.context) {
+		h->task.finalize(h,h->task.context);
+		h->task.context = NULL;
+	}
+	
 	if(h->timer.context) {
 		h->timer.finalize(h,h->timer.context);
 		h->timer.context = NULL;
@@ -90,11 +97,6 @@ void lib3270_session_free(H3270 *h) {
 		h->poll.context = NULL;
 	}
 
-	if(h->task.context) {
-		h->task.finalize(h,h->task.context);
-		h->task.context = NULL;
-	}
-	
 	if(h->event.finalize) {
 		h->event.finalize(h,h->event.context);
 	}

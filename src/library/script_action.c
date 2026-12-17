@@ -62,6 +62,11 @@ struct action_script_context {
 		const void *lock;
 	} listener;
 
+	struct {
+		char *text;
+		char *ptr;
+	} input;
+
 	/// @brief The pending action.
 	const LIB3270_ACTION *pending;
 };
@@ -223,6 +228,11 @@ static int initialize(struct action_script_context *context) {
 static int finalize(struct action_script_context *context) {
 
 	debug("%s: Finalizing %s",__FUNCTION__,context->parent.filename);
+
+	if(context->input.text) {
+		lib3270_free(context->input.text);
+		context->input.text = context->input.ptr = NULL;
+	}
 
 	if(context->listener.action_group) {
 		lib3270_unregister_action_group_listener(
@@ -460,20 +470,47 @@ static int iterate(struct action_script_context *context) {
 
 	debug("Running %s('%s')",action,arg);
 
-	if(!strcasecmp(action,"input")) {
+	if(context->input.text) {
 
-		debug("%s: Input action <--------------------",__FUNCTION__);
-
-		// It's an input action.
 		if(lib3270_keyboard_is_unlocked(context->parent.hSession)) {
-			debug("%s: -------------------------> READY FOR INPUT",__FUNCTION__);
 
-			// FIX-ME: Do input.
+			// Keyboard is available, do input
+			context->input.ptr = lib3270_emulate_input(
+				context->parent.hSession,
+				context->input.ptr,
+				0
+			);
 
-			return -1;
+			if(!context->input.ptr) {
+
+				lib3270_autoptr(char) msg = lib3270_strdup_printf(
+					"Unable to insert string '%s', the error code was %d",
+					context->input.text,
+					errno
+				);
+
+				LIB3270_POPUP popup = {
+					.name		= "script-input-failed",
+					.type		= LIB3270_NOTIFY_ERROR,
+					.title		= _("Cant input"),
+					.summary	= _("Unable to input text"),
+					.body		= msg,
+					.label		= _("OK")
+				};
+				lib3270_popup_async(context->parent.hSession, &popup);
+
+				return -1;
+			}
+
+			if(!*context->input.ptr) {
+				// Input complete.
+				context->input.ptr = 0;
+				lib3270_free(context->input.text);
+			}
+
 		} else {
 
-			// Keyboard is not available, pause with fake action.
+			// Keyboard is unavailable, wait.
 			static const LIB3270_ACTION action = {
 				.name = "input",
 				.type = LIB3270_ACTION_TYPE_GENERIC,
@@ -485,6 +522,24 @@ static int iterate(struct action_script_context *context) {
 			return wait_for_activatable(context,&action);
 
 		}
+
+		return 0;
+
+	} else if(!strcasecmp(action,"input")) {
+
+		// It's an input, copy 'arg' to input.buffer, reset ptr.
+		if(context->input.text) {
+			return EINVAL;
+		}
+
+		context->input.text = lib3270_strdup(arg);
+		context->input.ptr = context->input.text;
+
+		context->txtptr = strchr(context->txtptr,'\0');
+		if(context->txtptr) {
+			context->txtptr++;
+		}
+		return 0; // Run input in next iteration
 
 	}
 

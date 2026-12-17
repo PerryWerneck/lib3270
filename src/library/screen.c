@@ -513,7 +513,16 @@ void screen_update(H3270 *hSession, int bstart, int bend) {
 		}
 #endif
 
-		hSession->cbk.autostart(hSession);
+		if(!hSession->script && hSession->autostart) {
+
+			int rc = hSession->cbk.autostart(hSession);
+			if(rc == 0) {
+				hSession->autostart = 0;
+			} else if(rc != ENODATA) {
+				trace_script(hSession,"Autostart script failed with rc=%d (%s)",rc,strerror(rc));
+			}
+		
+		}
 
 	}
 

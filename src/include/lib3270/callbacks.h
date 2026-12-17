@@ -67,7 +67,11 @@ typedef struct _lib3270_session_callbacks {
 	void (*key_aid)(H3270 *hSession, unsigned char aid_code);
 	int	 (*action)(H3270 *hSession, const char *name, const char *arg);
 	void (*ring_bell)(H3270 *hSession, int id);
-	void (*autostart)(H3270 *session);
+
+	/// @brief Run autostart script.
+	/// @return 0 if the script has started, error code if not
+	/// @retval ENODATA The autostart script is not defined.
+	int (*autostart)(H3270 *session);
 
 	// TODO: Check if this are still necessary
 	void (*display)(H3270 *session);

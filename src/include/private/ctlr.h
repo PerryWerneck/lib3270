@@ -51,7 +51,10 @@ LIB3270_INTERNAL void ctlr_add_fa(H3270 *hSession, int baddr, unsigned char fa, 
 LIB3270_INTERNAL void ctlr_add_fg(H3270 *hSession, int baddr, unsigned char color);
 LIB3270_INTERNAL void ctlr_add_gr(H3270 *hSession, int baddr, unsigned char gr);
 LIB3270_INTERNAL void ctlr_altbuffer(H3270 *session, int alt);
+
+/// @brief Tell me if there is any data on the screen.
 LIB3270_INTERNAL int  ctlr_any_data(H3270 *session);
+
 LIB3270_INTERNAL void ctlr_bcopy(H3270 *hSession, int baddr_from, int baddr_to, int count, int move_ea);
 
 /// @brief Clear the text (non-status) portion of the display.  Also resets the cursor and buffer addresses and extended attributes.
@@ -70,6 +73,9 @@ LIB3270_INTERNAL void mdt_clear(H3270 *hSession, int baddr);
 LIB3270_INTERNAL void mdt_set(H3270 *hSession, int baddr);
 
 LIB3270_INTERNAL enum pds process_ds(H3270 *hSession, unsigned char *buf, int buflen);
+
+/// @brief Process pending input.
+/// @param hSession	Session handle.
 LIB3270_INTERNAL void ps_process(H3270 *hSession);
 
 LIB3270_INTERNAL void update_model_info(H3270 *session, unsigned int model, unsigned int cols, unsigned int rows);

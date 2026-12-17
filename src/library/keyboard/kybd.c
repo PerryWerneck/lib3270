@@ -116,14 +116,18 @@ struct akeysym
 static const char dxl[] = "0123456789abcdef";
 #define FROM_HEX(c)	(strchr(dxl, tolower(c)) - dxl)
 
-/**
- * @brief Create a new typeahead action.
- *
- * Check for typeahead availability and create a new TA structure.
- *
- * @return new typeahead struct or NULL if it's not available.
- * @retval NULL Host is not connected or malloc error.
- */
+struct lock_callback {
+	LIB3270_LINKED_LIST_HEAD
+	void (*func)(H3270 *, LIB3270_KEYBOARD_LOCK_STATE, void *);
+};
+
+///
+/// @brief Create a new typeahead action.
+///
+/// Check for typeahead availability and create a new TA structure.
+///
+/// @return new typeahead struct or NULL if it's not available.
+/// @retval NULL Host is not connected or malloc error.
 struct ta * new_ta(H3270 *hSession, TA_TYPE type) {
 	struct ta *ta = NULL;
 
@@ -226,9 +230,6 @@ void enq_action(H3270 *hSession, int (*fn)(H3270 *)) {
 
 }
 
-/**
- * @brief Execute an action from the typeahead queue.
- */
 int run_ta(H3270 *hSession) {
 	struct ta *ta;
 
@@ -291,6 +292,27 @@ static int flush_ta(H3270 *hSession) {
 	return any;
 }
 
+LIB3270_EXPORT const void * lib3270_register_lock_change(H3270 *hSession, void (*func)(H3270 *, LIB3270_KEYBOARD_LOCK_STATE, void *), void *userdata) {
+	struct lock_callback * lock = (struct lock_callback *) lib3270_linked_list_append_node(&hSession->listeners.lock, sizeof(struct lock_callback), userdata);
+	lock->func = func;
+	return lock;
+}
+
+LIB3270_EXPORT void lib3270_unregister_lock_change(H3270 *hSession, const void *id) {
+	lib3270_linked_list_delete_node(&hSession->listeners.lock, id);
+}
+
+LIB3270_INTERNAL void kybdlock_changed(H3270 *hSession) {
+	struct lib3270_linked_list_node * node;
+	struct lib3270_linked_list_node * next = hSession->listeners.lock.first;
+
+	while(next) {
+		node = next;
+		next = node->next;
+		((struct lock_callback *) node)->func(hSession,hSession->kybdlock,node->userdata);
+	}
+}
+
 LIB3270_INTERNAL void kybdlock_set(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE bits) {
 	unsigned int n = hSession->kybdlock | bits;
 	if (n != hSession->kybdlock) {
@@ -303,7 +325,7 @@ LIB3270_INTERNAL void kybdlock_set(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE 
 		}
 		hSession->kybdlock = n;
 		message_changed(hSession,LIB3270_MESSAGE_KYBDLOCK);
-		kybdlock_notify(hSession,n);
+		kybdlock_changed(hSession);
 	}
 }
 
@@ -314,22 +336,14 @@ void kybdlock_clear(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE bits) {
 		trace_event(hSession,"  %s: kybdlock &= ~0x%04x, 0x%04x -> 0x%04x\n", "clear", bits, hSession->kybdlock, n);
 #endif
 		if ((hSession->kybdlock ^ n) & KL_DEFERRED_UNLOCK) {
-			/* Turned off deferred unlock. */
+			// Turned off deferred unlock.
 			hSession->unlock_delay_time = 0;
 		}
 		hSession->kybdlock = n;
-		message_changed(hSession,LIB3270_MESSAGE_KYBDLOCK);
-		kybdlock_notify(hSession,n);
+		kybdlock_changed(hSession);
 	}
 }
 
-/**
- * @brief Set or clear enter-inhibit mode.
- *
- * @param session	Session handle
- * @param inhibit	New state
- *
- */
 void kybd_inhibit(H3270 *session, Boolean inhibit) {
 	if (inhibit) {
 		kybdlock_set(session,KL_ENTER_INHIBIT);
@@ -342,9 +356,6 @@ void kybd_inhibit(H3270 *session, Boolean inhibit) {
 	}
 }
 
-/**
- * @brief Called when a host connects or disconnects.
- */
 void kybd_connect(H3270 *session, int connected, void GNUC_UNUSED(*dunno)) {
 	if (session->kybdlock & KL_DEFERRED_UNLOCK)
 		session->timer.remove(session, session->unlock_id);
@@ -352,7 +363,7 @@ void kybd_connect(H3270 *session, int connected, void GNUC_UNUSED(*dunno)) {
 	kybdlock_clear(session, -1);
 
 	if (connected) {
-		/* Wait for any output or a WCC(restore) from the host */
+		// Wait for any output or a WCC(restore) from the host
 		kybdlock_set(session,KL_AWAITING_FIRST);
 	} else {
 		kybdlock_set(session,KL_NOT_CONNECTED);
@@ -360,25 +371,17 @@ void kybd_connect(H3270 *session, int connected, void GNUC_UNUSED(*dunno)) {
 	}
 }
 
-/**
- * @brief Called when we switch between 3270 and ANSI modes.
- */
 void kybd_in3270(H3270 *hSession, int GNUC_UNUSED(in3270), void GNUC_UNUSED(*dunno)) {
 	if (hSession->kybdlock & KL_DEFERRED_UNLOCK)
 		hSession->timer.remove(hSession, hSession->unlock_id);
 
 	kybdlock_clear(hSession,~KL_AWAITING_FIRST);
 
-	/* There might be a macro pending. */
+	// Process pending inputs.
 	if (CONNECTED)
 		ps_process(hSession);
 }
 
-/**
- * @brief Lock the keyboard because of an operator error.
- *
- * @see lib3270_set_lock_on_operator_error
- */
 void operator_error(H3270 *hSession, int error_type) {
 	if(hSession->oerr_lock) {
 		status_oerr(hSession,error_type);

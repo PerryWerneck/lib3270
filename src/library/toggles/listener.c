@@ -41,11 +41,6 @@
 #include <lib3270/input.h>
 #include <private/input.h>
 
-struct lock_callback {
-	LIB3270_LINKED_LIST_HEAD
-	void (*func)(H3270 *, LIB3270_KEYBOARD_LOCK_STATE, void *);
-};
-
 LIB3270_EXPORT const void * lib3270_register_toggle_listener(H3270 *hSession, LIB3270_TOGGLE_ID tx, void (*func)(H3270 *, LIB3270_TOGGLE_ID, char, void *),void *data) {
 	struct lib3270_toggle_callback *st = (struct lib3270_toggle_callback *) lib3270_linked_list_append_node(&hSession->listeners.toggle[tx], sizeof(struct lib3270_toggle_callback), data);
 
@@ -69,24 +64,4 @@ LIB3270_EXPORT void lib3270_unregister_state_change(H3270 *hSession, LIB3270_STA
 	lib3270_linked_list_delete_node(&hSession->listeners.state[tx], id);
 }
 
-LIB3270_EXPORT const void * lib3270_register_lock_change(H3270 *hSession, void (*func)(H3270 *, LIB3270_KEYBOARD_LOCK_STATE, void *), void *userdata) {
-	struct lock_callback * lock = (struct lock_callback *) lib3270_linked_list_append_node(&hSession->listeners.lock, sizeof(struct lock_callback), userdata);
-	lock->func = func;
-	return lock;
-}
-
-LIB3270_EXPORT void lib3270_unregister_lock_change(H3270 *hSession, const void *id) {
-	lib3270_linked_list_delete_node(&hSession->listeners.lock, id);
-}
-
-LIB3270_INTERNAL void kybdlock_notify(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE bits) {
-	struct lib3270_linked_list_node * node;
-	struct lib3270_linked_list_node * next = hSession->listeners.lock.first;
-
-	while(next) {
-		node = next;
-		next = node->next;
-		((struct lock_callback *) node)->func(hSession,bits,node->userdata);
-	}
-}
 

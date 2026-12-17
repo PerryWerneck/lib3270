@@ -77,13 +77,22 @@ struct ta {
 LIB3270_INTERNAL void clear_xks(void);
 LIB3270_INTERNAL void do_reset(H3270 *session, Boolean explicit);
 
+/// @brief Set or clear enter-inhibit mode.
+/// @param session	Session handle
+/// @param inhibit	New state
 LIB3270_INTERNAL void kybd_inhibit(H3270 *session, Boolean inhibit);
 LIB3270_INTERNAL int  kybd_prime(H3270 *hSession);
 LIB3270_INTERNAL void kybd_scroll_lock(Boolean lock);
+
+/// @brief Called when a host connects or disconnects.
 LIB3270_INTERNAL void kybd_connect(H3270 *session, int connected, void *dunno);
+
+/// @brief Called when we switch between 3270 and ANSI modes.
 LIB3270_INTERNAL void kybd_in3270(H3270 *session, int in3270, void *dunno);
 
+/// @brief Execute an action from the typeahead queue.
 LIB3270_INTERNAL int			run_ta(H3270 *hSession);
+
 LIB3270_INTERNAL struct ta *	new_ta(H3270 *hSession, enum _ta_type type);
 
 /// @brief Put a lib3270 action on the typeahead queue.

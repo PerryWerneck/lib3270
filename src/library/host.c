@@ -251,7 +251,7 @@ int connection_close(H3270 *hSession, int failed) {
 
 			notify_new_state(hSession,LIB3270_STATE_CONNECT, False);
 			message_changed(hSession,LIB3270_MESSAGE_DISCONNECTED);
-			kybdlock_notify(hSession,hSession->kybdlock);
+			kybdlock_changed(hSession);
 
 			hSession->cbk.update_connect(hSession,0);
 		}

@@ -336,11 +336,18 @@
 
 					if(!task->enabled) {
 						// Disabled, remove
+						task_t *tsk = task;
 						task = (task_t *) lib3270_linked_list_delete_node((lib3270_linked_list *) hSession->task.context,task);
+						lib3270_free(tsk);
+						continue;
+
 					} else if(task->call(hSession,task->userdata)) {
 						// Failed, remove.
+						task_t *tsk = task;
 						task = (task_t *) lib3270_linked_list_delete_node((lib3270_linked_list *) hSession->task.context,task);
+						lib3270_free(tsk);
 						continue;
+						
 					} else {
 						// Success, check next.
 						task = (task_t *) task->next;
@@ -530,7 +537,6 @@
 }
 
  static void task_finalize(H3270 *hSession, LIB3270_TASK_CONTEXT * context) {
-	lib3270_linked_list_free((lib3270_linked_list *) context);
 	lib3270_free(context);
  }
 

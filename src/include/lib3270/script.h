@@ -29,14 +29,19 @@ extern "C"
 
 		H3270 *hSession;
 		const char *filename;
+		void *iterator;
 
 		/// @brief Initialize script.
 		/// @return 0 if ok, error code if not.
 		int (*initialize)(struct _lib3270_script *script);
 
-		/// @brief Run script.
+		/// @brief Reset script, set command pointer to first line of text.
 		/// @return 0 if ok, error code if not.
-		int (*run)(struct _lib3270_script *script);
+		int (*start)(struct _lib3270_script *script);
+
+		/// @brief Execute one line of the script.
+		/// @return 0 if ok, error code if not.
+		int (*iterate)(struct _lib3270_script *script);
 
 		/// @brief Cancel script (null if the script cant be cancelled)
 		/// @return 0 if ok, error code if not.
@@ -51,6 +56,12 @@ extern "C"
 
 	LIB3270_EXPORT lib3270_script * lib3270_script_new(H3270 *hSession, const char *filename);
 
+	/// @brief Pause script, stop calling 'iterate'
+	LIB3270_EXPORT int lib3270_script_pause(lib3270_script *script);
+
+	/// @brief Resume script, restart calls to 'iterate'
+	LIB3270_EXPORT int lib3270_script_resume(lib3270_script *script);
+
 	/// @brief Cancel script.
 	/// @param script the script to cancel.
 	/// @return 0 if ok, error code if not.
@@ -61,6 +72,10 @@ extern "C"
 
 	LIB3270_EXPORT int lib3270_script_free(lib3270_script *script);
 
+	/// @brief Run script.
+	/// @param hSession The associated session.
+	/// @param filename The script filename.
+	/// @return 0 if ok, non zero if failed.
 	LIB3270_EXPORT int lib3270_session_run_script(H3270 *hSession, const char *filename);
 
 #ifdef __cplusplus

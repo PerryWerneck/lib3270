@@ -61,7 +61,7 @@ struct action_script_context {
 	const LIB3270_ACTION *pending;
 };
 
-static int action_initialize(struct action_script_context *context) {
+static int initialize(struct action_script_context *context) {
 
 	// if(context->text) {
 	// 	return errno = EBUSY;
@@ -215,7 +215,7 @@ static int action_initialize(struct action_script_context *context) {
 	return 0;
 }
 
-static int action_finalize(struct action_script_context *context) {
+static int finalize(struct action_script_context *context) {
 
 	debug("%s: Finalizing %s",__FUNCTION__,context->parent.filename);
 
@@ -263,11 +263,7 @@ static void state_changed(H3270 *, struct action_script_context *context) {
 
 }
 
-// static int run(H3270 *hSession, struct action_script_context *context) {
-
-// }
-
-static int run(struct action_script_context *context) {
+static int iterate(struct action_script_context *context) {
 
 	if(!*context->txtptr) {
 		debug("%s: Script complete",__FUNCTION__);
@@ -282,163 +278,157 @@ static int run(struct action_script_context *context) {
 	}
 #endif
 
-	while(*context->txtptr) {
+	// Run command in context->txtptr
 
-		// Run command in context->txtptr
+	size_t szLine = strlen(context->txtptr);
+	char line[szLine+1];
+	strncpy(line,context->txtptr,szLine);
+	line[szLine] = 0;
+	char * action = line;
+	char *arg = strchr(action,'(');
+	if(arg) {
+		*(arg++) = 0;
+		char *ptr = strrchr(arg,')');
+		if(ptr) {
+			*ptr = 0;
+		}
+	} else {
+		arg = "";
+	}
 
-		size_t szLine = strlen(context->txtptr);
-		char line[szLine+1];
-		strncpy(line,context->txtptr,szLine);
-		line[szLine] = 0;
-		char * action = line;
-		char *arg = strchr(action,'(');
-		if(arg) {
-			*(arg++) = 0;
-			char *ptr = strrchr(arg,')');
-			if(ptr) {
-				*ptr = 0;
-			}
-		} else {
-			arg = "";
+	trace_event(context->parent.hSession,"Running %s('%s')\n",action,arg);
+
+	if(!strcasecmp(action,"input")) {
+		debug("input '%s'",arg);
+
+
+	} else {
+
+		debug("Running %s('%s')",action,arg);
+
+		const LIB3270_ACTION *runner = lib3270_action_get_by_name(action);
+
+		if(!runner) {
+			int rc = errno;
+			lib3270_autoptr(char) msg = lib3270_strdup_printf(
+				_("The action '%s' is not available"),
+				action
+			);
+
+			LIB3270_POPUP popup = {
+				.name		= "script-invalid-action",
+				.type		= LIB3270_NOTIFY_ERROR,
+				.title		= _("Invalid action"),
+				.summary	= _("Unable to handle script action"),
+				.body		= msg,
+				.label		= _("OK")
+			};
+			lib3270_popup_async(context->parent.hSession, &popup);
+			return rc;
 		}
 
-		trace_event(context->parent.hSession,"Running %s('%s')\n",action,arg);
+		if(!lib3270_action_is_activatable(runner,context->parent.hSession)) {
 
-		if(!strcasecmp(action,"input")) {
-			debug("input '%s'",arg);
+			// Action is not activatable, pause script.
 
-
-		} else {
-
-			debug("Running %s('%s')",action,arg);
-
-			const LIB3270_ACTION *runner = lib3270_action_get_by_name(action);
-
-			if(!runner) {
-				int rc = errno;
-				lib3270_autoptr(char) msg = lib3270_strdup_printf(
-					_("The action '%s' is not available"),
-					action
-				);
-
-				LIB3270_POPUP popup = {
-					.name		= "script-invalid-action",
-					.type		= LIB3270_NOTIFY_ERROR,
-					.title		= _("Invalid action"),
-					.summary	= _("Unable to handle script action"),
-					.body		= msg,
-					.label		= _("OK")
-				};
-				lib3270_popup_async(context->parent.hSession, &popup);
-				return rc;
-			}
-
-			if(!lib3270_action_is_activatable(runner,context->parent.hSession)) {
-
-				// Action is not activatable, pause script.
-
-				switch(runner->group) {
-				case LIB3270_ACTION_GROUP_OFFLINE:
-					if(lib3270_session_disconnect(context->parent.hSession)) {
-						// Disconnect failed
-						int err = errno;
-						LIB3270_POPUP popup = {
-							.name		= "script-failed-action",
-							.type		= LIB3270_NOTIFY_ERROR,
-							.title		= _("Invalid action"),
-							.summary	= _("Unable to disconnect from host"),
-							.body		= strerror(err),
-							.label		= _("OK")
-						};
-						lib3270_popup_async(context->parent.hSession, &popup);
-						return err;
-					}
-					break;
-
-				case LIB3270_ACTION_GROUP_ONLINE:
-					if(lib3270_session_connect(context->parent.hSession,120)) {
-						// Reconnect failed
-						int err = errno;
-						LIB3270_POPUP popup = {
-							.name		= "script-failed-action",
-							.type		= LIB3270_NOTIFY_ERROR,
-							.title		= _("Invalid action"),
-							.summary	= _("Unable to reconnect"),
-							.body		= strerror(err),
-							.label		= _("OK")
-						};
-						lib3270_popup_async(context->parent.hSession, &popup);
-						return err;
-					}
-					break;
+			switch(runner->group) {
+			case LIB3270_ACTION_GROUP_OFFLINE:
+				if(lib3270_session_disconnect(context->parent.hSession)) {
+					// Disconnect failed
+					int err = errno;
+					LIB3270_POPUP popup = {
+						.name		= "script-failed-action",
+						.type		= LIB3270_NOTIFY_ERROR,
+						.title		= _("Invalid action"),
+						.summary	= _("Unable to disconnect from host"),
+						.body		= strerror(err),
+						.label		= _("OK")
+					};
+					lib3270_popup_async(context->parent.hSession, &popup);
+					return err;
 				}
+				break;
 
-				// Wait for action to be activatable.
-				trace_event(context->parent.hSession,"Waiting for required state for '%s'\n",action);
-
-				context->pending = runner;
-				context->parent.hSession->cbk.script_state(
-					context->parent.hSession,
-					2,
-					context->parent.hSession->charset.symbols[LIB3270_SYMBOL_SCRIPT_WAITING]
-				);
-
-				context->listener = lib3270_register_action_group_listener(
-					context->parent.hSession,
-					runner->group,
-					(void (*)(H3270 *, void *)) state_changed,
-					context
-				);
-
-				return 0;
+			case LIB3270_ACTION_GROUP_ONLINE:
+				if(lib3270_session_connect(context->parent.hSession,120)) {
+					// Reconnect failed
+					int err = errno;
+					LIB3270_POPUP popup = {
+						.name		= "script-failed-action",
+						.type		= LIB3270_NOTIFY_ERROR,
+						.title		= _("Invalid action"),
+						.summary	= _("Unable to reconnect"),
+						.body		= strerror(err),
+						.label		= _("OK")
+					};
+					lib3270_popup_async(context->parent.hSession, &popup);
+					return err;
+				}
+				break;
 			}
 
-			// Execute action
-			int rc = runner->activate(
-				context->parent.hSession, 
+			// Wait for action to be activatable.
+			lib3270_script_pause((lib3270_script *) context);
+			trace_event(context->parent.hSession,"Waiting for required state for '%s'\n",action);
+
+			context->pending = runner;
+			// context->parent.hSession->cbk.script_state(
+			// 	context->parent.hSession,
+			// 	2,
+			// 	context->parent.hSession->charset.symbols[LIB3270_SYMBOL_SCRIPT_WAITING]
+			// );
+
+			context->listener = lib3270_register_action_group_listener(
+				context->parent.hSession,
+				runner->group,
+				(void (*)(H3270 *, void *)) state_changed,
+				context
+			);
+
+			return 0;
+		}
+
+		// Execute action
+		int rc = runner->activate(
+			context->parent.hSession, 
+			arg
+		);
+
+		if(rc) {
+
+			lib3270_autoptr(char) msg = lib3270_strdup_printf(
+				_("The action '%s(%s)' failed"),
+				action,
 				arg
 			);
 
-			if(rc) {
-
-				lib3270_autoptr(char) msg = lib3270_strdup_printf(
-					_("The action '%s(%s)' failed"),
-					action,
-					arg
-				);
-
-				LIB3270_POPUP popup = {
-					.name		= "script-failed-action",
-					.type		= LIB3270_NOTIFY_ERROR,
-					.title		= _("Requested action has failed"),
-					.summary	= msg,
-					.body		= strerror(rc),
-					.label		= _("OK")
-				};
-				lib3270_popup_async(context->parent.hSession, &popup);
-				return rc;
-
-			}
+			LIB3270_POPUP popup = {
+				.name		= "script-failed-action",
+				.type		= LIB3270_NOTIFY_ERROR,
+				.title		= _("Requested action has failed"),
+				.summary	= msg,
+				.body		= strerror(rc),
+				.label		= _("OK")
+			};
+			lib3270_popup_async(context->parent.hSession, &popup);
+			return rc;
 
 		}
 
-		// Get next line.
-		context->txtptr = strchr(context->txtptr,'\0');
-		if(context->txtptr) {
-			context->txtptr++;
-		}
+	}
+
+	// Get next line.
+	context->txtptr = strchr(context->txtptr,'\0');
+	if(context->txtptr) {
+		context->txtptr++;
 	}
 
 	return 0;
 }
 
-static int action_run(struct action_script_context *context) {
-
-	// Reset pointer to beginning of script.
+static int start(struct action_script_context *context) {
 	context->txtptr = context->text;
-
-	// Run script
-	return run(context);
+	return 0;
 }
 
 LIB3270_INTERNAL lib3270_script * script_action_new(H3270 *hSession, const char *filename) {
@@ -446,9 +436,10 @@ LIB3270_INTERNAL lib3270_script * script_action_new(H3270 *hSession, const char 
 	size_t szFilename = strlen(filename);
 	struct action_script_context *context = lib3270_malloc(sizeof(struct action_script_context)+szFilename+1);
 	context->parent.hSession = hSession;
-	context->parent.initialize = (int (*)(lib3270_script *)) action_initialize;
-	context->parent.run = (int (*)(lib3270_script *)) action_run;
-	context->parent.finalize = (int (*)(lib3270_script *)) action_finalize;
+	context->parent.initialize = (int (*)(lib3270_script *)) initialize;
+	context->parent.start = (int (*)(lib3270_script *)) start;
+	context->parent.iterate = (int (*)(lib3270_script *)) iterate;
+	context->parent.finalize = (int (*)(lib3270_script *)) finalize;
 	context->parent.filename = (const char *) (context+1);
 	strncpy((char *)(context+1),filename,szFilename);
 

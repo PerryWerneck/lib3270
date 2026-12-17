@@ -66,14 +66,111 @@ LIB3270_EXPORT int lib3270_script_free(lib3270_script *script) {
 	H3270 *hSession = script->hSession;
 
 	if(hSession->script == script) {
+		hSession->cbk.script_state(
+			script->hSession,
+			0,
+			script->hSession->charset.symbols[LIB3270_SYMBOL_BLANK]
+		);
 		hSession->script = NULL;
 	}
 
 	trace_event(hSession,"Finalizing %s\n",script->filename);
+
+	if(script->iterator) {
+		hSession->task.remove(hSession,script->iterator);
+		script->iterator = NULL;
+	}
+
 	int rc = script->finalize(script);
 	hSession->cbk.script_state(hSession,0,hSession->charset.symbols[LIB3270_SYMBOL_BLANK]);
 
 	return rc;
+}
+
+static int iterate(H3270 *hSession, lib3270_script *script) {
+	int rc = script->iterate(script);
+	if(rc) {
+		trace_event(hSession,"Script %s failed with rc=%d\n",script->filename,rc);
+		lib3270_script_free(script);	
+	}
+	return 0;
+}
+
+LIB3270_EXPORT int lib3270_script_pause(lib3270_script *script) {
+	if(!script->iterator) {
+		return EINVAL;
+	}
+
+	trace_event(script->hSession,"Pausing %s\n",script->filename);
+	script->hSession->task.remove(script->hSession,script->iterator);
+	script->iterator = NULL;
+
+	if(script->hSession->script == script) {
+		script->hSession->cbk.script_state(
+			script->hSession,
+			2,
+			script->hSession->charset.symbols[LIB3270_SYMBOL_SCRIPT_WAITING]
+		);
+	}
+	return 0;
+}
+
+LIB3270_EXPORT int lib3270_script_resume(lib3270_script *script) {
+
+	if(!script->iterate) {
+		return errno = EINVAL;
+	}
+
+	if(script->iterator) {
+		return errno = EBUSY;
+	}
+
+	trace_event(script->hSession,"Resuming %s\n",script->filename);
+	if(script->hSession->script == script) {
+		script->hSession->cbk.script_state(
+			script->hSession,
+			1,
+			script->hSession->charset.symbols[LIB3270_SYMBOL_SCRIPT_RUNNING]
+		);
+	}
+
+	script->iterator = script->hSession->task.add(
+		script->hSession,
+		(int (*)(H3270 *, void *)) iterate,
+		script
+	);
+
+	return 0;
+}
+
+LIB3270_EXPORT int lib3270_script_run(lib3270_script *script) {
+
+	trace_event(
+		script->hSession,
+		"Initializing %s\n",
+		script->filename
+	);
+
+	int rc = script->initialize(script);
+	if(rc) {
+		lib3270_log_write(
+			script->hSession,
+			"script",
+			"Unable to initialize %s (rc=%d)",
+			script->filename,
+			rc
+		);
+		return rc;
+	}
+
+	if(script->iterate) {
+		lib3270_script_resume(script);
+	} else {
+		// TODO: Implement non interactive script
+		return ENOTSUP;
+	}
+
+	return 0;
 }
 
 LIB3270_EXPORT int lib3270_session_run_script(H3270 *hSession, const char *filename) {
@@ -91,32 +188,7 @@ LIB3270_EXPORT int lib3270_session_run_script(H3270 *hSession, const char *filen
 		return -1;
 	}
 
-	trace_event(hSession,"Initializing %s\n",hSession->script->filename);
-	int rc = hSession->script->initialize(hSession->script);
-	if(rc) {
-		lib3270_log_write(
-			hSession,
-			"script",
-			"Unable to initialize %s (rc=%d)",
-			hSession->script->filename,
-			rc
-		);
-		return rc;
-	}
+	return lib3270_script_run(hSession->script);
 
-	trace_event(hSession,"Starting %s\n",hSession->script->filename);
-	rc = hSession->script->run(hSession->script);
-	if(rc) {
-		lib3270_log_write(
-			hSession,
-			"script",
-			"%s failed with rc=%d",
-			hSession->script->filename,
-			rc
-		);
-		return rc;
-	}
-
-	return 0;
 }
 

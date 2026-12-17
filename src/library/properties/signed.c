@@ -133,7 +133,8 @@ const LIB3270_INT_PROPERTY * lib3270_get_int_properties_list(void) {
 
 		{
 			.name = "cstate",									//  Property name.
-			.summary = N_( "Connection state" ),			//  Property description.
+			.summary = N_( "Where the connection is" ),
+			.description = N_( "A number for the connection. 0 is disconnected. 1 and 2 mean it is still opening. 3 means connected, with no screen mode yet. 4 is a plain text screen. 5 is an older 3270 screen. From 6 on, the host is using TN3270E: 6 is not finished agreeing, 7 is plain text, 8 is the system screen, and 9 is the application screen." ),
 			.get = lib3270_get_connection_state_as_int,			//  Get value.
 			.set = NULL,										//  Set value.
 			.status = lib3270_get_connection_state_as_string
@@ -141,7 +142,8 @@ const LIB3270_INT_PROPERTY * lib3270_get_int_properties_list(void) {
 
 		{
 			.name = "cursor_address",								// Property name.
-			.summary = N_( "Cursor address" ),					// Property description.
+			.summary = N_( "Cursor position on the screen" ),
+			.description = N_( "The cursor counted from the first character on the screen. The first position is 0. You can move the cursor by changing this while you are connected. Moving it clears the highlight unless you have chosen to keep the selection." ),
 			.get = lib3270_cursor_get_address,						// Get value.
 			.set = lib3270_cursor_set_address,						// Set value.
 			.status = NULL
@@ -149,7 +151,8 @@ const LIB3270_INT_PROPERTY * lib3270_get_int_properties_list(void) {
 
 		{
 			.name = "program_message",									//  Property name.
-			.summary = N_( "Latest program message" ),				//  Property description.
+			.summary = N_( "Message on the status line" ),
+			.description = N_( "A number for the message on the status line. 0 means the line is clear. Other values are the X messages shown when the keyboard is locked, such as X System, X Wait, X Connected, X Not Connected, X Protected, X Numeric, X Overflow, X Inhibit, X Resolving, and X Connecting." ),
 			.get = lib3270_get_program_message_as_int,					//  Get value.
 			.set = NULL,												//  Set value.
 			.status = lib3270_get_program_message_as_string
@@ -157,7 +160,8 @@ const LIB3270_INT_PROPERTY * lib3270_get_int_properties_list(void) {
 
 		{
 			.name = "ssl_state",										//  Property name.
-			.summary = N_( "ID of the session security state" ),	//  Property description.
+			.summary = N_( "How secure the connection is" ),
+			.description = N_( "A number for the security of the connection. 0 is not secure. 1 is secure and the certificate checks out. 2 is secure, but the certificate is self-signed or the list of cancelled certificates is out of date. 3 means security is still being agreed. 4 means that list is being checked. 5 means the state is not known yet." ),
 			.get = lib3270_get_ssl_state_as_int,						//  Get value.
 			.set = NULL,												//  Set value.
 			.status = lib3270_get_ssl_state_as_string

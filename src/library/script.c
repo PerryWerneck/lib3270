@@ -65,6 +65,14 @@ LIB3270_EXPORT int lib3270_script_free(lib3270_script *script) {
 
 	H3270 *hSession = script->hSession;
 
+	debug("%s: Finalizing %s",__FUNCTION__,script->filename);
+
+	if(script->iterator) {
+		debug("Removing iterator %p",script->iterator);
+		hSession->task.remove(hSession,script->iterator);
+		script->iterator = NULL;
+	}
+
 	if(hSession->script == script) {
 		hSession->cbk.script_state(
 			script->hSession,
@@ -76,14 +84,7 @@ LIB3270_EXPORT int lib3270_script_free(lib3270_script *script) {
 
 	trace_script(hSession,"Finalizing %s\n",script->filename);
 
-	if(script->iterator) {
-		debug("Removing iterator %p",script->iterator);
-		hSession->task.remove(hSession,script->iterator);
-		script->iterator = NULL;
-	}
-
 	int rc = script->finalize(script);
-	hSession->cbk.script_state(hSession,0,hSession->charset.symbols[LIB3270_SYMBOL_BLANK]);
 
 	return rc;
 }

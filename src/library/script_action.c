@@ -469,8 +469,8 @@ static int iterate(struct action_script_context *context) {
 			debug("%s: -------------------------> READY FOR INPUT",__FUNCTION__);
 
 			// FIX-ME: Do input.
-			lib3270_script_free((lib3270_script *) context);
 
+			return -1;
 		} else {
 
 			// Keyboard is not available, pause with fake action.

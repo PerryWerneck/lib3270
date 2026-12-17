@@ -88,12 +88,15 @@ LIB3270_EXPORT int lib3270_script_free(lib3270_script *script) {
 }
 
 static int iterate(H3270 *hSession, lib3270_script *script) {
-	int rc = script->iterate(script);
-	if(rc) {
-		trace_event(hSession,"Script %s failed with rc=%d\n",script->filename,rc);
-		lib3270_script_free(script);	
-	}
-	return 0;
+
+	debug("%s",__FUNCTION__);
+
+	// int rc = script->iterate(script);
+	// if(rc) {
+	// 	trace_event(hSession,"Script %s failed with rc=%d\n",script->filename,rc);
+	// 	lib3270_script_free(script);	
+	// }
+	return -1;
 }
 
 LIB3270_EXPORT int lib3270_script_pause(lib3270_script *script) {

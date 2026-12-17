@@ -265,6 +265,8 @@ static void state_changed(H3270 *, struct action_script_context *context) {
 
 static int iterate(struct action_script_context *context) {
 
+	debug("%s",__FUNCTION__);
+
 	if(!*context->txtptr) {
 		debug("%s: Script complete",__FUNCTION__);
 		lib3270_script_free((lib3270_script *) context);
@@ -330,6 +332,7 @@ static int iterate(struct action_script_context *context) {
 		if(!lib3270_action_is_activatable(runner,context->parent.hSession)) {
 
 			// Action is not activatable, pause script.
+			debug("Action '%s' is not activatable",action);
 
 			switch(runner->group) {
 			case LIB3270_ACTION_GROUP_OFFLINE:
@@ -372,12 +375,6 @@ static int iterate(struct action_script_context *context) {
 			trace_event(context->parent.hSession,"Waiting for required state for '%s'\n",action);
 
 			context->pending = runner;
-			// context->parent.hSession->cbk.script_state(
-			// 	context->parent.hSession,
-			// 	2,
-			// 	context->parent.hSession->charset.symbols[LIB3270_SYMBOL_SCRIPT_WAITING]
-			// );
-
 			context->listener = lib3270_register_action_group_listener(
 				context->parent.hSession,
 				runner->group,

@@ -513,8 +513,8 @@ void screen_update(H3270 *hSession, int bstart, int bend) {
 		}
 #endif
 
-		if(!hSession->script && hSession->autostart) {
-			hSession->cbk.autostart(hSession);
+		if(!hSession->script && hSession->autologin) {
+			hSession->cbk.autologin(hSession);
 		}
 
 	}

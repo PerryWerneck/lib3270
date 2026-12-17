@@ -66,8 +66,8 @@ LIB3270_EXPORT int lib3270_session_connect_url(H3270 *hSession, const char *url,
 
 LIB3270_EXPORT int lib3270_session_connect(H3270 *hSession, int seconds) {
 
-	// Enable autostart...
-	hSession->autostart = 1;
+	// Enable autologin...
+	hSession->autologin = 1;
 
 	// ... and connect
 	return session_connect(hSession,seconds);

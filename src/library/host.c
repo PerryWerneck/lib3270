@@ -427,7 +427,7 @@ void host_in3270(H3270 *hSession, LIB3270_CSTATE new_cstate) {
 
 void set_connected_initial(H3270 *hSession) {
 	set_cstate(hSession,LIB3270_CONNECTED_INITIAL);
-	hSession->starting	= 1;	// Enable autostart
+	hSession->starting	= 1;
 	notify_new_state(hSession, LIB3270_STATE_CONNECT, True);
 	hSession->cbk.update_connect(hSession,1);
 }

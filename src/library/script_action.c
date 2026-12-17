@@ -304,7 +304,7 @@ static int action_connect(H3270 *hSession, const char *url) {
 	if(url && *url) {
 		lib3270_host_set_url(hSession,url);
 	}
-	hSession->autostart = 0;
+	hSession->autologin = 0;
 	return session_connect(hSession,hSession->connection.timeout);
 }
 

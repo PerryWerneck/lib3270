@@ -206,7 +206,7 @@
 	unsigned int			  cut_xfer_in_progress		: 1;
 	unsigned int			  formatted					: 1;	///< @brief Formatted screen flag
 	unsigned int			  starting					: 1;	///< @brief Is starting (no first screen)?
-	unsigned int			  autostart					: 1;	///< @brief Is the autostart script enabled?
+	unsigned int			  autologin					: 1;	///< @brief Is the autologin script enabled?
 
 	struct lib3270_toggle toggle[LIB3270_TOGGLE_COUNT];
 

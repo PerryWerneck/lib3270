@@ -143,7 +143,7 @@
  /// @param state The new state for TLS/SSL
  LIB3270_INTERNAL void set_ssl_state(H3270 *session, LIB3270_SSL_STATE state);
 
- /// @brief Connect to keeping the autostart flag unchanged.
+ /// @brief Connect to host keeping the autologin flag unchanged.
  /// @param hSession The TN3270 session.
  /// @param seconds Seconds for timeout (-1 for default);
  /// @return 0 if ok, non zero if failed.

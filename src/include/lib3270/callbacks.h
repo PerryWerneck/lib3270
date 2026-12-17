@@ -68,10 +68,10 @@ typedef struct _lib3270_session_callbacks {
 	int	 (*action)(H3270 *hSession, const char *name, const char *arg);
 	void (*ring_bell)(H3270 *hSession, int id);
 
-	/// @brief Run autostart script.
+	/// @brief Run autologin script.
 	/// @return 0 if the script has started, error code if not
-	/// @retval ENODATA The autostart script is not defined.
-	int (*autostart)(H3270 *session);
+	/// @retval ENODATA The autologin script is not defined.
+	int (*autologin)(H3270 *session);
 
 	// TODO: Check if this are still necessary
 	void (*display)(H3270 *session);

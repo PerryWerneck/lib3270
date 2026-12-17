@@ -309,11 +309,13 @@ static void selection_update(H3270 *hSession, int start, int end) {
 static int autologin(H3270 *hSession) {
 	debug("%s",__FUNCTION__);
 
-	const char *script_name = getenv("LIB3270_AUTOLOGIN_SCRIPT");
-	if(script_name) {
-		trace_event(hSession,"Requesting autologin ('%s')\n",script_name);
-		lib3270_session_run_script(hSession,script_name);
-		return 0;
+	if(hSession->cbk.check_policy(hSession,"allow_autologin",1)) {
+		const char *script_name = getenv("LIB3270_AUTOLOGIN_SCRIPT");
+		if(script_name) {
+			trace_event(hSession,"Requesting autologin ('%s')\n",script_name);
+			lib3270_session_run_script(hSession,script_name);
+			return 0;
+		}
 	}
 	
 	return ENODATA;

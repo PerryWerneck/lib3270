@@ -256,6 +256,7 @@ static int finalize(struct action_script_context *context) {
 
 static void action_group_state_changed(H3270 *, struct action_script_context *context) {
 
+	debug("%s ----------------------------------------------------",__FUNCTION__);
 	if(context->pending->activatable(context->parent.hSession)) {
 
 		debug("%s: Action '%s' is now activatable",__FUNCTION__,context->pending->name);
@@ -286,10 +287,17 @@ static void action_group_state_changed(H3270 *, struct action_script_context *co
 		lib3270_script_resume((lib3270_script *) context);
 
 	}
+#ifdef DEBUG
+	else {
+		debug("%s: Action '%s' still not activatable",__FUNCTION__,context->pending->name);
+	}
+#endif // DEBUG
 
 }
 
 static void lock_changed(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE state, struct action_script_context *context) {
+
+	debug("%s ----------------------------------------------------",__FUNCTION__);
 	if(context->listener.action_group && state == LIB3270_KL_NOT_CONNECTED) {
 		trace_script(
 			context->parent.hSession,

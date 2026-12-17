@@ -311,6 +311,9 @@ LIB3270_INTERNAL void kybdlock_changed(H3270 *hSession) {
 		next = node->next;
 		((struct lock_callback *) node)->func(hSession,hSession->kybdlock,node->userdata);
 	}
+	
+	lib3270_action_group_notify(hSession, LIB3270_ACTION_GROUP_LOCK_STATE);
+
 }
 
 LIB3270_INTERNAL void kybdlock_set(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE bits) {

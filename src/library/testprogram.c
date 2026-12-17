@@ -67,11 +67,23 @@
 		}
 	} 
 #else
+	
+	signal(SIGINT,handle_signal);
+	signal(SIGTERM,handle_signal);
+	signal(SIGQUIT,handle_signal);
+	signal(SIGHUP,handle_signal);
+
 	while(enabled) {
 		if(lib3270_mainloop_run(hSession,1) < 0) {
 			break;
 		}
 	}
+
+	signal(SIGINT,SIG_DFL);
+	signal(SIGTERM,SIG_DFL);
+	signal(SIGQUIT,SIG_DFL);
+	signal(SIGHUP,SIG_DFL);
+
 #endif
  }
 
@@ -115,21 +127,7 @@
 
 	lib3270_session_connect(hSession,60);
 
-#if !defined(_WIN32)
-	signal(SIGINT,handle_signal);
-	signal(SIGTERM,handle_signal);
-	signal(SIGQUIT,handle_signal);
-	signal(SIGHUP,handle_signal);
-#endif // !_WIN32
-
 	run(hSession);
-
-#if !defined(_WIN32)
-	signal(SIGINT,SIG_DFL);
-	signal(SIGTERM,SIG_DFL);
-	signal(SIGQUIT,SIG_DFL);
-	signal(SIGHUP,SIG_DFL);
-#endif // !_WIN32
 
 	lib3270_session_disconnect(hSession);
 
@@ -137,7 +135,12 @@
  }
 
  static int test_script(H3270 *hSession) {
-	return lib3270_session_run_script(hSession,"testscripts/mvs-admin.script");;
+
+	lib3270_session_run_script(hSession,"testscripts/mvs-admin.script");;
+	run(hSession);
+	lib3270_session_disconnect(hSession);
+	return 0;
+
  }
 
  static int test_select(H3270 *hSession) {

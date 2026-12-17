@@ -336,16 +336,19 @@
 
 					if(!task->enabled) {
 						// Disabled, remove
+						debug("Task %p is disabled, removing",task);
 						task = (task_t *) lib3270_linked_list_delete_node((lib3270_linked_list *) hSession->task.context,task);
 						continue;
 
 					} else if(task->call(hSession,task->userdata)) {
 						// Failed, remove.
+						debug("Task %p failed, remove",task);
 						task = (task_t *) lib3270_linked_list_delete_node((lib3270_linked_list *) hSession->task.context,task);
 						continue;
 
 					} else {
 						// Success, check next.
+						debug("Task %p complete",task);
 						task = (task_t *) task->next;
 					}
 
@@ -517,6 +520,7 @@
 								);
 
 	task->call = call;
+	task->enabled = 1;
 	mutex_unlock(hSession);
 
 	hSession->event.wakeup(hSession,hSession->event.context);

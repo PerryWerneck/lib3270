@@ -78,6 +78,12 @@ void lib3270_session_free(H3270 *h) {
 	if(!h)
 		return;
 
+	// Is there any active script? If yes, finalize it.
+	if(h->script) {
+		debug("Finalizing %s",h->script->filename);
+		lib3270_script_free(h->script);
+	}
+
 	if(h->connection.context) {
 		connection_close(h,-1);
 	}
@@ -104,11 +110,6 @@ void lib3270_session_free(H3270 *h) {
 	// Do we have pending tasks?
 	if(h->tasks) {
 		lib3270_log_write(h,LIB3270_STRINGIZE_VALUE_OF(PRODUCT_NAME),"Destroying session with %u active task(s)",h->tasks);
-	}
-
-	// Is there any active script? If yes, finalize it.
-	if(h->script) {
-		lib3270_script_free(h->script);
 	}
 
 	shutdown_toggles(h);

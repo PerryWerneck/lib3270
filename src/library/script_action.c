@@ -40,6 +40,7 @@
 #include <sys/stat.h>
 #include <private/trace.h>
 #include <lib3270/actions.h>
+#include <private/network.h>
 
 #ifdef HAVE_UNISTD_H
 	#include <unistd.h>
@@ -264,14 +265,35 @@ static void action_group_state_changed(H3270 *, struct action_script_context *co
 
 }
 
+static int action_connect(H3270 *hSession, const char *url) {
+	if(url && *url) {
+		lib3270_host_set_url(hSession,url);
+	}
+	hSession->autostart = 0;
+	return session_connect(hSession,hSession->connection.timeout);
+}
+
 static const LIB3270_ACTION * get_action(const char *name) {
 
 	// Script actions.
 	static const LIB3270_ACTION actions[] = {
+		{
+			.name = "connect",
+			.type = LIB3270_ACTION_TYPE_NETWORK,
+			.activate = action_connect,
+			.group = LIB3270_ACTION_GROUP_OFFLINE,
+			.activatable = lib3270_allow_connect
+		},
 
 	};
 
-	// It's not an exclusive on, get the standard
+	for(size_t ix = 0; ix < (sizeof(actions)/sizeof(actions[0])); ix++) {
+		if(!strcasecmp(actions[ix].name,name)) {
+			return &actions[ix];
+		}
+	}
+
+	// No script action, get the standard
 	return lib3270_action_get_by_name(name);
 }
 

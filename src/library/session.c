@@ -397,7 +397,6 @@ static void session_init(H3270 *hSession, const char *model, const char *display
 
 	// Set the defaults.
 	hSession->extended  			=  1;
-	hSession->autostart				=  1;
 	hSession->typeahead				=  1;
 	hSession->oerr_lock 			=  1;
 	hSession->unlock_delay			=  1;

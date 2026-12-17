@@ -57,7 +57,28 @@
 
 #include <uriparser/Uri.h>
 
+LIB3270_EXPORT int lib3270_session_connect_url(H3270 *hSession, const char *url, int seconds) {
+	if(url && *url) {
+		lib3270_host_set_url(hSession,url);
+	}
+	return session_connect(hSession,seconds);
+}
+
 LIB3270_EXPORT int lib3270_session_connect(H3270 *hSession, int seconds) {
+
+	// Enable autostart...
+	hSession->autostart = 1;
+
+	// ... and connect
+	return session_connect(hSession,seconds);
+
+}
+
+LIB3270_INTERNAL int session_connect(H3270 *hSession, int seconds) {
+
+	if(seconds < 0) {
+		seconds = hSession->connection.timeout;
+	}
 
 	if(!(hSession->connection.url && *hSession->connection.url)) {
 		trace_event(hSession,"No URL to connect to\n");

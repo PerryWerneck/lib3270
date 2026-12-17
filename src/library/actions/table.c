@@ -40,8 +40,8 @@ static int paste_file(H3270 *hSession, const char *arg) {
 	return lib3270_load(hSession,arg);
 }
 
-static int connect_host(H3270 *hSession, const char GNUC_UNUSED(*arg)) {
-	return lib3270_session_connect(hSession,hSession->connection.timeout);
+static int connect_host(H3270 *hSession, const char *arg) {
+	return lib3270_session_connect_url(hSession,arg,hSession->connection.timeout);
 }
 
 static int select_up(H3270 *hSession, const char GNUC_UNUSED(*arg)) {

@@ -57,7 +57,10 @@ struct action_script_context {
 	char *text;
 	char *txtptr;
 
-	const void *listener;
+	struct {
+		const void *action_group;
+		const void *lock;
+	} listener;
 
 	/// @brief The pending action.
 	const LIB3270_ACTION *pending;
@@ -221,11 +224,18 @@ static int finalize(struct action_script_context *context) {
 
 	debug("%s: Finalizing %s",__FUNCTION__,context->parent.filename);
 
-	if(context->listener) {
+	if(context->listener.action_group) {
 		lib3270_unregister_action_group_listener(
 			context->parent.hSession,
 			context->pending->group,
-			context->listener
+			context->listener.action_group
+		);
+	}
+
+	if(context->listener.lock) {
+		lib3270_unregister_lock_change(
+			context->parent.hSession,
+			context->listener.lock
 		);
 	}
 
@@ -261,15 +271,33 @@ static void action_group_state_changed(H3270 *, struct action_script_context *co
 		lib3270_unregister_action_group_listener(
 			context->parent.hSession,
 			context->pending->group,
-			context->listener
+			context->listener.action_group
 		);
-		context->listener = NULL;
+		context->listener.action_group = NULL;
 		context->pending = NULL;
+
+		if(context->listener.lock) {
+			lib3270_unregister_lock_change(
+				context->parent.hSession,
+				context->listener.lock
+			);
+		}
 
 		lib3270_script_resume((lib3270_script *) context);
 
 	}
 
+}
+
+static void lock_changed(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE state, struct action_script_context *context) {
+	if(context->listener.action_group && state == LIB3270_KL_NOT_CONNECTED) {
+		trace_script(
+			context->parent.hSession,
+			"Disconnected while waiting for '%s'\n",
+			context->pending->name
+		);
+		lib3270_script_free((lib3270_script *) context);
+	}
 }
 
 static int action_connect(H3270 *hSession, const char *url) {
@@ -291,12 +319,23 @@ static int wait_for_activatable(struct action_script_context *context, const LIB
 	trace_script(context->parent.hSession,"Waiting for required state for '%s'\n",runner->name);
 
 	context->pending = runner;
-	context->listener = lib3270_register_action_group_listener(
+	context->listener.action_group = lib3270_register_action_group_listener(
 		context->parent.hSession,
 		runner->group,
 		(void (*)(H3270 *, void *)) action_group_state_changed,
 		context
 	);
+
+	if(runner->group != LIB3270_ACTION_GROUP_OFFLINE) {
+
+		// The group is not waiting for system offline, stop script on connection lost.
+		context->listener.lock = lib3270_register_lock_change(
+			context->parent.hSession,
+			(void (*)(H3270 *, LIB3270_KEYBOARD_LOCK_STATE, void *)) lock_changed,
+			context
+		);
+
+	}
 
 	switch(runner->group) {
 	case LIB3270_ACTION_GROUP_NONE:

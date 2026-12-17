@@ -49,6 +49,7 @@
 #include <lib3270/oia.h>
 #include <private/pointer.h>
 #include <lib3270/script.h>
+#include <lib3270/callbacks.h>
 
 #if defined(_WIN32)
 #include <windows.h>

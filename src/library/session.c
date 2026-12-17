@@ -37,6 +37,7 @@
 #include <private/intl.h>
 #include <private/network.h>
 #include <private/session.h>
+#include <private/trace.h>
 
 #ifdef _WIN32
 	#include <private/win32_poll.h>
@@ -305,16 +306,18 @@ static void selection_update(H3270 *hSession, int start, int end) {
 	hSession->cbk.screen_changed(hSession,start,end);
 }
 
-static void autostart(H3270 *hSession) {
+static int autostart(H3270 *hSession) {
 	debug("%s",__FUNCTION__);
-	{
-		const char *script_name = getenv("LIB3270_AUTOSTART_SCRIPT");
-		if(script_name) {
-			lib3270_log_write(hSession,"autostart","%s","Running autostart script");
-			lib3270_session_run_script(hSession,script_name);
-			return;
-		}
+
+	const char *script_name = getenv("LIB3270_AUTOSTART_SCRIPT");
+	if(script_name) {
+		trace_event(hSession,"Requesting autostart ('%s')\n",script_name);
+		lib3270_session_run_script(hSession,script_name);
+		return 0;
 	}
+	
+	return ENOENT;
+
 }
 
 void lib3270_session_reset_callbacks(H3270 *hSession) {

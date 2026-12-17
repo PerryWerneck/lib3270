@@ -242,11 +242,12 @@ static int finalize(struct action_script_context *context) {
 	return 0;
 }
 
-static void state_changed(H3270 *, struct action_script_context *context) {
+static void action_group_state_changed(H3270 *, struct action_script_context *context) {
 
 	if(context->pending->activatable(context->parent.hSession)) {
 
-		trace_event(context->parent.hSession,"Action '%s' is now activatable\n",context->pending->name);
+		trace_script(context->parent.hSession,"Action '%s' is now activatable\n",context->pending->name);
+		debug("Action '%s' is now activatable",context->pending->name);
 
 		// Action is now activatable, continue script.
 		lib3270_unregister_action_group_listener(
@@ -257,10 +258,21 @@ static void state_changed(H3270 *, struct action_script_context *context) {
 		context->listener = NULL;
 		context->pending = NULL;
 
-		debug("%s: Action is now available, call it",__FUNCTION__);
+		lib3270_script_resume((lib3270_script *) context);
 
 	}
 
+}
+
+static const LIB3270_ACTION * get_action(const char *name) {
+
+	// Script actions.
+	static const LIB3270_ACTION actions[] = {
+
+	};
+
+	// It's not an exclusive on, get the standard
+	return lib3270_action_get_by_name(name);
 }
 
 static int iterate(struct action_script_context *context) {
@@ -298,119 +310,111 @@ static int iterate(struct action_script_context *context) {
 		arg = "";
 	}
 
-	trace_event(context->parent.hSession,"Running %s('%s')\n",action,arg);
+	trace_script(context->parent.hSession,"Running %s('%s')\n",action,arg);
 
-	if(!strcasecmp(action,"input")) {
-		debug("input '%s'",arg);
+	debug("Running %s('%s')",action,arg);
 
+	const LIB3270_ACTION *runner = get_action(action);
 
-	} else {
+	if(!runner) {
+		int rc = errno;
+		lib3270_autoptr(char) msg = lib3270_strdup_printf(
+			_("The action '%s' is not available"),
+			action
+		);
 
-		debug("Running %s('%s')",action,arg);
+		LIB3270_POPUP popup = {
+			.name		= "script-invalid-action",
+			.type		= LIB3270_NOTIFY_ERROR,
+			.title		= _("Invalid action"),
+			.summary	= _("Unable to handle script action"),
+			.body		= msg,
+			.label		= _("OK")
+		};
+		lib3270_popup_async(context->parent.hSession, &popup);
+		return rc;
+	}
 
-		const LIB3270_ACTION *runner = lib3270_action_get_by_name(action);
+	if(!lib3270_action_is_activatable(runner,context->parent.hSession)) {
 
-		if(!runner) {
-			int rc = errno;
-			lib3270_autoptr(char) msg = lib3270_strdup_printf(
-				_("The action '%s' is not available"),
-				action
-			);
+		// Action is not activatable, pause script.
+		debug("Action '%s' is not activatable",action);
 
-			LIB3270_POPUP popup = {
-				.name		= "script-invalid-action",
-				.type		= LIB3270_NOTIFY_ERROR,
-				.title		= _("Invalid action"),
-				.summary	= _("Unable to handle script action"),
-				.body		= msg,
-				.label		= _("OK")
-			};
-			lib3270_popup_async(context->parent.hSession, &popup);
-			return rc;
-		}
+		// Wait for action to be activatable.
+		lib3270_script_pause((lib3270_script *) context);
+		trace_script(context->parent.hSession,"Waiting for required state for '%s'\n",action);
 
-		if(!lib3270_action_is_activatable(runner,context->parent.hSession)) {
+		context->pending = runner;
+		context->listener = lib3270_register_action_group_listener(
+			context->parent.hSession,
+			runner->group,
+			(void (*)(H3270 *, void *)) action_group_state_changed,
+			context
+		);
 
-			// Action is not activatable, pause script.
-			debug("Action '%s' is not activatable",action);
-
-			switch(runner->group) {
-			case LIB3270_ACTION_GROUP_OFFLINE:
-				if(lib3270_session_disconnect(context->parent.hSession)) {
-					// Disconnect failed
-					int err = errno;
-					LIB3270_POPUP popup = {
-						.name		= "script-failed-action",
-						.type		= LIB3270_NOTIFY_ERROR,
-						.title		= _("Invalid action"),
-						.summary	= _("Unable to disconnect from host"),
-						.body		= strerror(err),
-						.label		= _("OK")
-					};
-					lib3270_popup_async(context->parent.hSession, &popup);
-					return err;
-				}
-				break;
-
-			case LIB3270_ACTION_GROUP_ONLINE:
-				if(lib3270_session_connect(context->parent.hSession,120)) {
-					// Reconnect failed
-					int err = errno;
-					LIB3270_POPUP popup = {
-						.name		= "script-failed-action",
-						.type		= LIB3270_NOTIFY_ERROR,
-						.title		= _("Invalid action"),
-						.summary	= _("Unable to reconnect"),
-						.body		= strerror(err),
-						.label		= _("OK")
-					};
-					lib3270_popup_async(context->parent.hSession, &popup);
-					return err;
-				}
-				break;
+		switch(runner->group) {
+		case LIB3270_ACTION_GROUP_OFFLINE:
+			if(lib3270_session_disconnect(context->parent.hSession)) {
+				// Disconnect failed
+				int err = errno;
+				LIB3270_POPUP popup = {
+					.name		= "script-failed-action",
+					.type		= LIB3270_NOTIFY_ERROR,
+					.title		= _("Invalid action"),
+					.summary	= _("Unable to disconnect from host"),
+					.body		= strerror(err),
+					.label		= _("OK")
+				};
+				lib3270_popup_async(context->parent.hSession, &popup);
+				return err;
 			}
+			break;
 
-			// Wait for action to be activatable.
-			lib3270_script_pause((lib3270_script *) context);
-			trace_event(context->parent.hSession,"Waiting for required state for '%s'\n",action);
-
-			context->pending = runner;
-			context->listener = lib3270_register_action_group_listener(
-				context->parent.hSession,
-				runner->group,
-				(void (*)(H3270 *, void *)) state_changed,
-				context
-			);
-
-			return 0;
+		case LIB3270_ACTION_GROUP_ONLINE:
+			if(lib3270_session_connect(context->parent.hSession,120)) {
+				// Reconnect failed
+				int err = errno;
+				LIB3270_POPUP popup = {
+					.name		= "script-failed-action",
+					.type		= LIB3270_NOTIFY_ERROR,
+					.title		= _("Invalid action"),
+					.summary	= _("Unable to reconnect"),
+					.body		= strerror(err),
+					.label		= _("OK")
+				};
+				lib3270_popup_async(context->parent.hSession, &popup);
+				return err;
+			}
+			break;
 		}
 
-		// Execute action
-		int rc = runner->activate(
-			context->parent.hSession, 
+		return 0;
+	}
+
+	// Execute action
+	int rc = runner->activate(
+		context->parent.hSession, 
+		arg
+	);
+
+	if(rc) {
+
+		lib3270_autoptr(char) msg = lib3270_strdup_printf(
+			_("The action '%s(%s)' failed"),
+			action,
 			arg
 		);
 
-		if(rc) {
-
-			lib3270_autoptr(char) msg = lib3270_strdup_printf(
-				_("The action '%s(%s)' failed"),
-				action,
-				arg
-			);
-
-			LIB3270_POPUP popup = {
-				.name		= "script-failed-action",
-				.type		= LIB3270_NOTIFY_ERROR,
-				.title		= _("Requested action has failed"),
-				.summary	= msg,
-				.body		= strerror(rc),
-				.label		= _("OK")
-			};
-			lib3270_popup_async(context->parent.hSession, &popup);
-			return rc;
-
-		}
+		LIB3270_POPUP popup = {
+			.name		= "script-failed-action",
+			.type		= LIB3270_NOTIFY_ERROR,
+			.title		= _("Requested action has failed"),
+			.summary	= msg,
+			.body		= strerror(rc),
+			.label		= _("OK")
+		};
+		lib3270_popup_async(context->parent.hSession, &popup);
+		return rc;
 
 	}
 

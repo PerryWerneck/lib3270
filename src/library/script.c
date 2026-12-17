@@ -74,7 +74,7 @@ LIB3270_EXPORT int lib3270_script_free(lib3270_script *script) {
 		hSession->script = NULL;
 	}
 
-	trace_event(hSession,"Finalizing %s\n",script->filename);
+	trace_script(hSession,"Finalizing %s\n",script->filename);
 
 	if(script->iterator) {
 		debug("Removing iterator %p",script->iterator);
@@ -93,7 +93,7 @@ static void iterate(H3270 *hSession, lib3270_script *script) {
 	debug("%s(%p)",__FUNCTION__,script);
 	int rc = script->iterate(script);
 	if(rc) {
-		trace_event(hSession,"Script %s failed with rc=%d\n",script->filename,rc);
+		trace_script(hSession,"Script %s failed with rc=%d\n",script->filename,rc);
 		lib3270_script_free(script);	
 	}
 
@@ -104,7 +104,7 @@ LIB3270_EXPORT int lib3270_script_pause(lib3270_script *script) {
 		return EINVAL;
 	}
 
-	trace_event(script->hSession,"Pausing %s\n",script->filename);
+	trace_script(script->hSession,"Pausing %s\n",script->filename);
 	script->hSession->task.remove(script->hSession,script->iterator);
 	script->iterator = NULL;
 
@@ -128,7 +128,7 @@ LIB3270_EXPORT int lib3270_script_resume(lib3270_script *script) {
 		return errno = EBUSY;
 	}
 
-	trace_event(script->hSession,"Resuming %s\n",script->filename);
+	trace_script(script->hSession,"Resuming %s\n",script->filename);
 	if(script->hSession->script == script) {
 		script->hSession->cbk.script_state(
 			script->hSession,
@@ -148,7 +148,7 @@ LIB3270_EXPORT int lib3270_script_resume(lib3270_script *script) {
 
 LIB3270_EXPORT int lib3270_script_run(lib3270_script *script) {
 
-	trace_event(
+	trace_script(
 		script->hSession,
 		"Initializing %s\n",
 		script->filename

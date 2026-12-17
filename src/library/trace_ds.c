@@ -216,14 +216,20 @@ void trace_event(const H3270 *hSession, const char *fmt, ...) {
 
 }
 
-/**
- * Screen trace function, called when the host clears the screen.
- *
- * @param session	Session Handle
- */
+void trace_script(const H3270 *hSession, const char *fmt, ...) {
+
+	if(hSession->trace && lib3270_get_toggle(hSession,LIB3270_TOGGLE_EVENT_TRACE)) {
+		va_list args;
+		va_start(args, fmt);
+		hSession->trace->write(hSession,hSession->trace,fmt,args);
+		va_end(args);
+	}
+
+}
+
 void trace_screen(H3270 *hSession) {
 
-	// TODO: Refactor using screen_enumerate_contents
+	// TODO: Refactor using screen_enumerate_contents as reference
 	
 	// if (hSession->trace && lib3270_get_toggle(hSession,LIB3270_TOGGLE_SCREEN_TRACE)) {
 	// 	unsigned int row, baddr;

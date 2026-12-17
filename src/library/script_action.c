@@ -246,7 +246,10 @@ static int finalize(struct action_script_context *context) {
 
 static void action_group_state_changed(H3270 *, struct action_script_context *context) {
 
+	debug("******************************************** %s",__FUNCTION__);
 	if(context->pending->activatable(context->parent.hSession)) {
+
+		debug("%s: Action '%s' is now activatable",__FUNCTION__,context->pending->name);
 
 		trace_script(context->parent.hSession,"Action '%s' is now activatable\n",context->pending->name);
 
@@ -268,6 +271,14 @@ static void action_group_state_changed(H3270 *, struct action_script_context *co
 
 	}
 
+	if(context->pending->group != LIB3270_ACTION_GROUP_OFFLINE && !context->parent.hSession->connection.context) {
+
+		debug("%s: -----> Connection lost",__FUNCTION__);
+		trace_script(context->parent.hSession,"Offline while waiting for '%s'\n",context->pending->name);
+		lib3270_script_free((lib3270_script *) context);
+
+	}
+
 }
 
 static int action_connect(H3270 *hSession, const char *url) {
@@ -283,6 +294,8 @@ static int action_connect(H3270 *hSession, const char *url) {
 /// @param runner The pending action.
 static int wait_for_activatable(struct action_script_context *context, const LIB3270_ACTION *runner) {
 
+	debug("%s: Waiting for action %s",__FUNCTION__,runner->name);
+
 	lib3270_script_pause((lib3270_script *) context);
 	trace_script(context->parent.hSession,"Waiting for required state for '%s'\n",runner->name);
 
@@ -295,6 +308,7 @@ static int wait_for_activatable(struct action_script_context *context, const LIB
 	);
 
 	switch(runner->group) {
+	case LIB3270_ACTION_GROUP_NONE:
 	case LIB3270_ACTION_GROUP_SELECTION:
 	case LIB3270_ACTION_GROUP_LOCK_STATE:
 	case LIB3270_ACTION_GROUP_FORMATTED:
@@ -410,24 +424,29 @@ static int iterate(struct action_script_context *context) {
 
 	if(!strcasecmp(action,"input")) {
 
+		debug("%s: Input action <--------------------",__FUNCTION__);
+
 		// It's an input action.
 		if(lib3270_keyboard_is_unlocked(context->parent.hSession)) {
 			debug("%s: -------------------------> READY FOR INPUT",__FUNCTION__);
 
 			// FIX-ME: Do input.
 			lib3270_script_free((lib3270_script *) context);
+
+		} else {
+
+			// Keyboard is not available, pause with fake action.
+			static const LIB3270_ACTION action = {
+				.name = "input",
+				.type = LIB3270_ACTION_TYPE_GENERIC,
+				.activate = action_input,
+				.group = LIB3270_ACTION_GROUP_LOCK_STATE,
+				.activatable = lib3270_keyboard_is_unlocked
+			};
+
+			return wait_for_activatable(context,&action);
+
 		}
-
-		// Keyboard is not available, pause with fake action.
-		static const LIB3270_ACTION action = {
-			.name = "input",
-			.type = LIB3270_ACTION_TYPE_GENERIC,
-			.activate = action_input,
-			.group = LIB3270_ACTION_GROUP_LOCK_STATE,
-			.activatable = lib3270_keyboard_is_unlocked
-		};
-
-		return wait_for_activatable(context,&action);
 
 	}
 

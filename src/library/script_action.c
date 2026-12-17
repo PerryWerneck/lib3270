@@ -246,7 +246,6 @@ static int finalize(struct action_script_context *context) {
 
 static void action_group_state_changed(H3270 *, struct action_script_context *context) {
 
-	debug("******************************************** %s",__FUNCTION__);
 	if(context->pending->activatable(context->parent.hSession)) {
 
 		debug("%s: Action '%s' is now activatable",__FUNCTION__,context->pending->name);
@@ -268,14 +267,6 @@ static void action_group_state_changed(H3270 *, struct action_script_context *co
 		context->pending = NULL;
 
 		lib3270_script_resume((lib3270_script *) context);
-
-	}
-
-	if(context->pending->group != LIB3270_ACTION_GROUP_OFFLINE && !context->parent.hSession->connection.context) {
-
-		debug("%s: -----> Connection lost",__FUNCTION__);
-		trace_script(context->parent.hSession,"Offline while waiting for '%s'\n",context->pending->name);
-		lib3270_script_free((lib3270_script *) context);
 
 	}
 

@@ -103,7 +103,7 @@
 
 	/// @brief Extra tasks.
 	struct {
-		void *	(*add)(H3270 *session, int (*proc)(H3270 *session, void *userdata), void *userdata);
+		void *	(*add)(H3270 *session, void (*proc)(H3270 *session, void *userdata), void *userdata);
 		void	(*remove)(H3270 *session, void *task);
 		void	(*finalize)(H3270 *session, LIB3270_TASK_CONTEXT * context);
 		LIB3270_TASK_CONTEXT *context;

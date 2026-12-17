@@ -88,16 +88,15 @@ LIB3270_EXPORT int lib3270_script_free(lib3270_script *script) {
 	return rc;
 }
 
-static int iterate(H3270 *hSession, lib3270_script *script) {
+static void iterate(H3270 *hSession, lib3270_script *script) {
 
-	debug("%s",__FUNCTION__);
+	debug("%s(%p)",__FUNCTION__,script);
+	int rc = script->iterate(script);
+	if(rc) {
+		trace_event(hSession,"Script %s failed with rc=%d\n",script->filename,rc);
+		lib3270_script_free(script);	
+	}
 
-	// int rc = script->iterate(script);
-	// if(rc) {
-	// 	trace_event(hSession,"Script %s failed with rc=%d\n",script->filename,rc);
-	// 	lib3270_script_free(script);	
-	// }
-	return -1;
 }
 
 LIB3270_EXPORT int lib3270_script_pause(lib3270_script *script) {
@@ -140,7 +139,7 @@ LIB3270_EXPORT int lib3270_script_resume(lib3270_script *script) {
 
 	script->iterator = script->hSession->task.add(
 		script->hSession,
-		(int (*)(H3270 *, void *)) iterate,
+		(void (*)(H3270 *, void *)) iterate,
 		script
 	);
 
@@ -155,7 +154,9 @@ LIB3270_EXPORT int lib3270_script_run(lib3270_script *script) {
 		script->filename
 	);
 
-	int rc = script->initialize(script);
+	int rc;
+
+	rc = script->initialize(script);
 	if(rc) {
 		lib3270_log_write(
 			script->hSession,
@@ -167,11 +168,20 @@ LIB3270_EXPORT int lib3270_script_run(lib3270_script *script) {
 		return rc;
 	}
 
+	rc = script->start(script);
+	if(rc) {
+		lib3270_log_write(
+			script->hSession,
+			"script",
+			"Unable to start %s (rc=%d)",
+			script->filename,
+			rc
+		);
+		return rc;
+	}
+
 	if(script->iterate) {
 		lib3270_script_resume(script);
-	} else {
-		// TODO: Implement non interactive script
-		return ENOTSUP;
 	}
 
 	return 0;

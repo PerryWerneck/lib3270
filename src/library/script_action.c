@@ -265,7 +265,7 @@ static void state_changed(H3270 *, struct action_script_context *context) {
 
 static int iterate(struct action_script_context *context) {
 
-	debug("%s",__FUNCTION__);
+	debug("%s(%p)",__FUNCTION__,context);
 
 	if(!*context->txtptr) {
 		debug("%s: Script complete",__FUNCTION__);

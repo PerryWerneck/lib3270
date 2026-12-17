@@ -93,8 +93,7 @@
 
  typedef struct _task_t {
 	LIB3270_LINKED_LIST_HEAD
-	unsigned char	  enabled;
-	 int(*call)(H3270 *, void *);
+	void(*call)(H3270 *, void *);
  } task_t;
 
  static void * timer_add(H3270 *session, unsigned long interval_ms, int (*proc)(H3270 *session, void *userdata), void *userdata) {
@@ -333,25 +332,9 @@
 			if(hSession->task.context->first) {
 				task_t *task = (task_t *) hSession->task.context->first;
 				while(task) {
-
-					if(!task->enabled) {
-						// Disabled, remove
-						debug("Task %p is disabled, removing",task);
-						task = (task_t *) lib3270_linked_list_delete_node((lib3270_linked_list *) hSession->task.context,task);
-						continue;
-
-					} else if(task->call(hSession,task->userdata)) {
-						// Failed, remove.
-						debug("Task %p failed, remove",task);
-						task = (task_t *) lib3270_linked_list_delete_node((lib3270_linked_list *) hSession->task.context,task);
-						continue;
-
-					} else {
-						// Success, check next.
-						debug("Task %p complete",task);
-						task = (task_t *) task->next;
-					}
-
+					task_t *next = (task_t *) task->next;
+					task->call(hSession,task->userdata);
+					task = next;
 				}		
 			}
 
@@ -511,7 +494,7 @@
 	pthread_mutex_unlock(&context->guard);
  }
 
- static void * task_add(H3270 *hSession, int (*call)(H3270 *session, void *userdata), void *userdata) {
+ static void * task_add(H3270 *hSession, void (*call)(H3270 *session, void *userdata), void *userdata) {
 	mutex_lock(hSession);
 	task_t *task = (task_t *) lib3270_linked_list_append_node(
 									(lib3270_linked_list *) hSession->task.context,
@@ -520,7 +503,6 @@
 								);
 
 	task->call = call;
-	task->enabled = 1;
 	mutex_unlock(hSession);
 
 	hSession->event.wakeup(hSession,hSession->event.context);
@@ -531,7 +513,10 @@
 
  static void task_remove(H3270 *hSession, task_t *task) {
 	if(task) {
-		task->enabled = 0;
+		lib3270_linked_list_delete_node(
+			(lib3270_linked_list *) hSession->task.context,
+			task
+		);
 		hSession->event.wakeup(hSession,hSession->event.context);
 	}
 }

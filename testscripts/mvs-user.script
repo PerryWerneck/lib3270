@@ -1,1 +1,21 @@
-\nHERC01\tCUL8TR
+# SPDX-License-Identifier: LGPL-3.0-or-later
+#
+# Copyright (C) 2026 Perry Werneck <perry.werneck@gmail.co>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Lesser General Public License as published
+# by the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU Lesser General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+connect() 				# Empty URL to connect with the default host.
+input(tso\n) 			# Input "tso" and send an enter.
+#wait(IKJ56700A) 		# Wait for "IKJ56700A" appear on the screen 
+input(\nHERC01\nCUL8TR)

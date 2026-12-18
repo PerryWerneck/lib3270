@@ -56,6 +56,7 @@ struct action_script_context {
 	int fd;
 	char *text;
 	char *txtptr;
+	const char *arg;
 
 	struct {
 		const void *action_group;
@@ -326,6 +327,15 @@ static int action_connect(H3270 *hSession, const char *url) {
 	return session_connect(hSession,hSession->connection.timeout);
 }
 
+/// @brief Skip to next line.
+/// @param context The context to skip.
+static void next(struct action_script_context *context) {
+	context->txtptr = strchr(context->txtptr,'\0');
+	if(context->txtptr) {
+		context->txtptr++;
+	}
+}
+
 /// @brief Pause script until 'runner' is activatable.
 /// @param context The script context.
 /// @param runner The pending action.
@@ -403,9 +413,7 @@ static int wait_for_activatable(struct action_script_context *context, const LIB
 
 }
 
-static int action_input(H3270 *hSession, const char *text) {
-
-	return 0;
+static int action_dummy(H3270 *hSession, const char *text) {
 }
 
 static const LIB3270_ACTION * get_action(const char *name) {
@@ -414,7 +422,6 @@ static const LIB3270_ACTION * get_action(const char *name) {
 	static const LIB3270_ACTION actions[] = {
 		{
 			.name = "connect",
-			.type = LIB3270_ACTION_TYPE_NETWORK,
 			.activate = action_connect,
 			.group = LIB3270_ACTION_GROUP_OFFLINE,
 			.activatable = lib3270_allow_connect
@@ -475,7 +482,7 @@ static int iterate(struct action_script_context *context) {
 		if(lib3270_keyboard_is_unlocked(context->parent.hSession)) {
 
 			// Keyboard is available, do input
-			context->input.ptr = lib3270_emulate_input(
+			context->input.ptr = (char *) lib3270_emulate_input(
 				context->parent.hSession,
 				context->input.ptr,
 				0
@@ -484,9 +491,10 @@ static int iterate(struct action_script_context *context) {
 			if(!context->input.ptr) {
 
 				lib3270_autoptr(char) msg = lib3270_strdup_printf(
-					"Unable to insert string '%s', the error code was %d",
+					"Unable to insert string '%s', the error code was %d (%s)",
 					context->input.text,
-					errno
+					errno,
+					strerror(errno)
 				);
 
 				LIB3270_POPUP popup = {
@@ -514,7 +522,7 @@ static int iterate(struct action_script_context *context) {
 			static const LIB3270_ACTION action = {
 				.name = "input",
 				.type = LIB3270_ACTION_TYPE_GENERIC,
-				.activate = action_input,
+				.activate = action_dummy,
 				.group = LIB3270_ACTION_GROUP_LOCK_STATE,
 				.activatable = lib3270_keyboard_is_unlocked
 			};
@@ -535,12 +543,17 @@ static int iterate(struct action_script_context *context) {
 		context->input.text = lib3270_strdup(arg);
 		context->input.ptr = context->input.text;
 
-		context->txtptr = strchr(context->txtptr,'\0');
-		if(context->txtptr) {
-			context->txtptr++;
-		}
+		next(context);
 		return 0; // Run input in next iteration
 
+	} else if(!strcasecmp(action,"wait")) {
+
+		lib3270_script_pause(context);
+
+		// lib3270_screen_wait_for()
+		#error aqui
+
+		return 0;
 	}
 
 	const LIB3270_ACTION *runner = get_action(action);
@@ -600,11 +613,7 @@ static int iterate(struct action_script_context *context) {
 	}
 
 	// Get next line.
-	context->txtptr = strchr(context->txtptr,'\0');
-	if(context->txtptr) {
-		context->txtptr++;
-	}
-
+	next(context);
 	return 0;
 }
 

@@ -15,7 +15,15 @@
 # You should have received a copy of the GNU Lesser General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
-connect() 				# Empty URL to connect with the default host.
-input(tso\n) 			# Input "tso" and send an enter.
-#wait(IKJ56700A) 		# Wait for "IKJ56700A" appear on the screen 
-input(\nHERC01\nCUL8TR)
+fail(LOGON REJECTED)					# Abend if 'LOGON REJECTED' appears while waiting
+fail(COMMAND NOT ACCEPTED DURING LOGON)	# Abend if 'logon rejected' appears while waiting
+connect() 								# Empty URL to use default host.
+input(tso\n) 							# Input "tso" and send an enter.
+wait(IKJ56700A) 						# Wait for "IKJ56700A" appear on the screen 
+input(HERC01\n) 						# Input User
+wait(CURRENT PASSWORD)					# Wait for next input
+input(CUL8TR\n)							# Input password
+wait(Welcome to the TSO system)			# Wait for hello
+input(\n)
+wait
+input(\n)

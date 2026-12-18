@@ -345,6 +345,61 @@ LIB3270_EXPORT char * lib3270_get_string_at(H3270 *h, unsigned int row, unsigned
 	return lib3270_get_string_at_address(h, baddr, len, lf);
 }
 
+LIB3270_EXPORT int lib3270_screen_find_string(H3270 *hSession, int bstart, int bend, const char *text) {
+
+	if(check_online_session(hSession))  {
+		return -errno;
+	}
+
+	if(bstart < 0) {
+		bstart = 0;
+	}
+
+	if(bend < 0) {
+		bend = lib3270_screen_get_length(hSession);
+	}
+
+	if(bstart >= bend) {
+		return -EINVAL;
+	}
+
+	// Convert text to EBCDIC
+	unsigned char ebc[strlen(text)];
+	size_t length = 0;
+	while(*text) {
+		ebc[length++] = hSession->charset.asc2ebc(hSession->charset.context,&text);	
+	}
+
+	// Scan buffer
+	unsigned char fa = get_field_attribute(hSession,bstart);
+	size_t match = 0;
+	for(int baddr = bstart; baddr < bend; baddr++) {
+
+		if(hSession->ea_buf[baddr].fa) {
+			fa = hSession->ea_buf[baddr].fa;
+			match = 0;
+			continue;
+		}
+	
+		if(FA_IS_ZERO(fa) || hSession->ea_buf[baddr].cs == CS_LINEDRAW || hSession->ea_buf[baddr].cs == CS_APL || (hSession->ea_buf[baddr].cs & CS_GE)) {
+			match = 0;
+			continue;
+		}
+
+		if(hSession->ea_buf[baddr].cc != ebc[match]) {
+			match = 0;
+		} else {
+			debug("%s: Match on %d",__FUNCTION__,(int) match);
+			if(match++ == length) {
+				return 0;
+			} 
+		}
+	
+	}
+
+	return -ENOENT;	// Not found.
+}
+
 LIB3270_EXPORT int lib3270_cmp_string_at(H3270 *h, unsigned int row, unsigned int col, const char *text, const char *lf) {
 	int baddr = lib3270_translate_to_address(h,row,col);
 	if(baddr < 0)

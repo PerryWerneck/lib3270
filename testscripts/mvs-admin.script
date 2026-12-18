@@ -19,7 +19,7 @@
 #
 connect() 				# Empty URL to connect with the default host.
 input(tso\n) 			# Input "tso" and send an enter.
-#wait(IKJ56700A) 		# Wait for "IKJ56700A" appear on the screen 
+wait(IKJ56700A) 		# Wait for "IKJ56700A" appear on the screen 
 input(HERC03\nPASS4U\n) # Input User and password
 
 

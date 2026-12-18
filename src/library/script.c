@@ -172,6 +172,14 @@ LIB3270_EXPORT int lib3270_script_free(lib3270_script *script) {
 
 	debug("%s: Finalizing %s",__FUNCTION__,script->name);
 
+	if(script->triggers.str) {
+		for(unsigned int ix = 0; ix < script->triggers.len; ix++) {
+			lib3270_free(script->triggers.str[ix]);
+		}
+		lib3270_free(script->triggers.str);
+		script->triggers.str = NULL;
+	}
+
 	if(script->waiting) {
 		wait_context *wait = (wait_context *) script->waiting;
 		if(wait->listener) {
@@ -206,10 +214,10 @@ LIB3270_EXPORT int lib3270_script_free(lib3270_script *script) {
 	return rc;
 }
 
-static void iterate(H3270 *hSession, lib3270_script *script) {
+static void process(H3270 *hSession, lib3270_script *script) {
 
 	debug("%s(%p)",__FUNCTION__,script);
-	int rc = script->iterate(script);
+	int rc = script->process(script);
 	if(rc) {
 		trace_script(hSession,"Script %s failed with rc=%d\n",script->name,rc);
 		lib3270_script_free(script);	
@@ -238,7 +246,7 @@ LIB3270_EXPORT int lib3270_script_pause(lib3270_script *script) {
 
 LIB3270_EXPORT int lib3270_script_resume(lib3270_script *script) {
 
-	if(!script->iterate) {
+	if(!script->process) {
 		return errno = EINVAL;
 	}
 
@@ -269,7 +277,7 @@ LIB3270_EXPORT int lib3270_script_resume(lib3270_script *script) {
 
 	script->iterator = script->hSession->task.add(
 		script->hSession,
-		(void (*)(H3270 *, void *)) iterate,
+		(void (*)(H3270 *, void *)) process,
 		script
 	);
 
@@ -310,7 +318,7 @@ LIB3270_EXPORT int lib3270_script_run(lib3270_script *script) {
 		return rc;
 	}
 
-	if(script->iterate) {
+	if(script->process) {
 		lib3270_script_resume(script);
 	}
 
@@ -364,7 +372,7 @@ static void wait_for_kybd_unlock(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE st
 
 LIB3270_EXPORT int lib3270_script_wait_for_kybd_unlock(lib3270_script *script) {
 
-	if(!script->iterate) {
+	if(!script->process) {
 		return EINVAL;
 	}
 
@@ -419,6 +427,40 @@ static void wait_for_text(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE state, wa
 	}
 #endif
 
+	if(context->script->triggers.str) {
+		for(unsigned int ix = 0; ix < context->script->triggers.len; ix++) {
+			int rc = lib3270_screen_find_string(
+				context->script->hSession,
+				-1,-1,
+				context->script->triggers.str[ix]
+			);
+			if(rc < 0) {
+				break;
+			} else if(rc == 0) {
+
+				lib3270_autoptr(char) msg = lib3270_strdup_printf(
+					_("The message '%s' was detected on screen"),
+					context->script->triggers.str[ix]
+				);
+
+				LIB3270_POPUP popup = {
+					.name = "script-stopped-by-trigger",
+					.type = LIB3270_NOTIFY_ERROR,
+					.title = _("Script stopped"),
+					.summary = _("Received a trigger string while waitig"),
+					.body = msg,
+					.label = _("OK")
+				};
+
+				lib3270_popup_async(context->script->hSession, &popup);
+				lib3270_script_free(context->script);
+				return;
+
+			}
+		}
+	}
+
+
 	int rc = lib3270_screen_find_string(context->script->hSession,-1,-1,(const char *)(context+1));
 
 	if(rc == -ENOENT) {
@@ -432,7 +474,8 @@ static void wait_for_text(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE state, wa
 		lib3270_autoptr(char) msg = lib3270_strdup_printf(
 			_("The result from the operation was '%s' (rc=%d)"),
 			strerror(-rc),
-			-rc);
+			-rc
+		);
 
 		LIB3270_POPUP popup = {
 			.name = "script-failed",
@@ -456,7 +499,7 @@ static void wait_for_text(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE state, wa
 
 LIB3270_EXPORT int lib3270_script_wait_for_text(lib3270_script *script, const char *text) {
 
-	if(!script->iterate) {
+	if(!script->process) {
 		return EINVAL;
 	}
 
@@ -483,4 +526,18 @@ LIB3270_EXPORT int lib3270_script_wait_for_text(lib3270_script *script, const ch
 	);
 
 	return EINPROGRESS;
+}
+
+LIB3270_EXPORT int lib3270_script_add_trigger(lib3270_script *script, const char *trigger) {
+
+	if(!script->triggers.str) {
+		script->triggers.str = lib3270_malloc(sizeof(char *));
+		script->triggers.str[0] = lib3270_strdup(trigger);
+		script->triggers.len = 1;
+	} else {
+		script->triggers.str = lib3270_realloc(script->triggers.str,script->triggers.len*sizeof(char *));
+		script->triggers.str[script->triggers.len++] = lib3270_strdup(trigger);
+	}
+
+	return script->triggers.len;
 }

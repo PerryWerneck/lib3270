@@ -364,7 +364,7 @@ static const LIB3270_ACTION *get_action(const char *name) {
 	return lib3270_action_get_by_name(name);
 }
 
-static int iterate(struct action_script_context *context) {
+static int process(struct action_script_context *context) {
 
 	debug("%s(%p)", __FUNCTION__, context);
 
@@ -471,6 +471,12 @@ static int iterate(struct action_script_context *context) {
 		next(context);
 		return 0; // Run input in next iteration
 
+	} else if (!strcasecmp(action, "dieon")) {
+		
+		lib3270_script_add_trigger((lib3270_script *) context, arg);
+		next(context);
+		return 0;
+		
 	} else if (!strcasecmp(action, "wait")) {
 
 		debug("Running %s('%s')", action, arg);
@@ -561,7 +567,7 @@ LIB3270_INTERNAL lib3270_script *script_action_new(H3270 *hSession, const char *
 	context->parent.hSession = hSession;
 	context->parent.set_text = (int (*)(lib3270_script *, const char *, unsigned int)) set_text;
 	context->parent.start = (int (*)(lib3270_script *)) start;
-	context->parent.iterate = (int (*)(lib3270_script *)) iterate;
+	context->parent.process = (int (*)(lib3270_script *)) process;
 	context->parent.finalize = (int (*)(lib3270_script *)) finalize;
 	context->parent.name = (const char *)(context + 1);
 	strncpy((char *)(context + 1), name, szName);

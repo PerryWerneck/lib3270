@@ -32,7 +32,12 @@ extern "C"
 		void *iterator;
 		void *waiting;
 
-		/// @brief Set script contents.
+		struct {
+			unsigned int len;
+			char **str;
+		} triggers;
+
+		/// @brief Set script text.
 		/// @param script The script handler.
 		/// @param text The script text.
 		/// @param length The length of text.
@@ -45,9 +50,9 @@ extern "C"
 
 		/// @brief Execute one line of the script.
 		/// @return 0 if ok, error code if not.
-		int (*iterate)(struct _lib3270_script *script);
+		int (*process)(struct _lib3270_script *script);
 
-		/// @brief Cancel script (null if the script cant be cancelled)
+		/// @brief Cancel script by user request (null if the script cant be cancelled)
 		/// @return 0 if ok, error code if not.
 		/// @retval EAGAIN Cant cancel now, try again later.
 		int (*cancel)(struct _lib3270_script *script);
@@ -85,6 +90,11 @@ extern "C"
 	/// @retval ENOTAVAIL Cant cancel this script.
 	/// @retval ENOTSUP This script doesnt support cancelling
 	LIB3270_EXPORT int lib3270_script_cancel(lib3270_script *script);
+
+	/// @brief Add string to auto-abend
+	/// @param script the script.
+	/// @param trigger The string who triggers script abend.
+	LIB3270_EXPORT int lib3270_script_add_trigger(lib3270_script *script, const char *trigger);
 
 	LIB3270_EXPORT int lib3270_script_free(lib3270_script *script);
 

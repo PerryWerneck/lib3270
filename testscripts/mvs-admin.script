@@ -17,13 +17,15 @@
 #
 # Simple autostart script for MVS-TK5
 #
-connect() 							# Empty URL to use default host.
-input(tso\n) 						# Input "tso" and send an enter.
-wait(IKJ56700A) 					# Wait for "IKJ56700A" appear on the screen 
-input(HERC03\n) 					# Input User
-wait(CURRENT PASSWORD)				# Wait for next input
-input(PASS4U\n)						# Input password
-wait(Welcome to the TSO system)		# Wait for hello
+dieon(LOGON REJECTED)						# Abend if 'LOGON REJECTED' appears while waiting
+dieon(COMMAND NOT ACCEPTED DURING LOGON)	# Abend if 'logon rejected' appears while waiting
+connect() 								# Empty URL to use default host.
+input(tso\n) 							# Input "tso" and send an enter.
+wait(IKJ56700A) 						# Wait for "IKJ56700A" appear on the screen 
+input(HERC03\n) 						# Input User
+wait(CURRENT PASSWORD)					# Wait for next input
+input(PASS4U\n)							# Input password
+wait(Welcome to the TSO system)			# Wait for hello
 input(\n)
 wait
 input(\n)

@@ -471,12 +471,12 @@ static int process(struct action_script_context *context) {
 		next(context);
 		return 0; // Run input in next iteration
 
-	} else if (!strcasecmp(action, "dieon")) {
+	} else if (!strcasecmp(action, "fail")) {
 		
 		lib3270_script_add_trigger((lib3270_script *) context, arg);
 		next(context);
 		return 0;
-		
+
 	} else if (!strcasecmp(action, "wait")) {
 
 		debug("Running %s('%s')", action, arg);

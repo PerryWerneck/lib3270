@@ -174,6 +174,8 @@ LIB3270_EXPORT int lib3270_script_free(lib3270_script *script) {
 
 	if(script->triggers.str) {
 		for(unsigned int ix = 0; ix < script->triggers.len; ix++) {
+			debug("ix=%d",ix);
+			debug("Cleaning '%s'",script->triggers.str[ix]);
 			lib3270_free(script->triggers.str[ix]);
 		}
 		lib3270_free(script->triggers.str);
@@ -535,7 +537,7 @@ LIB3270_EXPORT int lib3270_script_add_trigger(lib3270_script *script, const char
 		script->triggers.str[0] = lib3270_strdup(trigger);
 		script->triggers.len = 1;
 	} else {
-		script->triggers.str = lib3270_realloc(script->triggers.str,script->triggers.len*sizeof(char *));
+		script->triggers.str = lib3270_realloc(script->triggers.str,(script->triggers.len+1)*sizeof(char *));
 		script->triggers.str[script->triggers.len++] = lib3270_strdup(trigger);
 	}
 

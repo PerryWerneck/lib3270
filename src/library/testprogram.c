@@ -35,6 +35,7 @@
  #include <lib3270/charset.h>
  #include <lib3270/log.h>
  #include <lib3270/trace.h>
+ #include <lib3270/script.h>
 
  #ifdef HAVE_UNISTD_H
 	#include <unistd.h>
@@ -66,11 +67,23 @@
 		}
 	} 
 #else
+	
+	signal(SIGINT,handle_signal);
+	signal(SIGTERM,handle_signal);
+	signal(SIGQUIT,handle_signal);
+	signal(SIGHUP,handle_signal);
+
 	while(enabled) {
 		if(lib3270_mainloop_run(hSession,1) < 0) {
 			break;
 		}
 	}
+
+	signal(SIGINT,SIG_DFL);
+	signal(SIGTERM,SIG_DFL);
+	signal(SIGQUIT,SIG_DFL);
+	signal(SIGHUP,SIG_DFL);
+
 #endif
  }
 
@@ -106,6 +119,24 @@
 
 	}
 
+	unsigned char chr;
+	const char *src;
+
+	// Character 0x41 is Required Space (RSP) corresponds to UTF U+00A0
+	src = "\u00A0";
+	chr = hSession->charset.asc2ebc(hSession->charset.context,&src);
+	if(chr != 0x41) {
+		printf("Character '\u00A0' should be converted to 0x41, was converted to 0x%02x\n",(int) chr);
+	}
+
+	// Character 0x40 is the space character (SP), and is utf U+0020
+	src = "\u0020";
+	chr = hSession->charset.asc2ebc(hSession->charset.context,&src);
+	if(chr != 0x40) {
+		printf("Character '\u0020' should be converted to 0x40, was converted to 0x%02x\n",(int) chr);
+	}
+
+
 	return 0;
 
  }
@@ -114,25 +145,20 @@
 
 	lib3270_session_connect(hSession,60);
 
-#if !defined(_WIN32)
-	signal(SIGINT,handle_signal);
-	signal(SIGTERM,handle_signal);
-	signal(SIGQUIT,handle_signal);
-	signal(SIGHUP,handle_signal);
-#endif // !_WIN32
-
 	run(hSession);
-
-#if !defined(_WIN32)
-	signal(SIGINT,SIG_DFL);
-	signal(SIGTERM,SIG_DFL);
-	signal(SIGQUIT,SIG_DFL);
-	signal(SIGHUP,SIG_DFL);
-#endif // !_WIN32
 
 	lib3270_session_disconnect(hSession);
 
 	return 0;
+ }
+
+ static int test_script(H3270 *hSession) {
+
+	lib3270_session_run_script(hSession,"testscripts/mvs-admin.script");;
+	run(hSession);
+	lib3270_session_disconnect(hSession);
+	return 0;
+
  }
 
  static int test_select(H3270 *hSession) {
@@ -151,7 +177,8 @@
 		{ "pattern", show_pattern},
 		{ "charset", show_charset},
 		{ "connect", test_connect},
-		{ "select", test_select}
+		{ "select", test_select},
+		{ "script", test_script}
 	};
 
 	size_t arg;

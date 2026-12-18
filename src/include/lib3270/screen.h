@@ -142,6 +142,14 @@ LIB3270_EXPORT int lib3270_screen_display_pattern(H3270 *hSession);
 /// @retval EISCONN Session is online
 LIB3270_EXPORT int lib3270_screen_display_charset(H3270 *hSession);
 
+/// @brief Find string inside the screen
+/// @param hSession The TN3270 session.
+/// @param text The text to search.
+/// @return Address of text in the screen, negative value if not found or failed.
+/// @retval -ENOENT String not found.
+/// @retval -ENOTCONN Session is not connected.
+LIB3270_EXPORT int lib3270_screen_find_string(H3270 *hSession, int bstart, int bend, const char *text);
+
 #ifdef __cplusplus
 }
 #endif

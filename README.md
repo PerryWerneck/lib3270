@@ -15,6 +15,7 @@ A session can use an ordinary TN3270 connection or a secure one, and it can spea
 The first column of each table is the name you type.
 
 - [actions.md](docs/actions.md) lists the terminal commands: connect, move the cursor, select text, type, and send keys such as Enter, Clear, and PA1.
+- [scripts.md](docs/scripts.md) explains how to write a script: a text file that connects, waits for words on the screen, and types.
 - [properties.md](docs/properties.md) lists the session properties: the connection, the screen size, the keyboard, and the security of the session.
 
 The library is released under the [GNU LGPL version 3 or later](LICENSE).

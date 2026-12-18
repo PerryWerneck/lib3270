@@ -218,7 +218,6 @@ void ctlr_set_rows_cols(H3270 *session, int mn, int ovc, int ovr) {
 static void set_formatted(H3270 *hSession, int state) {
 	if(state != hSession->formatted) {
 		hSession->formatted = state;
-		lib3270_action_group_notify(hSession, LIB3270_ACTION_GROUP_LOCK_STATE);
 	}
 }
 
@@ -1942,11 +1941,6 @@ int ctlr_dbcs_postprocess(H3270 *hSession) {
 }
 #endif /*]*/
 
-/**
- * @brief Process pending input.
- *
- * @param hSession	Session handle.
- */
 void ps_process(H3270 *hSession) {
 	while(run_ta(hSession));
 
@@ -1964,9 +1958,6 @@ void ps_process(H3270 *hSession) {
 
 }
 
-/*
- * Tell me if there is any data on the screen.
- */
 int ctlr_any_data(H3270 *session) {
 	register int i;
 

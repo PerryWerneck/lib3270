@@ -37,6 +37,7 @@
 #include <private/intl.h>
 #include <private/network.h>
 #include <private/session.h>
+#include <private/trace.h>
 
 #ifdef _WIN32
 	#include <private/win32_poll.h>
@@ -56,8 +57,8 @@
 #include <lib3270/properties.h>
 #include <private/mainloop.h>
 #include <private/screen.h>
-
-/*---[ Implement ]------------------------------------------------------------------------------------------------------------*/
+#include <lib3270/script.h>
+#include <stdlib.h>
 
 LIB3270_EXPORT void lib3270_autoptr_cleanup_H3270(H3270 **ptr) {
 	lib3270_session_free(*ptr);
@@ -73,13 +74,26 @@ LIB3270_EXPORT void lib3270_autoptr_cleanup_H3270(H3270 **ptr) {
 void lib3270_session_free(H3270 *h) {
 	size_t f;
 
+	debug("%s(%p)",__FUNCTION__,h);
+
 	if(!h)
 		return;
+
+	// Is there any active script? If yes, finalize it.
+	if(h->script) {
+		debug("Finalizing %s",h->script->name);
+		lib3270_script_free(h->script);
+	}
 
 	if(h->connection.context) {
 		connection_close(h,-1);
 	}
 
+	if(h->task.context) {
+		h->task.finalize(h,h->task.context);
+		h->task.context = NULL;
+	}
+	
 	if(h->timer.context) {
 		h->timer.finalize(h,h->timer.context);
 		h->timer.context = NULL;
@@ -170,7 +184,7 @@ void lib3270_session_free(H3270 *h) {
 static void nop_void() {
 }
 
-static int default_action(H3270 GNUC_UNUSED(*hSession), const char GNUC_UNUSED(*name)) {
+static int default_action(H3270, const char *, const char *) {
 	return errno = ENOENT;
 }
 
@@ -292,6 +306,22 @@ static void selection_update(H3270 *hSession, int start, int end) {
 	hSession->cbk.screen_changed(hSession,start,end);
 }
 
+static int autologin(H3270 *hSession) {
+	debug("%s",__FUNCTION__);
+
+	if(hSession->cbk.check_policy(hSession,"allow_autologin",1)) {
+		const char *script_name = getenv("LIB3270_AUTOLOGIN_SCRIPT");
+		if(script_name) {
+			trace_event(hSession,"Requesting autologin ('%s')\n",script_name);
+			lib3270_session_run_script(hSession,script_name);
+			return 0;
+		}
+	}
+	
+	return ENODATA;
+
+}
+
 void lib3270_session_reset_callbacks(H3270 *hSession) {
 	
 	// Default calls
@@ -314,6 +344,7 @@ void lib3270_session_reset_callbacks(H3270 *hSession) {
 	hSession->cbk.session_ownership_state	= nop_void;
 	hSession->cbk.typeahead_state			= nop_void;
 	hSession->cbk.session_active_state		= nop_void;
+	hSession->cbk.script_state				= nop_void;
 
 	// Cursor
 	hSession->cbk.cursor_move				= nop_void;
@@ -338,7 +369,7 @@ void lib3270_session_reset_callbacks(H3270 *hSession) {
 	hSession->cbk.update_ssl				= nop_void;
 	hSession->cbk.display					= screen_disp;
 	hSession->cbk.set_width					= nop_void;
-	hSession->cbk.autostart					= nop_void;
+	hSession->cbk.autologin					= autologin;
 	hSession->cbk.set_timer					= nop_void;
 	hSession->cbk.print						= print;
 	hSession->cbk.save						= save;
@@ -377,7 +408,7 @@ static void session_init(H3270 *hSession, const char *model, const char *display
 	hSession->connection.state		= LIB3270_NOT_CONNECTED;
 	hSession->connection.timeout	= 10;
 	hSession->connection.retry		= 0;
-	hSession->oia.status			= LIB3270_MESSAGE_DISCONNECTED;
+	hSession->oia.program_message	= LIB3270_MESSAGE_DISCONNECTED;
 	hSession->kybdlock 				= KL_NOT_CONNECTED;
 	hSession->aid 					= AID_NO;
 	hSession->reply_mode 			= SF_SRM_FIELD;

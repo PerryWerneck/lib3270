@@ -35,10 +35,16 @@
  LIB3270_INTERNAL void trace_ds_nb(const H3270 *hSession, const char *fmt, ...) LIB3270_GNUC_FORMAT(2, 3);
  LIB3270_INTERNAL void trace_dsn(const H3270 *hSession, const char *fmt, ...) LIB3270_GNUC_FORMAT(2, 3);
  LIB3270_INTERNAL int trace_ssl(const H3270 *hSession, const char *fmt, ...) LIB3270_GNUC_FORMAT(2, 3);
+ 
+ ///
+ /// @brief Screen trace function, called when the host clears the screen.
+ ///
+ /// @param session	Session Handle
  LIB3270_INTERNAL void trace_screen(H3270 *hSession);
  LIB3270_INTERNAL void trace_data(const H3270 *hSession, const char *msg, const unsigned char *data, size_t datalen);
  LIB3270_INTERNAL void trace_event(const H3270 *hSession, const char *fmt, ...);
  LIB3270_INTERNAL void trace_network(const H3270 *hSession, const char *fmt, ...);
+ LIB3270_INTERNAL void trace_script(const H3270 *hSession, const char *fmt, ...);
 
  #define trace(hSession, fmt, ... )	trace_event(hSession, fmt "\n", __VA_ARGS__ );
  

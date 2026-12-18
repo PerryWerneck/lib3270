@@ -48,6 +48,8 @@
 #include <lib3270/colors.h>
 #include <lib3270/oia.h>
 #include <private/pointer.h>
+#include <lib3270/script.h>
+#include <lib3270/callbacks.h>
 
 #if defined(_WIN32)
 #include <windows.h>
@@ -511,7 +513,9 @@ void screen_update(H3270 *hSession, int bstart, int bend) {
 		}
 #endif
 
-		hSession->cbk.autostart(hSession);
+		if(!hSession->script && hSession->autologin) {
+			hSession->cbk.autologin(hSession);
+		}
 
 	}
 
@@ -628,16 +632,15 @@ void status_reset(H3270 *session) {
 }
 
 LIB3270_EXPORT LIB3270_MESSAGE lib3270_get_program_message(const H3270 *hSession) {
-	debug("OIA Status=%d",hSession->oia.status);
-	return hSession->oia.status;
+	return hSession->oia.program_message;
 }
 
 LIB3270_EXPORT LIB3270_MESSAGE lib3270_get_lock_status(const H3270 *hSession) {
 	if(hSession->kybdlock)
 		return LIB3270_MESSAGE_KYBDLOCK;
 
-	if(hSession->oia.status)
-		return hSession->oia.status;
+	if(hSession->oia.program_message)
+		return hSession->oia.program_message;
 
 	return LIB3270_MESSAGE_NONE;
 
@@ -656,22 +659,23 @@ LIB3270_EXPORT int lib3270_is_ready(const H3270 *hSession) {
 }
 
 
-void message_changed(H3270 *hSession, LIB3270_MESSAGE id) {
-	if(id == hSession->oia.status || id < 0)
+void message_changed(H3270 *hSession, LIB3270_MESSAGE program_message) {
+
+	if(program_message == hSession->oia.program_message || program_message < 0 || program_message >= LIB3270_MESSAGE_USER)
 		return;
 
 	trace_dsn(
 	    hSession,
-	    "Status changed to %d (%s).\n",
-		(int) id,
+	    "Program message changed to %d (%s).\n",
+		(int) program_message,
 	    lib3270_get_program_message_as_string(hSession)
 	);
 
-	hSession->oia.status = id;
+	hSession->oia.program_message = program_message;
 	hSession->cbk.program_message(
 		hSession, 
-		id, 
-		hSession->charset.program_message(id)
+		program_message, 
+		hSession->charset.program_message(program_message)
 	);
 
 }

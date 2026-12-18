@@ -66,6 +66,10 @@
 	LIB3270_LINKED_LIST
  };
 
+ struct _lib3270_task_context {
+	LIB3270_LINKED_LIST
+ };
+
  struct _lib3270_event_context {
 	int efd;
 	uint64_t increment;
@@ -86,6 +90,11 @@
 	LIB3270_IO_FLAG	  flag;
 	void (*call)(H3270 *, int, LIB3270_IO_FLAG, void *);
  } input_t;
+
+ typedef struct _task_t {
+	LIB3270_LINKED_LIST_HEAD
+	void(*call)(H3270 *, void *);
+ } task_t;
 
  static void * timer_add(H3270 *session, unsigned long interval_ms, int (*proc)(H3270 *session, void *userdata), void *userdata) {
 
@@ -232,9 +241,9 @@
 		mutex_lock(hSession);
 
 		unsigned long poll_timeout = 0;
-		// Compute pool timeout
-		if (block) {
+		if (block && !hSession->task.context->first) {
 
+			// Will block, compute pool timeout
 			if (hSession->timer.context->first) {
 				(void) gettimeofday(&now, (void *)NULL);
 				twait.tv_sec = ((timeout_t *) hSession->timer.context->first)->tv.tv_sec - now.tv_sec;
@@ -267,8 +276,8 @@
 
 			// Load events
 			if(evfd.fd > 0) {
-				// Add eventfd
 				inputs[sockets] = &evfd;
+				evfd.enabled = 1;
 				setup_poll(&fds[sockets],inputs[sockets]);
 				sockets++;
 			}
@@ -277,15 +286,17 @@
 			while(ip) {
 
 				if(ip->fd == -1) {
-					// Remove
-					ip = (input_t *) lib3270_linked_list_delete_node((lib3270_linked_list *) hSession->poll.context,ip);
-					hSession->poll.context->count--;
-					if(!ip) {
-						break;
-					}
-				}
 
-				if(ip->enabled) {
+					// Remove
+
+					ip = (input_t *) lib3270_linked_list_delete_node(
+						(lib3270_linked_list *) hSession->poll.context,ip
+					);
+					hSession->poll.context->count--;
+
+				} else if(ip->enabled) {
+
+					// Add to list ...
 					inputs[sockets] = ip;
 					setup_poll(&fds[sockets],inputs[sockets]);
 					sockets++;
@@ -293,9 +304,16 @@
 						debug("%s: Overflow in the socket list",__FUNCTION__);
 						abort();
 					}
+
+					// ... and get the next
+					ip = (input_t *) ip->next;
+
+				} else {
+
+					ip = (input_t *) ip->next;
+
 				}
 
-				ip = (input_t *) ip->next;
 			}
 
 		}
@@ -305,8 +323,24 @@
 		// Wait
 		int nSocks = poll(fds, sockets, poll_timeout);
 
+		debug("%s: nsocks=%d",__FUNCTION__,nSocks);
+
 		// Process socks.
-		if(nSocks > 0) {
+		if(nSocks == 0) {
+
+			// Timeout on poll, run idle tasks
+			if(hSession->task.context->first) {
+				task_t *task = (task_t *) hSession->task.context->first;
+				while(task) {
+					task_t *next = (task_t *) task->next;
+					task->call(hSession,task->userdata);
+					task = next;
+				}		
+			}
+
+		} else if(nSocks > 0) {
+
+			// Have sockets, process then
 			size_t sock;
 			for(sock = 0; sock < sockets && nSocks; sock++) {
 
@@ -346,6 +380,8 @@
 			}
 
 		} else if(nSocks < 0) {
+
+			// Poll error.
 			block = 0;
 			processed_any = -1;
 		}
@@ -436,7 +472,7 @@
 	lib3270_free(context);
  }
 
- static int	wakeup(H3270 *session,LIB3270_EVENT_CONTEXT *context) {
+ static int	wakeup(H3270 *,LIB3270_EVENT_CONTEXT *context) {
 	if(context->efd < 0) {
 		debug("%s: Wakeup mainloop is not available",__FUNCTION__);
 		return ENAVAIL;
@@ -446,7 +482,7 @@
 		debug("%s: Wakeup mainloop",__FUNCTION__);
 		return 0;
 	}
-	debug("%s: Error '%s' waking up main loop",__FUNCTION__,strerror(errno));
+	debug("%s: Error '%s' waking up main loop (efd=%d)",__FUNCTION__,strerror(errno),context->efd);
 	return errno;
  }
 
@@ -458,6 +494,41 @@
 	pthread_mutex_unlock(&context->guard);
  }
 
+ static void * task_add(H3270 *hSession, void (*call)(H3270 *session, void *userdata), void *userdata) {
+	mutex_lock(hSession);
+	task_t *task = (task_t *) lib3270_linked_list_append_node(
+									(lib3270_linked_list *) hSession->task.context,
+									sizeof(task_t), 
+									userdata
+								);
+
+	task->call = call;
+	mutex_unlock(hSession);
+
+	hSession->event.wakeup(hSession,hSession->event.context);
+	debug("%s: Added task %p",__FUNCTION__,task);
+	
+	return task;
+ }
+
+ static void task_remove(H3270 *hSession, task_t *task) {
+	if(task) {
+		lib3270_linked_list_delete_node(
+			(lib3270_linked_list *) hSession->task.context,
+			task
+		);
+		hSession->event.wakeup(hSession,hSession->event.context);
+	}
+}
+
+ static void task_finalize(H3270 *, LIB3270_TASK_CONTEXT * context) {
+	struct lib3270_linked_list_node *node = context->first;
+	while(node) {
+		node = lib3270_linked_list_delete_node((lib3270_linked_list *) context,node);
+	}
+	lib3270_free(context);
+ }
+
  /// @brief Set default mainloop implementation.
  LIB3270_INTERNAL void setup_default_mainloop(H3270 *hSession) {
 
@@ -467,6 +538,7 @@
 	pthread_mutex_init(&hSession->event.context->guard,NULL);
 
 	hSession->event.context->efd = eventfd(0, EFD_NONBLOCK);
+	debug("-------- efd=%d context=%p",hSession->event.context->efd,hSession->event.context);
 	hSession->event.context->increment = 0;
 	hSession->event.dispatcher = dispatcher;
 	hSession->event.lock = lock;
@@ -474,17 +546,22 @@
 	hSession->event.wakeup = wakeup;
 	hSession->event.finalize = finalize;
 
+	hSession->timer.context = lib3270_new(struct _lib3270_timer_context);
  	hSession->timer.add = timer_add;
  	hSession->timer.remove = timer_remove;
-	hSession->timer.context = lib3270_new(struct _lib3270_timer_context);
 	hSession->timer.finalize = timer_finalize;
 	memset(hSession->timer.context,0,sizeof(struct _lib3270_timer_context));
 
+	hSession->poll.context = lib3270_new(struct _lib3270_poll_context);
  	hSession->poll.add = poll_add;
  	hSession->poll.remove = (void *) poll_remove;
-	hSession->poll.context = lib3270_new(struct _lib3270_poll_context);
 	hSession->poll.finalize = poll_finalize;
 	memset(hSession->poll.context,0,sizeof(struct _lib3270_poll_context));
+
+	hSession->task.context = lib3270_new(struct _lib3270_task_context);
+ 	hSession->task.add = task_add;
+ 	hSession->task.remove = (void *) task_remove;
+	hSession->task.finalize = task_finalize;
 
  	hSession->mainloop.run = run;
 	hSession->mainloop.post = post;

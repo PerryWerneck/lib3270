@@ -123,7 +123,7 @@ LIB3270_INTERNAL void kybdlock_set(H3270 *session, LIB3270_KEYBOARD_LOCK_STATE b
 /// @param bits Lock bits to clear.
 LIB3270_INTERNAL void kybdlock_clear(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE bits);
 
-LIB3270_INTERNAL void kybdlock_notify(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE bits);
+LIB3270_INTERNAL void kybdlock_changed(H3270 *hSession);
 
 #ifdef __cplusplus
 }

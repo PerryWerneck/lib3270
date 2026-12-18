@@ -261,6 +261,10 @@ if c.compiles('#include <malloc.h>', name : 'malloc.h')
   app_conf.set('HAVE_MALLOC_H', 1)
 endif
 
+if c.has_function('mmap', prefix: '#include <sys/mman.h>')
+  app_conf.set('HAVE_MMAP', 1)
+endif
+
 #
 # Sources
 #
@@ -278,6 +282,8 @@ lib_src += [
   'src/library/charset/iso-8859-1.c',
   'src/library/charset/utf-8.c',
   'src/library/connect.c',
+  'src/library/script.c',
+  'src/library/script_action.c',
   'src/library/ctlr.c',
   'src/library/cursor.c',
   'src/library/colors.c',

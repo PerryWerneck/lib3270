@@ -34,6 +34,7 @@
  #include <sys/time.h>
  #include <lib3270/callbacks.h>
  #include <lib3270/host.h>
+ #include <lib3270/script.h>
 
  #include <private/linkedlist.h>
  #include <private/toggle.h>
@@ -52,6 +53,7 @@
 
  typedef struct _lib3270_timer_context LIB3270_TIMER_CONTEXT;
  typedef struct _lib3270_poll_context LIB3270_POLL_CONTEXT;
+ typedef struct _lib3270_task_context LIB3270_TASK_CONTEXT;
  typedef struct _lib3270_event_context LIB3270_EVENT_CONTEXT;
  typedef struct _lib3270_remap_char LIB3270_REMAP_CHAR;
  typedef struct _lib3270_trace_context lib3270_trace_context;
@@ -98,6 +100,14 @@
 		void	(*finalize)(H3270 *session, LIB3270_TIMER_CONTEXT * context);
 		LIB3270_TIMER_CONTEXT * context;
 	} timer;
+
+	/// @brief Extra tasks.
+	struct {
+		void *	(*add)(H3270 *session, void (*proc)(H3270 *session, void *userdata), void *userdata);
+		void	(*remove)(H3270 *session, void *task);
+		void	(*finalize)(H3270 *session, LIB3270_TASK_CONTEXT * context);
+		LIB3270_TASK_CONTEXT *context;
+	} task;
 
 	/// @brief Network I/O handlers.
 #ifdef _WIN32
@@ -196,6 +206,7 @@
 	unsigned int			  cut_xfer_in_progress		: 1;
 	unsigned int			  formatted					: 1;	///< @brief Formatted screen flag
 	unsigned int			  starting					: 1;	///< @brief Is starting (no first screen)?
+	unsigned int			  autologin					: 1;	///< @brief Is the autologin script enabled?
 
 	struct lib3270_toggle toggle[LIB3270_TOGGLE_COUNT];
 
@@ -215,11 +226,12 @@
 		char *buffer;
 	} remap;
 
-	lib3270_charset	  charset;
+	lib3270_charset			  charset;
+	lib3270_script 	 		* script;
 
 	struct {
-		LIB3270_MESSAGE		  status;
-		// unsigned char		  flag[LIB3270_OIA_STATUS_COUNT];
+		/// @brief 3270 OIA program message.
+		LIB3270_MESSAGE		  program_message;
 	} oia;
 
 	// Misc

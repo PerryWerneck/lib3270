@@ -89,7 +89,7 @@ extern "C"
 	/// and begins the connection attempt, allowing other operations to proceed
 	/// concurrently.
 	/// @param hSession	Session handle.
-	/// @param seconds		Seconds to wait for connection.
+	/// @param seconds		Seconds to wait for connection (-1 for default).
 	/// @return 0 for success, non zero if fails (sets errno).
 	/// @retval ENODATA	The host URL is empty.
 	/// @retval EINVAL		The host URL is invalid.
@@ -100,10 +100,15 @@ extern "C"
 
 	/// @brief Connect by URL
 	/// @param hSession	Session handle.
-	/// @param url		Host URL
-	/// @param seconds	Seconds to wait for connection.
+	/// @param url		Host URL (NULL for default)
+	/// @param seconds	Seconds to wait for connection (-1 for default)
 	/// @see lib3270_connect
 	/// @return 0 for success, non zero if fails (sets errno).
+	/// @retval ENODATA	The host URL is empty.
+	/// @retval EINVAL		The host URL is invalid.
+	/// @retval EBUSY		Connection already in progress.
+	/// @retval EISCONN	Session is connected.
+	/// @retval -1			Unexpected error.
 	LIB3270_EXPORT int lib3270_session_connect_url(H3270 *hSession, const char *url, int seconds);
 
 	/// @brief Disconnect from host.

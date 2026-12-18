@@ -251,7 +251,7 @@ int connection_close(H3270 *hSession, int failed) {
 
 			notify_new_state(hSession,LIB3270_STATE_CONNECT, False);
 			message_changed(hSession,LIB3270_MESSAGE_DISCONNECTED);
-			kybdlock_notify(hSession,hSession->kybdlock);
+			kybdlock_changed(hSession);
 
 			hSession->cbk.update_connect(hSession,0);
 		}
@@ -298,7 +298,7 @@ int set_cstate(H3270 *hSession, LIB3270_CSTATE cstate) {
 	case LIB3270_NOT_CONNECTED:
 		hSession->cbk.control_unit_state(
 			hSession,
-			1, 
+			0, 
 			hSession->charset.symbols[LIB3270_SYMBOL_BLANK]
 		);
 		hSession->cbk.session_ownership_state(
@@ -321,6 +321,11 @@ int set_cstate(H3270 *hSession, LIB3270_CSTATE cstate) {
 
 	case LIB3270_CONNECTING:
 	case LIB3270_PENDING:
+		hSession->cbk.session_ownership_state(
+			hSession,
+			hSession->connection.state, 
+			hSession->charset.symbols[LIB3270_SYMBOL_BLANK]
+		);
 		break;
 
 	case LIB3270_CONNECTED_INITIAL:
@@ -409,9 +414,7 @@ int set_cstate(H3270 *hSession, LIB3270_CSTATE cstate) {
 
 }
 
-/**
- * @brief The host has entered 3270 or ANSI mode, or switched between them.
- */
+/// @brief The host has entered 3270 or ANSI mode, or switched between them.
 void host_in3270(H3270 *hSession, LIB3270_CSTATE new_cstate) {
 	Boolean now3270 = (new_cstate == LIB3270_CONNECTED_3270 ||
 	                   new_cstate == LIB3270_CONNECTED_SSCP ||
@@ -424,9 +427,7 @@ void host_in3270(H3270 *hSession, LIB3270_CSTATE new_cstate) {
 
 void set_connected_initial(H3270 *hSession) {
 	set_cstate(hSession,LIB3270_CONNECTED_INITIAL);
-
-	hSession->starting	= 1;	// Enable autostart
-
+	hSession->starting	= 1;
 	notify_new_state(hSession, LIB3270_STATE_CONNECT, True);
 	hSession->cbk.update_connect(hSession,1);
 }
@@ -533,10 +534,6 @@ LIB3270_EXPORT int lib3270_host_set_url(H3270 *hSession, const char *url) {
 
 	return 0;
 }
-
-// LIB3270_EXPORT int lib3270_has_active_script(const H3270 *h) {
-// 	return (h->oia.flag[LIB3270_OIA_SCRIPT] != 0);
-// }
 
 // LIB3270_EXPORT int lib3270_get_typeahead(const H3270 *h) {
 // 	return (h->oia.flag[LIB3270_OIA_TYPEAHEAD] != 0);

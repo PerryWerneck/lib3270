@@ -357,7 +357,7 @@ static void wait_for_kybd_unlock(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE st
 	}
 
 	if(lib3270_is_ready(context->script->hSession)) {
-		lib3270_script_resume((lib3270_script *) context);
+		lib3270_script_resume(context->script);
 	}
 
 }
@@ -445,6 +445,11 @@ static void wait_for_text(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE state, wa
 
 		lib3270_popup_async(context->script->hSession, &popup);
 		lib3270_script_free(context->script);
+		
+	} else {
+
+		lib3270_script_resume(context->script);
+
 	}
 
 }

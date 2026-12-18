@@ -367,7 +367,8 @@ LIB3270_EXPORT int lib3270_screen_find_string(H3270 *hSession, int bstart, int b
 	unsigned char ebc[strlen(text)];
 	size_t length = 0;
 	while(*text) {
-		ebc[length++] = hSession->charset.asc2ebc(hSession->charset.context,&text);	
+		unsigned char chr = hSession->charset.asc2ebc(hSession->charset.context,&text);	
+		ebc[length++] = (chr == 0x41 ? 0x40 : chr);	
 	}
 
 	// Scan buffer

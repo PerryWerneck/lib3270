@@ -119,6 +119,24 @@
 
 	}
 
+	unsigned char chr;
+	const char *src;
+
+	// Character 0x41 is Required Space (RSP) corresponds to UTF U+00A0
+	src = "\u00A0";
+	chr = hSession->charset.asc2ebc(hSession->charset.context,&src);
+	if(chr != 0x41) {
+		printf("Character '\u00A0' should be converted to 0x41, was converted to 0x%02x\n",(int) chr);
+	}
+
+	// Character 0x40 is the space character (SP), and is utf U+0020
+	src = "\u0020";
+	chr = hSession->charset.asc2ebc(hSession->charset.context,&src);
+	if(chr != 0x40) {
+		printf("Character '\u0020' should be converted to 0x40, was converted to 0x%02x\n",(int) chr);
+	}
+
+
 	return 0;
 
  }

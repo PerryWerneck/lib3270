@@ -344,14 +344,23 @@ static void lock_changed(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE state, str
 
 static void check_screen_contents(H3270 *, LIB3270_KEYBOARD_LOCK_STATE, struct action_script_context *context) {
 
+#ifdef DEBUG
+	{
+		lib3270_autoptr(char) text = lib3270_get_string_at_address(context->parent.hSession, 0, -1, "\n");
+		debug("Searching '%s' on:\n%s\n", context->arg, text);
+	}
+#endif
+
 	int rc = lib3270_screen_find_string(context->parent.hSession, -1, -1, context->arg);
 	debug("%s: rc=%d -----------------------------------",__FUNCTION__,rc)
 
 	if(rc == -ENOENT) {
+		debug("%s: Not found",__FUNCTION__);
 		return;
 
 	} else if(rc < 0) {
 
+		debug("%s: %s",__FUNCTION__,strerror(-rc));
 		lib3270_autoptr(char) msg = lib3270_strdup_printf(
 			_("The result from the operation was '%s' (rc=%d)"),
 			strerror(-rc),

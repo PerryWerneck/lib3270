@@ -43,7 +43,7 @@ static const unsigned char to_ebc(const LIB3270_CHARSET_CONTEXT *context, const 
 	// First check single byte chars
 	{
 		static const char utf2ebc[] = {
-			0x41, 0x5a, 0x7f, 0x7b, 0x5b, 0x6c, 0x50, 0x7d,	// 20
+			0x40, 0x5a, 0x7f, 0x7b, 0x5b, 0x6c, 0x50, 0x7d,	// 20
 			0x4d, 0x5d, 0x5c, 0x4e, 0x6b, 0x60, 0x4b, 0x61,	// 28
 			0xf0, 0xf1, 0xf2, 0xf3, 0xf4, 0xf5, 0xf6, 0xf7,	// 30
 			0xf8, 0xf9, 0x7a, 0x5e, 0x4c, 0x7e, 0x6e, 0x6f,	// 38
@@ -64,16 +64,12 @@ static const unsigned char to_ebc(const LIB3270_CHARSET_CONTEXT *context, const 
 		}
 	}
 
-	// {
-	// 	const char *ptr = *asc;
-	// 	debug("'%s' %d %02x",ptr,strlen(ptr),(unsigned char) ptr[0]);
-	// }
-
 	// Check double byte chars
 	static const struct {
 		unsigned char ebc;
 		const char *utf;
 	} dbchars[] = {
+		{ 0x41, "\u00A0" },	// (No-Break Space) 
 		{ 0x42, "â" },
 		{ 0x43, "ä" },
 		{ 0x44, "à" },

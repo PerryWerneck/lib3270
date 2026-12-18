@@ -28,6 +28,7 @@
 #include <lib3270/defs.h>
 #include <lib3270/script.h>
 #include <lib3270/memory.h>
+#include <lib3270/input.h>
 #include <errno.h>
 #include <private/intl.h>
 #include <private/session.h>
@@ -47,6 +48,11 @@
 #ifdef HAVE_MMAP
 #include <sys/mman.h>
 #endif // HAVE_MMAP
+
+typedef struct _wait_context {
+	lib3270_script *script;
+	void *listener;
+} wait_context;
 
 LIB3270_EXPORT lib3270_script * lib3270_script_new(H3270 *hSession, const char *filename) {
 
@@ -127,7 +133,7 @@ LIB3270_EXPORT lib3270_script * lib3270_script_new(H3270 *hSession, const char *
 				.name = "script-failed",
 				.type = LIB3270_NOTIFY_ERROR,
 				.title = _("Error loading script"),
-				.summary = _("Unable to load script file"),
+				.summary = _("Unable to map script file"),
 				.body = strerror(rc),
 				.label = _("OK")};
 			lib3270_popup_async(hSession, &popup);
@@ -164,7 +170,19 @@ LIB3270_EXPORT int lib3270_script_free(lib3270_script *script) {
 
 	H3270 *hSession = script->hSession;
 
-	debug("%s: Finalizing %s",__FUNCTION__,script->filename);
+	debug("%s: Finalizing %s",__FUNCTION__,script->name);
+
+	if(script->waiting) {
+		wait_context *wait = (wait_context *) script->waiting;
+		if(wait->listener) {
+			lib3270_unregister_lock_change(
+				script->hSession,
+				wait->listener
+			);
+		}
+		lib3270_free(wait);
+		script->waiting = NULL;
+	}
 
 	if(script->iterator) {
 		debug("Removing iterator %p",script->iterator);
@@ -181,7 +199,7 @@ LIB3270_EXPORT int lib3270_script_free(lib3270_script *script) {
 		hSession->script = NULL;
 	}
 
-	trace_script(hSession,"Finalizing %s\n",script->filename);
+	trace_script(hSession,"Finalizing %s\n",script->name);
 
 	int rc = script->finalize(script);
 
@@ -193,7 +211,7 @@ static void iterate(H3270 *hSession, lib3270_script *script) {
 	debug("%s(%p)",__FUNCTION__,script);
 	int rc = script->iterate(script);
 	if(rc) {
-		trace_script(hSession,"Script %s failed with rc=%d\n",script->filename,rc);
+		trace_script(hSession,"Script %s failed with rc=%d\n",script->name,rc);
 		lib3270_script_free(script);	
 	}
 
@@ -204,7 +222,7 @@ LIB3270_EXPORT int lib3270_script_pause(lib3270_script *script) {
 		return EINVAL;
 	}
 
-	trace_script(script->hSession,"Pausing %s\n",script->filename);
+	trace_script(script->hSession,"Pausing %s\n",script->name);
 	script->hSession->task.remove(script->hSession,script->iterator);
 	script->iterator = NULL;
 
@@ -228,13 +246,25 @@ LIB3270_EXPORT int lib3270_script_resume(lib3270_script *script) {
 		return errno = EBUSY;
 	}
 
-	trace_script(script->hSession,"Resuming %s\n",script->filename);
+	trace_script(script->hSession,"Resuming %s\n",script->name);
 	if(script->hSession->script == script) {
 		script->hSession->cbk.script_state(
 			script->hSession,
 			1,
 			script->hSession->charset.symbols[LIB3270_SYMBOL_SCRIPT_RUNNING]
 		);
+	}
+
+	if(script->waiting) {
+		wait_context *wait = (wait_context *) script->waiting;
+		if(wait->listener) {
+			lib3270_unregister_lock_change(
+				script->hSession,
+				wait->listener
+			);
+		}
+		lib3270_free(wait);
+		script->waiting = NULL;
 	}
 
 	script->iterator = script->hSession->task.add(
@@ -251,7 +281,7 @@ LIB3270_EXPORT int lib3270_script_run(lib3270_script *script) {
 	trace_script(
 		script->hSession,
 		"Initializing %s\n",
-		script->filename
+		script->name
 	);
 
 	int rc;
@@ -274,7 +304,7 @@ LIB3270_EXPORT int lib3270_script_run(lib3270_script *script) {
 			script->hSession,
 			"script",
 			"Unable to start %s (rc=%d)",
-			script->filename,
+			script->name,
 			rc
 		);
 		return rc;
@@ -306,3 +336,146 @@ LIB3270_EXPORT int lib3270_session_run_script(H3270 *hSession, const char *filen
 
 }
 
+static void wait_for_kybd_unlock(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE state, wait_context *context) {
+
+	if (state == LIB3270_KL_NOT_CONNECTED) {
+		trace_script(
+			context->script->hSession,
+			"Disconnected while waiting keyboard unlock\n"
+		);
+
+		LIB3270_POPUP popup = {
+			.name = "script-disconnected",
+			.type = LIB3270_NOTIFY_ERROR,
+			.title = _("Disconnected from host"),
+			.summary = _("Connection lost while waiting for unlock"),
+			.label = _("OK")
+		};
+		lib3270_popup_async(context->script->hSession, &popup);
+		lib3270_script_free(context->script);
+		return;
+	}
+
+	if(lib3270_is_ready(context->script->hSession)) {
+		lib3270_script_resume((lib3270_script *) context);
+	}
+
+}
+
+LIB3270_EXPORT int lib3270_script_wait_for_kybd_unlock(lib3270_script *script) {
+
+	if(!script->iterate) {
+		return EINVAL;
+	}
+
+	if(lib3270_is_ready(script->hSession)) {
+		return 0;
+	}
+
+	if(script->waiting) {
+		return EBUSY;
+	}
+
+	lib3270_script_pause(script);
+
+	wait_context *context = lib3270_new(wait_context);
+	context->script = script;
+	script->waiting = context;
+
+	context->listener = lib3270_register_lock_change(
+		context->script->hSession,
+		(void (*)(H3270 *, LIB3270_KEYBOARD_LOCK_STATE, void *)) wait_for_kybd_unlock,
+		context
+	);
+
+	return EINPROGRESS;
+}
+
+static void wait_for_text(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE state, wait_context *context) {
+
+	if (state == LIB3270_KL_NOT_CONNECTED) {
+		trace_script(
+			context->script->hSession,
+			"Disconnected while waiting for '%s'\n",
+			(const char *) (context+1)
+		);
+
+		LIB3270_POPUP popup = {
+			.name = "script-disconnected",
+			.type = LIB3270_NOTIFY_ERROR,
+			.title = _("Disconnected from host"),
+			.summary = _("Connection lost while waiting"),
+			.label = _("OK")
+		};
+		lib3270_popup_async(context->script->hSession, &popup);
+		lib3270_script_free(context->script);
+		return;
+	}
+
+#ifdef DEBUG
+	{
+		lib3270_autoptr(char) text = lib3270_get_string_at_address(context->script->hSession, 0, -1, "\n");
+		debug("Searching '%s' on:\n%s\n", (const char *)(context+1), text);
+	}
+#endif
+
+	int rc = lib3270_screen_find_string(context->script->hSession,-1,-1,(const char *)(context+1));
+
+	if(rc == -ENOENT) {
+
+		debug("%s: Not found",__FUNCTION__);
+		return;
+
+	} else if(rc < 0) {
+
+		debug("%s: %s",__FUNCTION__,strerror(-rc));
+		lib3270_autoptr(char) msg = lib3270_strdup_printf(
+			_("The result from the operation was '%s' (rc=%d)"),
+			strerror(-rc),
+			-rc);
+
+		LIB3270_POPUP popup = {
+			.name = "script-failed",
+			.type = LIB3270_NOTIFY_ERROR,
+			.title = _("Script failed"),
+			.summary = _("Unable to search on screen contents"),
+			.body = msg,
+			.label = _("OK")
+		};
+
+		lib3270_popup_async(context->script->hSession, &popup);
+		lib3270_script_free(context->script);
+	}
+
+}
+
+LIB3270_EXPORT int lib3270_script_wait_for_text(lib3270_script *script, const char *text) {
+
+	if(!script->iterate) {
+		return EINVAL;
+	}
+
+	if(lib3270_screen_find_string(script->hSession,-1,-1,text)) {
+		return 0;
+	}
+
+	if(script->waiting) {
+		return EBUSY;
+	}
+
+	lib3270_script_pause(script);
+
+	size_t szText = strlen(text);
+	wait_context *context = lib3270_malloc(sizeof(wait_context)+szText+2);
+	context->script = script;
+	strncpy((char *)(context+1),text,szText+1);
+	script->waiting = context;
+
+	context->listener = lib3270_register_lock_change(
+		context->script->hSession,
+		(void (*)(H3270 *, LIB3270_KEYBOARD_LOCK_STATE, void *)) wait_for_text,
+		context
+	);
+
+	return EINPROGRESS;
+}

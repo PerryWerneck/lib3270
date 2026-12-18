@@ -81,7 +81,7 @@ void lib3270_session_free(H3270 *h) {
 
 	// Is there any active script? If yes, finalize it.
 	if(h->script) {
-		debug("Finalizing %s",h->script->filename);
+		debug("Finalizing %s",h->script->name);
 		lib3270_script_free(h->script);
 	}
 

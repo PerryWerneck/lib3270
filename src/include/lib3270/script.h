@@ -28,8 +28,9 @@ extern "C"
 	typedef struct _lib3270_script {
 
 		H3270 *hSession;
-		const char *filename;
+		const char *name;
 		void *iterator;
+		void *waiting;
 
 		/// @brief Set script contents.
 		/// @param script The script handler.
@@ -64,6 +65,18 @@ extern "C"
 
 	/// @brief Resume script, restart calls to 'iterate'
 	LIB3270_EXPORT int lib3270_script_resume(lib3270_script *script);
+
+	/// @brief Pause script until the screen is ready for inputs.
+	/// @return status code.
+	/// @retval 0 The screen is already ready.
+	/// @retval EINPROGRESS Script was paused, waiting.
+	LIB3270_EXPORT int lib3270_script_wait_for_kybd_unlock(lib3270_script *script);
+
+	/// @brief Pause script until the screen has text.
+	/// @return status code.
+	/// @retval 0 The screen already has the text.
+	/// @retval EINPROGRESS Script was paused, waiting for text
+	LIB3270_EXPORT int lib3270_script_wait_for_text(lib3270_script *script, const char *text);
 
 	/// @brief Cancel script.
 	/// @param script the script to cancel.

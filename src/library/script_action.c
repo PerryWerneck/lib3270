@@ -154,7 +154,7 @@ static int set_text(struct action_script_context *context, const char *text, uns
 
 static int finalize(struct action_script_context *context) {
 
-	debug("%s: Finalizing %s", __FUNCTION__, context->parent.filename);
+	debug("%s: Finalizing %s", __FUNCTION__, context->parent.name);
 
 	if (context->arg) {
 		lib3270_free(context->arg);
@@ -188,7 +188,7 @@ static int finalize(struct action_script_context *context) {
 		lib3270_free(context->text);
 	}
 
-	debug("-----    Releasing script %p %s", context, context->parent.filename);
+	debug("-----    Releasing script %p %s", context, context->parent.name);
 
 	lib3270_free(context);
 	return 0;
@@ -235,67 +235,16 @@ static void action_group_state_changed(H3270 *, struct action_script_context *co
 #endif // DEBUG
 }
 
-static void lock_changed(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE state, struct action_script_context *context)
-{
+static void lock_changed(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE state, struct action_script_context *context) {
 
 	debug("%s ----------------------------------------------------", __FUNCTION__);
-	if (context->listener.action_group && state == LIB3270_KL_NOT_CONNECTED)
-	{
+	if (context->listener.action_group && state == LIB3270_KL_NOT_CONNECTED) {
 		trace_script(
 			context->parent.hSession,
 			"Disconnected while waiting for '%s'\n",
 			context->pending->name);
 		lib3270_script_free((lib3270_script *)context);
 	}
-}
-
-static void check_screen_contents(H3270 *, LIB3270_KEYBOARD_LOCK_STATE, struct action_script_context *context) {
-
-#ifdef DEBUG
-	{
-		lib3270_autoptr(char) text = lib3270_get_string_at_address(context->parent.hSession, 0, -1, "\n");
-		debug("Searching '%s' on:\n%s\n", context->arg, text);
-	}
-#endif
-
-	int rc = lib3270_screen_find_string(context->parent.hSession, -1, -1, context->arg);
-	debug("%s: rc=%d -----------------------------------",__FUNCTION__,rc)
-
-	if(rc == -ENOENT) {
-		debug("%s: Not found",__FUNCTION__);
-		return;
-
-	} else if(rc < 0) {
-
-		debug("%s: %s",__FUNCTION__,strerror(-rc));
-		lib3270_autoptr(char) msg = lib3270_strdup_printf(
-			_("The result from the operation was '%s' (rc=%d)"),
-			strerror(-rc),
-			-rc);
-
-		LIB3270_POPUP popup = {
-			.name = "script-failed",
-			.type = LIB3270_NOTIFY_ERROR,
-			.title = _("Script failed"),
-			.summary = _("Unable to search on screen contents"),
-			.body = msg,
-			.label = _("OK")};
-		lib3270_popup_async(context->parent.hSession, &popup);
-		lib3270_script_free((lib3270_script *)context);
-	}
-
-	// Found
-	debug("%s: Found '%s'",__FUNCTION__,context->arg);
-	lib3270_free(context->arg);
-	context->arg = NULL;
-
-	lib3270_unregister_lock_change(
-		context->parent.hSession,
-		context->listener.lock
-	);
-
-	lib3270_script_resume((lib3270_script *) context);
-
 }
 
 static int action_connect(H3270 *hSession, const char *url) {
@@ -525,43 +474,19 @@ static int iterate(struct action_script_context *context) {
 	} else if (!strcasecmp(action, "wait")) {
 
 		debug("Running %s('%s')", action, arg);
+		int rc;
 
-		int rc = lib3270_screen_find_string(context->parent.hSession, -1, -1, arg);
-		if (rc == -ENOENT) {
-
-			// Not found, skip line...
-			next(context);
-
-			// .. pause script ...
-			lib3270_script_pause((lib3270_script *) context);
-
-			// ... and register listener
-			context->arg = lib3270_strdup(arg);
-			context->listener.lock = lib3270_register_lock_change(
-				context->parent.hSession,
-				(void (*)(H3270 *, LIB3270_KEYBOARD_LOCK_STATE, void *)) check_screen_contents,
-				context);
-
-			return 0;
-		} else if (rc < 0) {
-
-			lib3270_autoptr(char) msg = lib3270_strdup_printf(
-				_("The result from the operation was '%s' (rc=%d)"),
-				strerror(-rc),
-				-rc);
-
-			LIB3270_POPUP popup = {
-				.name = "script-failed",
-				.type = LIB3270_NOTIFY_ERROR,
-				.title = _("Script failed"),
-				.summary = _("Unable to search on screen contents"),
-				.body = msg,
-				.label = _("OK")};
-			lib3270_popup_async(context->parent.hSession, &popup);
-			return -rc;
-
+		if(arg && *arg) {
+			rc = lib3270_script_wait_for_text((lib3270_script *) context,arg);
+		} else {
+			rc = lib3270_script_wait_for_kybd_unlock((lib3270_script *) context);
 		}
 
+		if(rc && rc != EINPROGRESS) {
+			return rc;
+		}
+
+		next(context);
 		return 0;
 	}
 
@@ -638,7 +563,7 @@ LIB3270_INTERNAL lib3270_script *script_action_new(H3270 *hSession, const char *
 	context->parent.start = (int (*)(lib3270_script *)) start;
 	context->parent.iterate = (int (*)(lib3270_script *)) iterate;
 	context->parent.finalize = (int (*)(lib3270_script *)) finalize;
-	context->parent.filename = (const char *)(context + 1);
+	context->parent.name = (const char *)(context + 1);
 	strncpy((char *)(context + 1), name, szName);
 
 	debug("-----    Creating script %p %s", context, name);

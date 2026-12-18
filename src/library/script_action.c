@@ -57,7 +57,7 @@ struct action_script_context
 	int fd;
 	char *text;
 	char *txtptr;
-	const char *arg;
+	char *arg;
 
 	struct
 	{
@@ -369,6 +369,7 @@ static void check_screen_contents(H3270 *, LIB3270_KEYBOARD_LOCK_STATE, struct a
 	}
 
 	// Found
+	debug("%s: Found '%s'",__FUNCTION__,context->arg);
 	lib3270_free(context->arg);
 	context->arg = NULL;
 
@@ -610,11 +611,15 @@ static int iterate(struct action_script_context *context) {
 		debug("Running %s('%s')", action, arg);
 
 		int rc = lib3270_screen_find_string(context->parent.hSession, -1, -1, arg);
-		if (rc == ENOENT) {
+		if (rc == -ENOENT) {
 
-			// Not found, register listener
+			// Not found, skip line...
+			next(context);
+
+			// .. pause script ...
 			lib3270_script_pause((lib3270_script *) context);
 
+			// ... and register listener
 			context->arg = lib3270_strdup(arg);
 			context->listener.lock = lib3270_register_lock_change(
 				context->parent.hSession,
@@ -641,7 +646,6 @@ static int iterate(struct action_script_context *context) {
 
 		}
 
-		next(context);
 		return 0;
 	}
 

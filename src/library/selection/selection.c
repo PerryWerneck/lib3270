@@ -390,7 +390,7 @@ LIB3270_EXPORT int lib3270_screen_find_string(H3270 *hSession, int bstart, int b
 			match = 0;
 		} else {
 			debug("%s: Match on %d",__FUNCTION__,(int) match);
-			if(match++ == length) {
+			if(++match == length) {
 				return 0;
 			} 
 		}

@@ -375,6 +375,10 @@ static int process(struct action_script_context *context) {
 		return 0;
 	}
 
+	if(lib3270_script_check_for_trigger((lib3270_script *) context)) {
+		return 0;
+	}
+
 #ifdef DEBUG
 	{
 		lib3270_autoptr(char) text = lib3270_get_string_at_address(context->parent.hSession, 0, -1, "\n");

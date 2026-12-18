@@ -346,7 +346,47 @@ LIB3270_EXPORT int lib3270_session_run_script(H3270 *hSession, const char *filen
 
 }
 
+LIB3270_EXPORT int lib3270_script_check_for_trigger(lib3270_script *script) {
+
+	if(script->triggers.str) {
+		for(unsigned int ix = 0; ix < script->triggers.len; ix++) {
+			int rc = lib3270_screen_find_string(
+				script->hSession,
+				-1,-1,
+				script->triggers.str[ix]
+			);
+			if(rc < 0) {
+				break;
+			} else if(rc == 0) {
+
+				lib3270_autoptr(char) msg = lib3270_strdup_printf(
+					_("The message '%s' was detected on screen"),
+					script->triggers.str[ix]
+				);
+
+				LIB3270_POPUP popup = {
+					.name = "script-stopped-by-trigger",
+					.type = LIB3270_NOTIFY_ERROR,
+					.title = _("Script stopped"),
+					.summary = _("Abnormal ending of script due to trigger message"),
+					.body = msg,
+					.label = _("OK")
+				};
+
+				lib3270_popup_async(script->hSession, &popup);
+				lib3270_script_free(script);
+				return -1;
+
+			}
+		}
+	}
+
+	return 0;
+}
+
 static void wait_for_kybd_unlock(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE state, wait_context *context) {
+
+	debug("%s -------------------> state=%d",__FUNCTION__,state);
 
 	if (state == LIB3270_KL_NOT_CONNECTED) {
 		trace_script(
@@ -366,9 +406,19 @@ static void wait_for_kybd_unlock(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE st
 		return;
 	}
 
-	if(lib3270_is_ready(context->script->hSession)) {
+	if(lib3270_script_check_for_trigger(context->script)) {
+		return;
+	}
+
+	if(lib3270_keyboard_is_unlocked(context->script->hSession)) {
+		debug("%s: Ready",__FUNCTION__);
 		lib3270_script_resume(context->script);
 	}
+#ifdef DEBUG
+	else {
+		debug("%s: Not ready",__FUNCTION__);
+	}
+#endif
 
 }
 
@@ -417,6 +467,7 @@ static void wait_for_text(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE state, wa
 			.summary = _("Connection lost while waiting"),
 			.label = _("OK")
 		};
+
 		lib3270_popup_async(context->script->hSession, &popup);
 		lib3270_script_free(context->script);
 		return;
@@ -429,42 +480,11 @@ static void wait_for_text(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE state, wa
 	}
 #endif
 
-	if(context->script->triggers.str) {
-		for(unsigned int ix = 0; ix < context->script->triggers.len; ix++) {
-			int rc = lib3270_screen_find_string(
-				context->script->hSession,
-				-1,-1,
-				context->script->triggers.str[ix]
-			);
-			if(rc < 0) {
-				break;
-			} else if(rc == 0) {
-
-				lib3270_autoptr(char) msg = lib3270_strdup_printf(
-					_("The message '%s' was detected on screen"),
-					context->script->triggers.str[ix]
-				);
-
-				LIB3270_POPUP popup = {
-					.name = "script-stopped-by-trigger",
-					.type = LIB3270_NOTIFY_ERROR,
-					.title = _("Script stopped"),
-					.summary = _("Received a trigger string while waitig"),
-					.body = msg,
-					.label = _("OK")
-				};
-
-				lib3270_popup_async(context->script->hSession, &popup);
-				lib3270_script_free(context->script);
-				return;
-
-			}
-		}
+	if(lib3270_script_check_for_trigger(context->script)) {
+		return;
 	}
 
-
 	int rc = lib3270_screen_find_string(context->script->hSession,-1,-1,(const char *)(context+1));
-
 	if(rc == -ENOENT) {
 
 		debug("%s: Not found",__FUNCTION__);

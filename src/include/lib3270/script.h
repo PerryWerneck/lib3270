@@ -96,6 +96,11 @@ extern "C"
 	/// @param trigger The string who triggers script abend.
 	LIB3270_EXPORT int lib3270_script_add_trigger(lib3270_script *script, const char *trigger);
 
+	/// @brief Check for keyword triggers
+	/// @param script The script to check
+	/// @return 0 if the script can keep running, non zero if it was cancelled.
+	LIB3270_EXPORT int lib3270_script_check_for_trigger(lib3270_script *script);
+
 	LIB3270_EXPORT int lib3270_script_free(lib3270_script *script);
 
 	/// @brief Run script.
@@ -103,6 +108,7 @@ extern "C"
 	/// @param filename The script filename.
 	/// @return 0 if ok, non zero if failed.
 	LIB3270_EXPORT int lib3270_session_run_script(H3270 *hSession, const char *filename);
+
 
 #ifdef __cplusplus
 }

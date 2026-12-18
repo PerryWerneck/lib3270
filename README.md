@@ -1,186 +1,100 @@
-## TN3270 Protocol Library for Linux/Windows
+# lib3270
 
-Created originally as part of PW3270 application.
+lib3270 is the TN3270 library behind [pw3270](https://github.com/PerryWerneck/pw3270). A program uses it to open a terminal session with an IBM host, show the 3270 screen, and send what the user types. It builds on Linux, Windows, and macOS.
 
-[![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+A session can use an ordinary TN3270 connection or a secure one, and it can speak TN3270E. The library keeps the screen, the cursor, the fields, and the status line. Commands and settings have names, so a menu, a keyboard shortcut, or a script can call the same action a person would.
+
+[![License: LGPL v3](https://img.shields.io/badge/License-LGPL%20v3-blue.svg)](https://www.gnu.org/licenses/lgpl-3.0)
 ![CodeQL](https://github.com/PerryWerneck/lib3270/workflows/CodeQL/badge.svg)
 [![build result](https://build.opensuse.org/projects/home:PerryWerneck:pw3270/packages/lib3270/badge.svg?type=percent)](https://build.opensuse.org/package/show/home:PerryWerneck:pw3270/lib3270)
 [![Publish](https://github.com/PerryWerneck/lib3270/actions/workflows/publish.yml/badge.svg)](https://github.com/PerryWerneck/lib3270/actions/workflows/publish.yml)
 ![Downloads](https://img.shields.io/github/downloads/PerryWerneck/lib3270/total.svg)
 
+## Guides
+
+The first column of each table is the name you type.
+
+- [actions.md](docs/actions.md) lists the terminal commands: connect, move the cursor, select text, type, and send keys such as Enter, Clear, and PA1.
+- [properties.md](docs/properties.md) lists the session properties: the connection, the screen size, the keyboard, and the security of the session.
+
+The library is released under the [GNU LGPL version 3 or later](LICENSE).
+
 ## Installation
 
-### Pre build packages
+### Pre-built packages
 
-You can download installation package for supported linux distributions in [Open Build Service](https://software.opensuse.org/download.html?project=home%3APerryWerneck%3Apw3270&package=lib3270)
+Packages for supported Linux distributions are on the [Open Build Service](https://software.opensuse.org/download.html?project=home%3APerryWerneck%3Apw3270&package=lib3270). Windows and macOS builds are on the [GitHub releases](https://github.com/PerryWerneck/lib3270/releases) page.
 
-[<img src="https://raw.githubusercontent.com/PerryWerneck/pw3270/develop/branding/obs-badge-en.svg" alt="Download from open build service" height="80px">](https://software.opensuse.org/download.html?project=home%3APerryWerneck%3Apw3270&package=pw3270)
-[<img src="https://raw.githubusercontent.com/PerryWerneck/PerryWerneck/3aa96b8275d4310896c3a0b5b3965ed650fb7c2b/badges/github-msys-macos.svg" alt="Download from githut" height="80px">](https://github.com/PerryWerneck/lib3270/releases)
+[<img src="https://raw.githubusercontent.com/PerryWerneck/pw3270/develop/branding/obs-badge-en.svg" alt="Download from the open build service" height="80px">](https://software.opensuse.org/download.html?project=home%3APerryWerneck%3Apw3270&package=lib3270)
+[<img src="https://raw.githubusercontent.com/PerryWerneck/PerryWerneck/3aa96b8275d4310896c3a0b5b3965ed650fb7c2b/badges/github-msys-macos.svg" alt="Download from GitHub" height="80px">](https://github.com/PerryWerneck/lib3270/releases)
 
-## Building for Linux
+## Building
 
-1. Get lib3270 sources from git
+The library builds with Meson. You need a C compiler, Meson 0.56 or newer, Ninja, pkg-config, gettext, OpenSSL, and libcurl.
 
-	```shell
-	git clone https://github.com/PerryWerneck/lib3270.git ./lib3270
-	```
+### Linux
 
-2. Install the required libraries
+```shell
+git clone https://github.com/PerryWerneck/lib3270.git
+cd lib3270
+meson setup .build
+meson compile -C .build
+```
 
-	* autoconf
-	* automake
-	* binutils
-	* coreutils
-	* gcc-c++
-	* gettext-devel
-	* m4
-	* pkgconfig
-	* openssl-devel
-	* dbus-1-devel
-	* xz
+On openSUSE, the packages named in the spec file can be installed with:
 
-	(This command can make it easy on SuSE: grep -i buildrequires rpm/lib3270.spec | cut -d: -f2 | sudo xargs zypper in )
+```shell
+grep -i buildrequires rpm/lib3270.spec | cut -d: -f2 | sudo xargs zypper in
+```
 
-3. Configure and build
+Install the library with `meson install -C .build`.
 
-	```shell
-	./autogen.sh
-	make clean
-	make all
-	```
+### Windows with MSYS2
 
-## Building for Windows
+1. Download and install [MSYS2](https://www.msys2.org/), then update it from the MinGW shell:
 
-### Cross-compiling on SuSE Linux (Native or WSL)
-
-1. First add the MinGW Repositories for your SuSE version from:
-
-	```shell
-	sudo zypper ar obs://windows:mingw:win32 mingw32
-	sudo zypper ar obs://windows:mingw:win64 mingw64
-	sudo zypper ref
-	```
-
-2. Get lib3270 sources from git
-
-	```shell
-	git clone https://github.com/PerryWerneck/lib3270.git ./lib3270
-	```
-
-3. Install cross compilers
-
-	```shell
-	./lib3270/win/install-cross.sh --all (for 32 and 64 bits)
-	```
-
-3. Configure build
-
-	```shell
-	./lib3270/win/win-configure.sh --64 (for 64 bits)
-	```
-
-4. Build
-
-	```shell
-	cd lib3270
-	make clean
-	make all
-	```
-### Windows native with MSYS2 (Using bundle script)
-
-1. Install and update MSYS2 
-
-	* Download and install [msys2](https://www.msys2.org/)
-	* Update msys:
-	
 	```shell
 	pacman -Syu
 	```
-	Afther this close and reopen mingw shell.
 
-2. Get lib3270 sources from git using the mingw shell
+	Close the shell and open it again after the update finishes.
+
+2. Install the build tools:
 
 	```shell
-	git clone https://github.com/PerryWerneck/lib3270.git ./lib3270
+	pacman -S --needed zip pkgconf gzip dos2unix \
+		mingw-w64-x86_64-uriparser \
+		mingw-w64-x86_64-meson \
+		mingw-w64-x86_64-gcc \
+		mingw-w64-x86_64-gettext \
+		mingw-w64-x86_64-openssl
 	```
 
-3. Run bundle script
+3. Build from the MinGW shell:
 
 	```shell
+	git clone https://github.com/PerryWerneck/lib3270.git
 	cd lib3270
-	./win/bundle.msys --pre-reqs --build
+	meson setup .build
+	meson compile -C .build
 	```
 
-### Windows native with MSYS2 (Manual)
+### macOS with Homebrew
 
-1. Install and update MSYS2 
+1. Install [Homebrew](https://brew.sh/).
 
-	* Download and install [msys2](https://www.msys2.org/)
-	* Update msys:
-	
-	```shell
-	pacman -Syu
-	```
-	Afther this close and reopen mingw shell.
-
-2. Update system path
-
-	* Add c:\msys64\usr\bin and c:\msys64\mingw64\bin to system path
-
-3. Install devel packages using pacman on mingw shell
-
-	```shell
-	pacman -S --needed zip dos2unix mingw-w64-x86_64-gcc automake autoconf make git pkgconf mingw-w64-x86_64-gettext gettext-devel mingw-w64-x86_64-openssl libtool
-	```
-
-	Afther this close and reopen mingw shell.
-
-4. Get lib3270 sources from git using the mingw shell
-
-	```shell
-	git clone https://github.com/PerryWerneck/lib3270.git ./lib3270
-	```
-
-5. Build library using the mingw shell
-
-	```shell
-	cd lib3270
-	./autogen.sh
-	make all
-	```
-
-6. Install
-
-	```shell
-	make install
-	```
-
-## Building for macOS
-
-### Using homebrew
-
-Install
-
-1. Install [homebrew](https://brew.sh/)
-
-2. Install dependencies
+2. Install the build tools:
 
 	```shell
 	brew update
 	brew install xz meson ninja curl gettext openssl pkgconfig uriparser
-	brew upgrade
 	```
 
-3. Get lib3270 sources from git
+3. Build and install:
 
 	```shell
-	git clone https://github.com/PerryWerneck/lib3270.git ./lib3270
+	git clone https://github.com/PerryWerneck/lib3270.git
 	cd lib3270
-	```
-
-4. Configure, build and install
-
-	```shell
 	export PKG_CONFIG_PATH="$(brew --prefix curl)/lib/pkgconfig:$(brew --prefix openssl)/lib/pkgconfig"
 	meson setup --prefix=$(brew --prefix)/Cellar/lib3270/$(grep 'version:' meson.build | head -n 1 | cut -d: -f2 | cut -d\' -f2) .build
 	meson compile -C .build
@@ -188,25 +102,9 @@ Install
 	brew link lib3270
 	```
 
-Uninstall
+Remove the Homebrew install with:
 
-	```shell
-	brew unlink lib3270
-	rm -fr "$(brew --cellar)/lib3270"
-	```
-	
-### Using jhbuild
-
-[DEPRECATED]
-
-1. Install jhbuild
-
-	https://wiki.gnome.org/Projects/GTK/OSX/Building
-	
-2. build
-
-	```shell
-	jhbuild --moduleset=https://raw.githubusercontent.com/PerryWerneck/lib3270/master/mac/lib3270.modules build lib3270
-	```
-
-
+```shell
+brew unlink lib3270
+rm -fr "$(brew --cellar)/lib3270"
+```

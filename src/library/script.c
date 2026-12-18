@@ -51,7 +51,7 @@
 
 typedef struct _wait_context {
 	lib3270_script *script;
-	void *listener;
+	const void *listener;
 } wait_context;
 
 LIB3270_EXPORT lib3270_script * lib3270_script_new(H3270 *hSession, const char *filename) {
@@ -445,7 +445,7 @@ static void wait_for_text(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE state, wa
 
 		lib3270_popup_async(context->script->hSession, &popup);
 		lib3270_script_free(context->script);
-		
+
 	} else {
 
 		lib3270_script_resume(context->script);

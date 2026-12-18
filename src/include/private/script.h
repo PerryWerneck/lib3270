@@ -26,7 +26,11 @@ extern "C"
 {
 #endif
 
-	LIB3270_INTERNAL lib3270_script * script_action_new(H3270 *hSession, const char *filename);
+	/// @brief Build runner for internal script runner.
+	/// @param hSession The associated session
+	/// @param name The script name
+	/// @return Script runner, NULL if failed (set errno).
+	LIB3270_INTERNAL lib3270_script * script_action_new(H3270 *hSession, const char *name);
 
 
 #ifdef __cplusplus

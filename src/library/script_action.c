@@ -31,13 +31,11 @@
 #include <lib3270/memory.h>
 #include <lib3270/popup.h>
 #include <errno.h>
-#include <fcntl.h>
 #include <private/intl.h>
 #include <private/session.h>
 #include <private/log.h>
-#include <private/charset.h>
+// #include <private/charset.h>
 #include <ctype.h>
-#include <sys/stat.h>
 #include <private/trace.h>
 #include <lib3270/actions.h>
 #include <private/network.h>
@@ -46,10 +44,6 @@
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>
 #endif // HAVE_UNISTD_H
-
-#ifdef HAVE_MMAP
-#include <sys/mman.h>
-#endif // HAVE_MMAP
 
 struct action_script_context
 {
@@ -75,172 +69,85 @@ struct action_script_context
 	const LIB3270_ACTION *pending;
 };
 
-static int initialize(struct action_script_context *context)
-{
-
-	// if(context->text) {
-	// 	return errno = EBUSY;
-	// }
-
-	// Check script file
-	size_t length;
-	{
-		struct stat st;
-
-		if (stat(context->parent.filename, &st) < 0)
-		{
-
-			int rc = errno;
-			LIB3270_POPUP popup = {
-				.name = "script-failed",
-				.type = LIB3270_NOTIFY_ERROR,
-				.title = _("Error loading script"),
-				.summary = _("Unable load script file"),
-				.body = strerror(rc),
-				.label = _("OK")};
-			lib3270_popup_async(context->parent.hSession, &popup);
-			return rc;
-		}
-
-		length = st.st_size;
-	}
-
-	context->fd = open(context->parent.filename, O_RDONLY);
-	if (context->fd < 0)
-	{
-
-		int rc = errno;
-		LIB3270_POPUP popup = {
-			.name = "script-failed",
-			.type = LIB3270_NOTIFY_ERROR,
-			.title = _("Error loading script"),
-			.summary = _("Unable to load script file"),
-			.body = strerror(rc),
-			.label = _("OK")};
-		lib3270_popup_async(context->parent.hSession, &popup);
-		return rc;
-	}
-
-#ifdef HAVE_MMAP
-
-	// Map file contents.
-	char *contents = (char *)mmap(NULL, length, PROT_READ, MAP_SHARED, context->fd, 0);
-	if (contents == MAP_FAILED)
-	{
-		int rc = errno;
-		LIB3270_POPUP popup = {
-			.name = "script-failed",
-			.type = LIB3270_NOTIFY_ERROR,
-			.title = _("Error loading script"),
-			.summary = _("Unable to load script file"),
-			.body = strerror(rc),
-			.label = _("OK")};
-		lib3270_popup_async(context->parent.hSession, &popup);
-		return rc;
-	}
-
-#else
-
-#error incomplete
-
-#endif // HAVE_MMAP
+static int set_text(struct action_script_context *context, const char *text, unsigned int length) {
 
 	// Load file removing comments and unnecessary spaces
+	char *buffer = lib3270_malloc(length + 1);
+	char *dst = buffer;
+	enum
 	{
-		char *buffer = lib3270_malloc(length + 1);
-		char *dst = buffer;
-		enum
-		{
-			SEARCHING_FOR_START,
-			SKIPPING,
-			COPYING
-		} mode = SEARCHING_FOR_START;
+		SEARCHING_FOR_START,
+		SKIPPING,
+		COPYING
+	} mode = SEARCHING_FOR_START;
 
-		char *eol = NULL;
-		for (size_t src = 0; src < length; src++)
-		{
-			if (contents[src] == '\n')
-			{
+	char *eol = NULL;
+	for (size_t src = 0; src < length; src++) {
+		if (text[src] == '\n') {
 
-				// Line-break, restart search
-				mode = SEARCHING_FOR_START;
-				if (eol)
-				{
-					dst = eol;
-					*(dst++) = 0;
-				}
+			// Line-break, restart search
+			mode = SEARCHING_FOR_START;
+			if (eol) {
+				dst = eol;
+				*(dst++) = 0;
 			}
-			else if (mode == SEARCHING_FOR_START)
-			{
 
-				// If the line starts with an alphanumeric char, start copying
-				if (contents[src] == '#' || contents[src] == ';')
-				{
+		} else if (text[src] < ' ') {
 
-					// It's a comment, ignore it.
-					mode = SKIPPING;
-				}
-				else if (isalpha(contents[src]))
-				{
+			// Ignore control char.
+			continue;
 
-					// Found a character, start copy.
-					*(dst++) = contents[src];
-					eol = dst;
-					mode = COPYING;
-				}
-			}
-			else if (mode == COPYING)
-			{
-				if (contents[src] == '\\' && (contents[src + 1] == '(' || contents[src + 1] == ')'))
-				{
-					src++;
-					*dst++ = contents[src];
-				}
-				else if (contents[src] == '(')
-				{
-					*dst++ = '(';
-				}
-				else if (contents[src] == ')')
-				{
-					*dst++ = ')';
-					mode = SKIPPING;
-				}
-				else if (contents[src] == '#')
-				{
-					mode = SKIPPING;
-				}
-				else
-				{
-					*dst++ = contents[src];
-				}
+		} else if (mode == SEARCHING_FOR_START) {
+
+			// If the line starts with an alphanumeric char, start copying
+			if (text[src] == '#' || text[src] == ';') {
+
+				// It's a comment, ignore it.
+				mode = SKIPPING;
+			} else if (isalpha(text[src])) {
+
+				// Found a character, start copy.
+				*(dst++) = text[src];
 				eol = dst;
+				mode = COPYING;
 			}
 		}
-		*(dst++) = 0;
-		debug("Text length will be set to %u bytes", (unsigned int)(dst - buffer));
-		context->text = lib3270_realloc(buffer, dst - buffer);
-		debug("Text stored at %p on context %p", context->text, context);
+		else if (mode == COPYING) {
+
+			if (text[src] == '\\' && (text[src + 1] == '(' || text[src + 1] == ')')){
+				src++;
+				*dst++ = text[src];
+			} else if (text[src] == '(') {
+				*dst++ = '(';
+			} else if (text[src] == ')') {
+				*dst++ = ')';
+				mode = SKIPPING;
+			} else if (text[src] == '#') {
+				mode = SKIPPING;
+			} else {
+				*dst++ = text[src];
+			}
+			eol = dst;
+		}
+	}
+	*(dst++) = 0;
+	debug("Text length will be set to %u bytes", (unsigned int)(dst - buffer));
+	context->text = lib3270_realloc(buffer, dst - buffer);
+	debug("Text stored at %p on context %p", context->text, context);
 
 #ifdef DEBUG
-		{
-			size_t line = 1;
-			const char *ptr = context->text;
-			while (ptr && *ptr)
-			{
-				debug("%03d '%s'", (int)line++, ptr);
-				ptr = strchr(ptr, '\0');
-				if (ptr)
-				{
-					ptr++;
-				}
+	{
+		size_t line = 1;
+		const char *ptr = context->text;
+		while (ptr && *ptr) {
+			debug("%03d '%s'", (int)line++, ptr);
+			ptr = strchr(ptr, '\0');
+			if (ptr) {
+				ptr++;
 			}
 		}
-#endif
 	}
-
-#ifdef HAVE_MMAP
-	munmap(contents, length);
-#endif // HAVE_MMAP
+#endif
 
 	return 0;
 }
@@ -720,19 +627,20 @@ static int start(struct action_script_context *context)
 	return 0;
 }
 
-LIB3270_INTERNAL lib3270_script *script_action_new(H3270 *hSession, const char *filename)
+LIB3270_INTERNAL lib3270_script *script_action_new(H3270 *hSession, const char *name)
 {
 
-	size_t szFilename = strlen(filename);
-	struct action_script_context *context = lib3270_malloc(sizeof(struct action_script_context) + szFilename + 1);
-	context->parent.hSession = hSession;
-	context->parent.initialize = (int (*)(lib3270_script *))initialize;
-	context->parent.start = (int (*)(lib3270_script *))start;
-	context->parent.iterate = (int (*)(lib3270_script *))iterate;
-	context->parent.finalize = (int (*)(lib3270_script *))finalize;
-	context->parent.filename = (const char *)(context + 1);
-	strncpy((char *)(context + 1), filename, szFilename);
+	size_t szName = strlen(name);
+	struct action_script_context *context = lib3270_malloc(sizeof(struct action_script_context) + szName + 1);
 
-	debug("-----    Creating script %p %s", context, filename);
-	return (lib3270_script *)context;
+	context->parent.hSession = hSession;
+	context->parent.set_text = (int (*)(lib3270_script *, const char *, unsigned int)) set_text;
+	context->parent.start = (int (*)(lib3270_script *)) start;
+	context->parent.iterate = (int (*)(lib3270_script *)) iterate;
+	context->parent.finalize = (int (*)(lib3270_script *)) finalize;
+	context->parent.filename = (const char *)(context + 1);
+	strncpy((char *)(context + 1), name, szName);
+
+	debug("-----    Creating script %p %s", context, name);
+	return (lib3270_script *) context;
 }

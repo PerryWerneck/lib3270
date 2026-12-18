@@ -35,20 +35,119 @@
 #include <private/charset.h>
 #include <private/script.h>
 #include <private/trace.h>
+#include <private/intl.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+#include <ctype.h>
+
+#ifdef HAVE_UNISTD_H
+#include <unistd.h>
+#endif // HAVE_UNISTD_H
+
+#ifdef HAVE_MMAP
+#include <sys/mman.h>
+#endif // HAVE_MMAP
 
 LIB3270_EXPORT lib3270_script * lib3270_script_new(H3270 *hSession, const char *filename) {
 
 	if(!hSession->cbk.check_policy(hSession, "allow_script", 1)) {
+		LIB3270_POPUP popup = {
+			.name = "script-not-allowed",
+			.type = LIB3270_NOTIFY_ERROR,
+			.title = _("Error initializing script"),
+			.summary = _("Unable to initialize script engine"),
+			.body = strerror(EPERM),
+			.label = _("OK")};
+		lib3270_popup_async(hSession, &popup);
 		errno = EPERM;
 		return NULL;
 	}
 
-	// TODO: Check for other script runners.
-
-	// Use internal runners.
+	// TODO: Identify runners and call the correct factory
 	lib3270_script *script = script_action_new(hSession,filename);
 	if(!script) {
-		return script;
+		return NULL;
+	}
+
+	if(script->set_text) {
+
+		// Load file contents.
+
+		// Check script file
+		size_t length;
+		{
+			struct stat st;
+
+			if (stat(filename, &st) < 0)
+			{
+
+				int rc = errno;
+				LIB3270_POPUP popup = {
+					.name = "script-failed",
+					.type = LIB3270_NOTIFY_ERROR,
+					.title = _("Error loading script"),
+					.summary = _("Unable load script file"),
+					.body = strerror(rc),
+					.label = _("OK")};
+				lib3270_popup_async(hSession, &popup);
+				lib3270_script_free(script);
+				errno = rc;
+				return NULL;
+			}
+
+			length = st.st_size;
+		}
+
+		int fd = open(filename, O_RDONLY);
+		if (fd < 0)
+		{
+
+			int rc = errno;
+			LIB3270_POPUP popup = {
+				.name = "script-failed",
+				.type = LIB3270_NOTIFY_ERROR,
+				.title = _("Error loading script"),
+				.summary = _("Unable to load script file"),
+				.body = strerror(rc),
+				.label = _("OK")};
+			lib3270_popup_async(hSession, &popup);
+			lib3270_script_free(script);
+			errno = rc;
+			return NULL;
+		}
+
+#ifdef HAVE_MMAP
+
+		// Map file contents.
+		char *contents = (char *)mmap(NULL, length, PROT_READ, MAP_SHARED, fd, 0);
+		if (contents == MAP_FAILED)
+		{
+			int rc = errno;
+			LIB3270_POPUP popup = {
+				.name = "script-failed",
+				.type = LIB3270_NOTIFY_ERROR,
+				.title = _("Error loading script"),
+				.summary = _("Unable to load script file"),
+				.body = strerror(rc),
+				.label = _("OK")};
+			lib3270_popup_async(hSession, &popup);
+			lib3270_script_free(script);
+			errno = rc;
+			return NULL;
+		}
+
+		script->set_text(script,contents,length);
+
+		munmap(contents, length);
+
+#else
+
+#error incomplete
+
+#endif // HAVE_MMAP
+
+		close(fd);
+
 	}
 
 	return script;
@@ -157,17 +256,17 @@ LIB3270_EXPORT int lib3270_script_run(lib3270_script *script) {
 
 	int rc;
 
-	rc = script->initialize(script);
-	if(rc) {
-		lib3270_log_write(
-			script->hSession,
-			"script",
-			"Unable to initialize %s (rc=%d)",
-			script->filename,
-			rc
-		);
-		return rc;
-	}
+	// rc = script->initialize(script);
+	// if(rc) {
+	// 	lib3270_log_write(
+	// 		script->hSession,
+	// 		"script",
+	// 		"Unable to initialize %s (rc=%d)",
+	// 		script->filename,
+	// 		rc
+	// 	);
+	// 	return rc;
+	// }
 
 	rc = script->start(script);
 	if(rc) {

@@ -31,9 +31,12 @@ extern "C"
 		const char *filename;
 		void *iterator;
 
-		/// @brief Initialize script.
+		/// @brief Set script contents.
+		/// @param script The script handler.
+		/// @param text The script text.
+		/// @param length The length of text.
 		/// @return 0 if ok, error code if not.
-		int (*initialize)(struct _lib3270_script *script);
+		int (*set_text)(struct _lib3270_script *script, const char *text, unsigned int length);
 
 		/// @brief Reset script, set command pointer to first line of text.
 		/// @return 0 if ok, error code if not.

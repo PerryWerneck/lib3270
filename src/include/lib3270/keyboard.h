@@ -78,12 +78,6 @@ typedef enum lib3270_keyboard_lock_state {
 /// @return Pointer to the first unprocessed character or NULL if failed (set errno).
 LIB3270_EXPORT const char * lib3270_keyboard_emulate_input(H3270 *hSession, const char *input, int pasting);
 
-/// @brief Input a single character from keyboard, respect special key names.
-/// @param hSession The session
-/// @param input The character or key name
-/// @return 0 if the caracter was inserted, error code if not.
-LIB3270_EXPORT int lib3270_keyboard_input_character(H3270 *hSession, const char *input);
-
 /// @brief Send the Clear AID key.
 ///
 /// Erases the display and, in 3270 mode, sends the Clear attention

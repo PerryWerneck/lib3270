@@ -19,7 +19,7 @@
 
 #pragma once
 #include <lib3270/defs.h>
-#include <lib3270/input.h>
+#include <lib3270/keyboard.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -29,7 +29,7 @@ extern "C" {
 ///
 /// @c KT_GE is the keyboard form of a 3270 Graphic Escape (GE, X'08').
 /// The character is stored with the graphic-escape attribute and drawn
-/// from the APL/graphic set. @c lib3270_emulate_input uses it for the
+/// from the APL/graphic set. @c lib3270_keyboard_emulate_input uses it for the
 /// character after an ESC that is not a field mark (@c ;) or DUP (@c *).
 enum keytype {
 	KT_STD,	///< @brief Base character set, stored with no graphic-escape attribute.
@@ -43,7 +43,7 @@ enum keytype {
 /// "Default", "Key", "Macro", "Script", "Peek", "Typeahead", "File transfer",
 /// "Command", "Keymap", and "Idle".
 ///
-/// @c lib3270_emulate_input passes @c IA_PASTE while pasting and @c IA_STRING
+/// @c lib3270_keyboard_emulate_input passes @c IA_PASTE while pasting and @c IA_STRING
 /// otherwise. @c lib3270_input_string passes @c IA_KEY. Paste passes
 /// @c IA_PASTE.
 enum iaction {

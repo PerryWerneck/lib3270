@@ -36,7 +36,7 @@
 #include <private/log.h>
 #include <sys/stat.h>
 #include <fcntl.h>
-#include <lib3270/input.h>
+#include <lib3270/keyboard.h>
 #include <ctype.h>
 
 #if defined(HAVE_LIBSSL)

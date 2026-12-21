@@ -32,7 +32,7 @@
 #include <lib3270/screen.h>
 #include <lib3270/cursor.h>
 #include <lib3270/screen.h>
-#include <lib3270/input.h>
+#include <lib3270/keyboard.h>
 
 /*---[ Implement ]------------------------------------------------------------------------------------------------------------*/
 
@@ -116,7 +116,7 @@ DEFINE_ACTION_ADAPTER(lib3270_eraseinput)
 DEFINE_ACTION_ADAPTER(lib3270_eraseeof)
 DEFINE_ACTION_ADAPTER(lib3270_eraseeol)
 DEFINE_ACTION_ADAPTER(lib3270_erase)
-DEFINE_ACTION_ADAPTER(lib3270_clear_aid_key)
+DEFINE_ACTION_ADAPTER(lib3270_keyboard_clear_aid_key)
 DEFINE_ACTION_ADAPTER(lib3270_enter)
 DEFINE_ACTION_ADAPTER(lib3270_kybdreset)
 DEFINE_ACTION_ADAPTER(lib3270_delete)
@@ -660,7 +660,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.label = N_("Clear"),
 			.summary = N_( "Clear the screen" ),
 			.description = N_( "Erase the whole screen and tell the host that you pressed Clear." ),
-			.activate = lib3270_clear_aid_key_action,
+			.activate = lib3270_keyboard_clear_aid_key_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
 			.activatable = lib3270_is_connected

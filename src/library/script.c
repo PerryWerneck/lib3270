@@ -28,7 +28,7 @@
 #include <lib3270/defs.h>
 #include <lib3270/script.h>
 #include <lib3270/memory.h>
-#include <lib3270/input.h>
+#include <lib3270/keyboard.h>
 #include <errno.h>
 #include <private/intl.h>
 #include <private/session.h>

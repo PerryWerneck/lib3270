@@ -43,7 +43,7 @@ struct ta;
 #include <lib3270/trace.h>
 #include <private/log.h>
 #include <lib3270/toggle.h>
-#include <lib3270/input.h>
+#include <lib3270/keyboard.h>
 #include <private/ctlr.h>
 #include <stdlib.h>
 
@@ -1238,11 +1238,11 @@ LIB3270_EXPORT int lib3270_sysreq(H3270 *hSession) {
 	return 0;
 }
 
-LIB3270_EXPORT int lib3270_clear_aid_key(H3270 *hSession) {
+LIB3270_EXPORT int lib3270_keyboard_clear_aid_key(H3270 *hSession) {
 	if (hSession->kybdlock & KL_OIA_MINUS)
 		return 0;
 	if (hSession->kybdlock && CONNECTED) {
-		enq_action(hSession, lib3270_clear_aid_key);
+		enq_action(hSession, lib3270_keyboard_clear_aid_key);
 		return 0;
 	}
 #if defined(X3270_ANSI) /*[*/
@@ -1599,7 +1599,7 @@ static Boolean remargin(H3270 *hSession, int lmargin) {
 	return True;
 }
 
-LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *input, int pasting) {
+LIB3270_EXPORT const char * lib3270_keyboard_emulate_input(H3270 *hSession, const char *input, int pasting) {
 	enum { 
 		BASE, 
 		BACKSLASH, 
@@ -1678,7 +1678,7 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 					static const char *str = " ";
 					key_ACharacter(hSession,str,KT_STD, ia, &skipped);
 				} else {
-					lib3270_clear_aid_key(hSession);
+					lib3270_keyboard_clear_aid_key(hSession);
 					skipped = False;
 					if (IN_3270) {
 						return input;
@@ -1764,7 +1764,7 @@ LIB3270_EXPORT const char * lib3270_emulate_input(H3270 *hSession, const char *i
 				break;
 
 			case 'f':
-				lib3270_clear_aid_key(hSession);
+				lib3270_keyboard_clear_aid_key(hSession);
 				input++;
 				skipped = False;
 				state = BASE;

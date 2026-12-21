@@ -65,7 +65,7 @@ LIB3270_EXPORT int lib3270_set_auto_reconnect(H3270 *hSession, unsigned int time
 }
 
 static unsigned int lib3270_get_kybdlock_as_int(const H3270 *hSession) {
-	return (unsigned int) lib3270_get_keyboard_lock_state(hSession);
+	return (unsigned int) lib3270_keyboard_get_lock_state(hSession);
 }
 
 static unsigned int lib3270_get_auto_disconnect(const H3270 *hSession) {

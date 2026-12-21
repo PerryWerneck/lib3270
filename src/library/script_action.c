@@ -39,7 +39,7 @@
 #include <private/trace.h>
 #include <lib3270/actions.h>
 #include <private/network.h>
-#include <lib3270/input.h>
+#include <lib3270/keyboard.h>
 
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>
@@ -412,7 +412,7 @@ static int process(struct action_script_context *context) {
 		if (lib3270_keyboard_is_unlocked(context->parent.hSession)) {
 
 			// Keyboard is available, do input
-			context->input.ptr = (char *)lib3270_emulate_input(
+			context->input.ptr = (char *)lib3270_keyboard_emulate_input(
 				context->parent.hSession,
 				context->input.ptr,
 				0);

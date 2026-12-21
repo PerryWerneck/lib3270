@@ -197,16 +197,16 @@ const LIB3270_INT_PROPERTY * lib3270_get_boolean_properties_list(void) {
 			.name = "oerrlock",												//  Property name.
 			.summary = N_( "Lock the keyboard on a typing mistake" ),
 			.description = N_( "When this is on, typing in a locked field or making a similar mistake locks the keyboard and shows a message on the status line. When it is off, the terminal only rings the bell." ),
-			.get = lib3270_get_lock_on_operator_error,						//  Get value.
-			.set = lib3270_set_lock_on_operator_error						//  Set value.
+			.get = lib3270_keyboard_get_lock_on_operator_error,						//  Get value.
+			.set = lib3270_keyboard_set_lock_on_operator_error						//  Set value.
 		},
 
 		{
 			.name = "numericlock",											//  Property name.
 			.summary = N_( "Numbers-only fields accept numbers" ),
 			.description = N_( "When this is on, a field marked for numbers accepts digits, a minus sign, and a decimal point. Any other character is treated as a typing mistake." ),
-			.get = lib3270_get_numeric_lock,								//  Get value.
-			.set = lib3270_set_numeric_lock									//  Set value.
+			.get = lib3270_keyboard_get_numeric_lock,								//  Get value.
+			.set = lib3270_keyboard_set_numeric_lock									//  Set value.
 		},
 
 		{

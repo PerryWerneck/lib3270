@@ -829,12 +829,6 @@ LIB3270_EXPORT int lib3270_wait_for_string_at(H3270 *hSession, unsigned int row,
 LIB3270_EXPORT int lib3270_wait_for_string_at_address(H3270 *hSession, int baddr, const char *key, int seconds);
 
 /**
- * @brief Notify action group.
- *
- */
-LIB3270_EXPORT void lib3270_action_group_notify(H3270 *hSession, LIB3270_ACTION_GROUP group);
-
-/**
  * @brief Get lib3270's translation domain (for use with dgettext).
  *
  */

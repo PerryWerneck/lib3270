@@ -83,6 +83,11 @@ typedef struct _lib3270_action {
  */
 LIB3270_EXPORT int lib3270_action_group_get_activatable(const H3270 *hSession, const LIB3270_ACTION_GROUP group);
 
+///
+/// @brief Notify action group.
+///
+LIB3270_EXPORT void lib3270_action_group_notify(H3270 *hSession, LIB3270_ACTION_GROUP group);
+
 /**
  * @brief Register an action group listener.
  *

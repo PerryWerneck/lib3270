@@ -146,7 +146,6 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.name = "connect",
 			.type = LIB3270_ACTION_TYPE_NETWORK,
 
-			.keys = NULL,
 			.icon = "connect",
 			.label = N_( "_Reconnect" ),
 			.summary = N_( "Connect again to the same host" ),
@@ -161,7 +160,6 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.name = "disconnect",
 			.type = LIB3270_ACTION_TYPE_NETWORK,
 
-			.keys = NULL,
 			.icon = "disconnect",
 			.label = N_( "_Disconnect" ),
 			.summary = N_( "Disconnect from the host" ),
@@ -254,8 +252,6 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.name = "previous-word",
 			.type = LIB3270_ACTION_TYPE_NAVIGATION,
 
-			.keys = NULL,
-			.icon = NULL,
 			.label = N_("Previous word"),
 			.summary = N_( "Move to the previous word" ),
 			.description = N_( "Move the cursor to the beginning of the previous word you can type in." ),
@@ -284,7 +280,6 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.name = "paste-from-file",
 			.type = LIB3270_ACTION_TYPE_FILE,
 
-			.keys = NULL,
 			.icon = "document-load",
 			.label = N_("Paste from file"),
 			.summary = N_( "Type the contents of a text file" ),
@@ -347,8 +342,6 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.name = "select-word",
 			.type = LIB3270_ACTION_TYPE_SELECTION,
 
-			.keys = NULL,
-			.icon = NULL,
 			.label = N_( "Select word" ),
 			.summary = N_( "Select the word at the cursor" ),
 			.description = N_( "Highlight the word under the cursor." ),
@@ -500,8 +493,6 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.name = "field-end",
 			.type = LIB3270_ACTION_TYPE_NAVIGATION,
 
-			.keys = NULL,
-			.icon = NULL,
 			.label = N_("End of field"),
 			.summary = N_( "Move to the end of what you typed" ),
 			.description = N_( "Move the cursor to the first blank after the last character in this field. If the field is full, the cursor stays on the last character." ),
@@ -579,8 +570,6 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.name = "delete-field",
 			.type = LIB3270_ACTION_TYPE_NAVIGATION,
 
-			.keys = NULL,
-			.icon = NULL,
 			.label = N_( "Delete field" ),
 			.summary = N_( "Clear the current field" ),
 			.description = N_( "Erase everything in the field and leave the cursor at the start of it." ),
@@ -595,7 +584,6 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.name = "erase-input",
 			.type = LIB3270_ACTION_TYPE_GENERIC,
 
-			.keys = "",
 			.icon = "edit-clear",
 			.label = N_("Erase input"),
 			.summary = N_( "Clear everything you can type" ),
@@ -625,8 +613,6 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.name = "erase-eol",
 			.type = LIB3270_ACTION_TYPE_GENERIC,
 
-			.keys = NULL,
-			.icon = NULL,
 			.label = N_( "Erase to end of line" ),
 			.summary = N_( "Erase from the cursor to the end of the line" ),
 			.description = N_( "Clear the rest of this line, starting at the cursor. The cursor stays where it is." ),
@@ -750,8 +736,6 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.name = "backspace",
 			.type = LIB3270_ACTION_TYPE_NAVIGATION,
 
-			.keys = NULL,
-			.icon = NULL,
 			.label = N_("Backspace"),
 			.summary = N_( "Move back one character" ),
 			.description = N_( "Move the cursor one position to the left. The character stays on the screen." ),
@@ -780,8 +764,6 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.name = "break",
 			.type = LIB3270_ACTION_TYPE_GENERIC,
 
-			.keys = NULL,
-			.icon = NULL,
 			.label = N_("Break"),
 			.summary = N_( "Send a break to the host" ),
 			.description = N_( "Interrupt the host with a break signal." ),
@@ -829,8 +811,6 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.name = "testpattern",
 			.type = LIB3270_ACTION_TYPE_GENERIC,
 
-			.keys = NULL,
-			.icon = NULL,
 			.label = N_("Test pattern"),
 			.summary = N_( "Fill the screen with a sample pattern" ),
 			.description = N_( "Show letters, lines, and colors so you can check that the display looks right. Available only while disconnected." ),
@@ -844,8 +824,6 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.name = "charsettable",
 			.type = LIB3270_ACTION_TYPE_GENERIC,
 
-			.keys = NULL,
-			.icon = NULL,
 			.label = N_( "Character set" ),
 			.summary = N_( "Show the current character set" ),
 			.description = N_( "Fill the screen with the letters, numbers, and symbols of the character set in use. Available only while disconnected." ),

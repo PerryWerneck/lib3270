@@ -202,11 +202,10 @@ LIB3270_INTERNAL int set_blocking_mode(H3270 *hSession, int sock, const unsigned
 
 		static const LIB3270_POPUP popup = {
 			.name		= "ioctl",
-			.type		= LIB3270_NOTIFY_NETWORK_ERROR,
+			.type		= LIB3270_POPUP_TYPE_NETWORK_ERROR,
 			.title		= N_("Network error"),
 			.summary	= N_("Unable to set non-blocking mode."),
-			.body		= "",
-			.label		= N_("OK")
+			.body		= ""
 		};
 
 		debug("Sending error popup %p: %s-%d for socket %d\n",&popup,popup.name,(int) error, sock);
@@ -226,11 +225,10 @@ LIB3270_INTERNAL int set_blocking_mode(H3270 *hSession, int sock, const unsigned
 
 		LIB3270_POPUP popup = {
 			.name		= "socket-api-error",
-			.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+			.type		= LIB3270_POPUP_TYPE_CONNECTION_ERROR,
 			.title		= _("System error"),
 			.summary	= _( "fcntl() error when getting socket state." ),
-			.body		= strerror(error),
-			.label		= _("OK")
+			.body		= strerror(error)
 		};
 
 		lib3270_popup_async(hSession, &popup);
@@ -251,11 +249,10 @@ LIB3270_INTERNAL int set_blocking_mode(H3270 *hSession, int sock, const unsigned
 
 		LIB3270_POPUP popup = {
 			.name		= "socket-api-error",
-			.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+			.type		= LIB3270_POPUP_TYPE_CONNECTION_ERROR,
 			.title		= _("System error"),
 			.summary	= _( "fcntl() error when setting socket state." ),
-			.body		= strerror(error),
-			.label		= _("OK")
+			.body		= strerror(error)
 		};
 
 		lib3270_popup_async(hSession, &popup);

@@ -307,11 +307,11 @@ static int wait_for_activatable(struct action_script_context *context, const LIB
 			int err = errno;
 			LIB3270_POPUP popup = {
 				.name = "script-failed-action",
-				.type = LIB3270_NOTIFY_ERROR,
+				.type = LIB3270_POPUP_TYPE_ERROR,
 				.title = _("Invalid action"),
 				.summary = _("Unable to disconnect from host"),
-				.body = strerror(err),
-				.label = _("OK")};
+				.body = strerror(err)
+			};
 			lib3270_popup_async(context->parent.hSession, &popup);
 			return err;
 		}
@@ -323,11 +323,10 @@ static int wait_for_activatable(struct action_script_context *context, const LIB
 			int err = errno;
 			LIB3270_POPUP popup = {
 				.name = "script-failed-action",
-				.type = LIB3270_NOTIFY_ERROR,
+				.type = LIB3270_POPUP_TYPE_ERROR,
 				.title = _("Invalid action"),
 				.summary = _("Unable to reconnect"),
-				.body = strerror(err),
-				.label = _("OK")
+				.body = strerror(err)
 			};
 			lib3270_popup_async(context->parent.hSession, &popup);
 			return err;
@@ -428,11 +427,11 @@ static int process(struct action_script_context *context) {
 
 				LIB3270_POPUP popup = {
 					.name = "script-input-failed",
-					.type = LIB3270_NOTIFY_ERROR,
+					.type = LIB3270_POPUP_TYPE_ERROR,
 					.title = _("Cant input"),
 					.summary = _("Unable to input text"),
-					.body = msg,
-					.label = _("OK")};
+					.body = msg
+				};
 				lib3270_popup_async(context->parent.hSession, &popup);
 
 				return -1;
@@ -512,11 +511,11 @@ static int process(struct action_script_context *context) {
 
 		LIB3270_POPUP popup = {
 			.name = "script-invalid-action",
-			.type = LIB3270_NOTIFY_ERROR,
+			.type = LIB3270_POPUP_TYPE_ERROR,
 			.title = _("Invalid action"),
 			.summary = _("Unable to handle script action"),
-			.body = msg,
-			.label = _("OK")};
+			.body = msg
+		};
 		lib3270_popup_async(context->parent.hSession, &popup);
 		return rc;
 	}
@@ -542,11 +541,11 @@ static int process(struct action_script_context *context) {
 
 		LIB3270_POPUP popup = {
 			.name = "script-failed-action",
-			.type = LIB3270_NOTIFY_ERROR,
+			.type = LIB3270_POPUP_TYPE_ERROR,
 			.title = _("Requested action has failed"),
 			.summary = msg,
-			.body = strerror(rc),
-			.label = _("OK")};
+			.body = strerror(rc)
+		};
 		lib3270_popup_async(context->parent.hSession, &popup);
 		return rc;
 	}

@@ -180,7 +180,7 @@ static H3270FT * ft_creation_failed(H3270 *session, int rc, const char **dest, c
 
 	if(!dest) {
 		// Nao tem destino para a mensagem, apresenta
-		lib3270_popup_dialog(session, LIB3270_NOTIFY_ERROR, _( "Request failed" ), _( "Can't start file transfer." ), "%s", message);
+		lib3270_popup_dialog(session, LIB3270_POPUP_TYPE_ERROR, _( "Request failed" ), _( "Can't start file transfer." ), "%s", message);
 	} else {
 		*dest = message;
 	}

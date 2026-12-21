@@ -128,7 +128,7 @@ retry:
 
 	if (ns < 0 && errno != EINTR) {
 		lib3270_popup_dialog(	hSession,
-		                        LIB3270_NOTIFY_CRITICAL,
+		                        LIB3270_POPUP_TYPE_CRITICAL,
 		                        _( "Network error" ),
 		                        _( "Select() failed when processing for events." ),
 		                        "%s",

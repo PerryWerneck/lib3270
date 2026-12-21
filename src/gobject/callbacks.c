@@ -255,7 +255,7 @@
 	if(!cbk) {
 		lib3270_popup_dialog(
 			self->handler, 
-			LIB3270_NOTIFY_CRITICAL, 
+			LIB3270_POPUP_TYPE_CRITICAL, 
 			_("Initialization error"), 
 			_("Version mismatch"), 
 			_("Unexpected callback table, the release %s of %s is invalid"),

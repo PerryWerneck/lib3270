@@ -69,6 +69,8 @@ LIB3270_EXPORT const char * lib3270_crl_get_url(const H3270 *hSession);
 LIB3270_EXPORT int lib3270_crl_set_preferred_protocol(H3270 *hSession, const char *protocol);
 LIB3270_EXPORT const char * lib3270_crl_get_preferred_protocol(const H3270 *hSession);
 
+LIB3270_EXPORT const char *	lib3270_get_ssl_state_icon_name(const H3270 *hSession);
+
 /**
  * @brief Get the available protocols for CRL download.
  *

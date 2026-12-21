@@ -59,11 +59,11 @@ LIB3270_EXPORT lib3270_script * lib3270_script_new(H3270 *hSession, const char *
 	if(!hSession->cbk.check_policy(hSession, "allow_script", 1)) {
 		LIB3270_POPUP popup = {
 			.name = "script-not-allowed",
-			.type = LIB3270_NOTIFY_ERROR,
+			.type = LIB3270_POPUP_TYPE_ERROR,
 			.title = _("Error initializing script"),
 			.summary = _("Unable to initialize script engine"),
-			.body = strerror(EPERM),
-			.label = _("OK")};
+			.body = strerror(EPERM)
+		};
 		lib3270_popup_async(hSession, &popup);
 		errno = EPERM;
 		return NULL;
@@ -90,11 +90,11 @@ LIB3270_EXPORT lib3270_script * lib3270_script_new(H3270 *hSession, const char *
 				int rc = errno;
 				LIB3270_POPUP popup = {
 					.name = "script-failed",
-					.type = LIB3270_NOTIFY_ERROR,
+					.type = LIB3270_POPUP_TYPE_ERROR,
 					.title = _("Error loading script"),
 					.summary = _("Unable load script file"),
-					.body = strerror(rc),
-					.label = _("OK")};
+					.body = strerror(rc)
+				};
 				lib3270_popup_async(hSession, &popup);
 				lib3270_script_free(script);
 				errno = rc;
@@ -111,11 +111,11 @@ LIB3270_EXPORT lib3270_script * lib3270_script_new(H3270 *hSession, const char *
 			int rc = errno;
 			LIB3270_POPUP popup = {
 				.name = "script-failed",
-				.type = LIB3270_NOTIFY_ERROR,
+				.type = LIB3270_POPUP_TYPE_ERROR,
 				.title = _("Error loading script"),
 				.summary = _("Unable to load script file"),
-				.body = strerror(rc),
-				.label = _("OK")};
+				.body = strerror(rc)
+			};
 			lib3270_popup_async(hSession, &popup);
 			lib3270_script_free(script);
 			errno = rc;
@@ -131,11 +131,11 @@ LIB3270_EXPORT lib3270_script * lib3270_script_new(H3270 *hSession, const char *
 			int rc = errno;
 			LIB3270_POPUP popup = {
 				.name = "script-failed",
-				.type = LIB3270_NOTIFY_ERROR,
+				.type = LIB3270_POPUP_TYPE_ERROR,
 				.title = _("Error loading script"),
 				.summary = _("Unable to map script file"),
-				.body = strerror(rc),
-				.label = _("OK")};
+				.body = strerror(rc)
+			};
 			lib3270_popup_async(hSession, &popup);
 			lib3270_script_free(script);
 			errno = rc;
@@ -366,11 +366,10 @@ LIB3270_EXPORT int lib3270_script_check_for_trigger(lib3270_script *script) {
 
 				LIB3270_POPUP popup = {
 					.name = "script-stopped-by-trigger",
-					.type = LIB3270_NOTIFY_ERROR,
+					.type = LIB3270_POPUP_TYPE_ERROR,
 					.title = _("Script stopped"),
 					.summary = _("Abnormal ending of script due to trigger message"),
-					.body = msg,
-					.label = _("OK")
+					.body = msg
 				};
 
 				lib3270_popup_async(script->hSession, &popup);
@@ -396,10 +395,9 @@ static void wait_for_kybd_unlock(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE st
 
 		LIB3270_POPUP popup = {
 			.name = "script-disconnected",
-			.type = LIB3270_NOTIFY_ERROR,
+			.type = LIB3270_POPUP_TYPE_ERROR,
 			.title = _("Disconnected from host"),
-			.summary = _("Connection lost while waiting for unlock"),
-			.label = _("OK")
+			.summary = _("Connection lost while waiting for unlock")
 		};
 		lib3270_popup_async(context->script->hSession, &popup);
 		lib3270_script_free(context->script);
@@ -462,10 +460,9 @@ static void wait_for_text(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE state, wa
 
 		LIB3270_POPUP popup = {
 			.name = "script-disconnected",
-			.type = LIB3270_NOTIFY_ERROR,
+			.type = LIB3270_POPUP_TYPE_ERROR,
 			.title = _("Disconnected from host"),
-			.summary = _("Connection lost while waiting"),
-			.label = _("OK")
+			.summary = _("Connection lost while waiting")
 		};
 
 		lib3270_popup_async(context->script->hSession, &popup);
@@ -501,11 +498,10 @@ static void wait_for_text(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE state, wa
 
 		LIB3270_POPUP popup = {
 			.name = "script-failed",
-			.type = LIB3270_NOTIFY_ERROR,
+			.type = LIB3270_POPUP_TYPE_ERROR,
 			.title = _("Script failed"),
 			.summary = _("Unable to search on screen contents"),
-			.body = msg,
-			.label = _("OK")
+			.body = msg
 		};
 
 		lib3270_popup_async(context->script->hSession, &popup);

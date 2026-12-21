@@ -70,14 +70,13 @@
 
 	LIB3270_POPUP popup = {
 		.name		= "connect-error",
-		.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+		.type		= LIB3270_POPUP_TYPE_CONNECTION_ERROR,
 		.title		= _("Connection error"),
 		.summary	= _("Unable to connect to host"),
-		.body		= strerror(error),
-		.label		= _("OK")
+		.body		= strerror(error)
 	};
 
-	lib3270_popup(hSession, &popup, 0);
+	lib3270_popup_present(hSession, &popup);
 	connection_close(hSession,error);
 
  }
@@ -113,11 +112,10 @@
 
 			LIB3270_POPUP popup = {
 				.name		= "connect-error",
-				.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+				.type		= LIB3270_POPUP_TYPE_CONNECTION_ERROR,
 				.title		= _("Connection error"),
 				.summary	= _("Unable to get connection state."),
-				.body		= strerror(error),
-				.label		= _("OK")
+				.body		= strerror(error)
 			};
 
 			lib3270_popup_async(hSession, &popup);
@@ -135,11 +133,10 @@
 
 			LIB3270_POPUP popup = {
 				.name		= "cant-connect",
-				.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+				.type		= LIB3270_POPUP_TYPE_CONNECTION_ERROR,
 				.title		= _("Connection error"),
 				.summary	= summary,
-				.body		= "",
-				.label		= _("OK")
+				.body		= ""
 			};
 
 			set_popup_body(&popup,error);
@@ -168,11 +165,10 @@
 
 			LIB3270_POPUP popup = {
 				.name		= "connect-error",
-				.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+				.type		= LIB3270_POPUP_TYPE_CONNECTION_ERROR,
 				.title		= _("Connection error"),
 				.summary	= summary,
-				.body		= "",
-				.label		= _("OK")
+				.body		= ""
 			};
 
 			set_popup_body(&popup,error);
@@ -208,11 +204,10 @@
 
 			LIB3270_POPUP popup = {
 				.name		= "connect-error",
-				.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+				.type		= LIB3270_POPUP_TYPE_CONNECTION_ERROR,
 				.title		= _("Connection error"),
 				.summary	= summary,
-				.body		= "",
-				.label		= _("OK")
+				.body		= ""
 			};
 
 			set_popup_body(&popup,error);
@@ -234,14 +229,13 @@
 
 	LIB3270_POPUP popup = {
 		.name		= "connect-error",
-		.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+		.type		= LIB3270_POPUP_TYPE_CONNECTION_ERROR,
 		.title		= _("Connection error"),
 		.summary	= _("Unable to connect to host"),
-		.body		= strerror(ETIMEDOUT),
-		.label		= _("OK")
+		.body		= strerror(ETIMEDOUT)
 	};
 
-	lib3270_popup(hSession, &popup, 0);
+	lib3270_popup_present(hSession, &popup);
 
 	return 0;
  }
@@ -369,7 +363,7 @@ LIB3270_INTERNAL int connect_socket(H3270 *hSession, int sock, const struct sock
 		if(setsockopt(sock, SOL_SOCKET, SO_OOBINLINE, &optval, sizeof(optval)) < 0) {
 			int rc = errno;
 			lib3270_popup_dialog(	hSession,
-									LIB3270_NOTIFY_ERROR,
+									LIB3270_POPUP_TYPE_ERROR,
 									_( "Connection error" ),
 									_( "setsockopt(SO_OOBINLINE) has failed" ),
 									"%s",
@@ -385,7 +379,7 @@ LIB3270_INTERNAL int connect_socket(H3270 *hSession, int sock, const struct sock
 			snprintf(buffer,4095,_( "Can't %s network keep-alive" ), optval ? _( "enable" ) : _( "disable" ));
 
 			lib3270_popup_dialog(	hSession,
-									LIB3270_NOTIFY_ERROR,
+									LIB3270_POPUP_TYPE_ERROR,
 									_( "Connection error" ),
 									buffer,
 									"%s",

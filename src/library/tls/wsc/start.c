@@ -224,11 +224,10 @@
 	
 			LIB3270_POPUP popup = {
 				.name		= "InitializeSecurityContext-error",
-				.type		= LIB3270_NOTIFY_ERROR,
+				.type		= LIB3270_POPUP_TYPE_ERROR,
 				.title		= _("TLS/SSL error"),
 				.summary	= _("Failed to initialize security context"),
-				.body		= body,
-				.label		= _("OK")
+				.body		= body
 			};
 	
 			lib3270_popup_async(context->hSession, &popup);
@@ -258,11 +257,9 @@
 
 				static const LIB3270_POPUP popup = {
 					.name		= "security-handshake-error",
-					.type		= LIB3270_NOTIFY_ERROR,
+					.type		= LIB3270_POPUP_TYPE_ERROR,
 					.title		= N_("TLS/SSL error"),
 					.summary	= N_("Security handshake error"),
-					.body		= "",
-					.label		= N_("OK")
 				};
 		
 				debug("Sending error popup %s - %d\n",popup.name,(int) error);
@@ -320,11 +317,10 @@
 
 		static const LIB3270_POPUP popup = {
 			.name		= "security-interface-error",
-			.type		= LIB3270_NOTIFY_ERROR,
+			.type		= LIB3270_POPUP_TYPE_ERROR,
 			.title		= N_("Security interface error"),
 			.summary	= N_("Failed to initialize security interface"),
-			.body		= N_("Failed to initialize the Windows security interface. Please check your system configuration."),
-			.label		= N_("OK")
+			.body		= N_("Failed to initialize the Windows security interface. Please check your system configuration.")
 		};
 
 		popup_disconnect(hSession,&popup);
@@ -352,12 +348,10 @@
 
 			LIB3270_POPUP popup = {
 				.name		= name,
-				.type		= LIB3270_NOTIFY_ERROR,
+				.type		= LIB3270_POPUP_TYPE_ERROR,
 				.title		= _("TLS/SSL error"),
 				.summary	= summary,
-				.body		= body,
-				.label		= _("OK")
-			};
+				.body		= body			};
 
 			connection_close(hSession,errno);
 			lib3270_popup_async(hSession, &popup);
@@ -376,11 +370,10 @@
 
 		static const LIB3270_POPUP popup = {
 			.name		= "security-handshake-error",
-			.type		= LIB3270_NOTIFY_ERROR,
+			.type		= LIB3270_POPUP_TYPE_ERROR,
 			.title		= N_("TLS/SSL error"),
 			.summary	= N_("Failed to create handshake thread"),
-			.body		= N_("Failed to create a thread to perform the TLS/SSL handshake. Please check your system configuration."),
-			.label		= N_("OK")
+			.body		= N_("Failed to create a thread to perform the TLS/SSL handshake. Please check your system configuration.")
 		};
 
 		popup_disconnect(hSession,&popup);

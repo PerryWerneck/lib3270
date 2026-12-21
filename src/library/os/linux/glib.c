@@ -393,7 +393,7 @@
  } PostPopup;
 
  static void popup_posted(PostPopup *popup) {
-	popup->hSession->cbk.popup(popup->hSession,&popup->popup,0);
+	popup->hSession->cbk.popup(popup->hSession,&popup->popup);
 	lib3270_free(popup);
  }	
 

@@ -239,11 +239,10 @@
 
 			LIB3270_POPUP popup = {
 				.name		= "ioctl",
-				.type		= LIB3270_NOTIFY_NETWORK_ERROR,
+				.type		= LIB3270_POPUP_TYPE_NETWORK_ERROR,
 				.title		= _("Network error"),
 				.summary	= _("Error connecting to host."),
-				.body		= message,
-				.label		= _("OK")
+				.body		= message
 			};
 	
 			trace_network(context->hSession,"Failed to connect socket to %s: %s\n",host,message);
@@ -338,11 +337,10 @@
 
 		LIB3270_POPUP popup = {
 			.name		= "security-resolver-error",
-			.type		= LIB3270_NOTIFY_ERROR,
+			.type		= LIB3270_POPUP_TYPE_ERROR,
 			.title		= _("TLS/SSL error"),
 			.summary	= _("Failed to create resolver thread"),
-			.body		= _("Failed to create a thread to perform the host name resolution. Please check your system configuration."),
-			.label		= _("OK")
+			.body		= _("Failed to create a thread to perform the host name resolution. Please check your system configuration.")
 		};
 
 		connection_close(hSession,-1);

@@ -157,7 +157,7 @@ int lib3270_network_connect(H3270 *hSession, LIB3270_NETWORK_STATE *state) {
 	if(sock < 0) {
 		static const LIB3270_POPUP popup = {
 			.name = "CantConnect",
-			.type = LIB3270_NOTIFY_ERROR,
+			.type = LIB3270_POPUP_TYPE_ERROR,
 			.summary = N_("Can't connect to host"),
 			.label = N_("Try again")
 		};
@@ -194,13 +194,13 @@ static void net_connected(H3270 *hSession, int GNUC_UNUSED(fd), LIB3270_IO_FLAG 
 		connection_close(hSession,errno);
 
 		LIB3270_POPUP popup = {
-			.type = LIB3270_NOTIFY_ERROR,
+			.type = LIB3270_POPUP_TYPE_ERROR,
 			.title = _( "Network error" ),
 			.summary = _( "Unable to get connection state." ),
 			.body = body
 		};
 
-		lib3270_popup(hSession,&popup,0);
+		lib3270_popup_present(hSession,&popup);
 
 		return;
 
@@ -224,15 +224,14 @@ static void net_connected(H3270 *hSession, int GNUC_UNUSED(fd), LIB3270_IO_FLAG 
 
 
 		LIB3270_POPUP popup = {
-			.type = LIB3270_NOTIFY_ERROR,
+			.type = LIB3270_POPUP_TYPE_ERROR,
 			.title = _( "Connection error" ),
 			.summary = summary,
 			.body = body,
 			.label = _("_Retry")
 		};
 
-		if(lib3270_popup(hSession,&popup,!hSession->auto_reconnect_inprogress) == 0)
-			lib3270_activate_auto_reconnect(hSession,1000);
+		lib3270_popup_present(hSession,&popup);
 
 		return;
 	}
@@ -248,7 +247,7 @@ static void net_connected(H3270 *hSession, int GNUC_UNUSED(fd), LIB3270_IO_FLAG 
 	setup_session(hSession);
 	set_connected_initial(hSession);
 
-	lib3270_notify_tls(hSession);
+	LIB3270_POPUP_TYPE_tls(hSession);
 
 }
 */
@@ -301,8 +300,7 @@ int net_reconnect(H3270 *hSession, int seconds) {
 		connection_close(hSession,-1);	// To cleanup states.
 
 		popup->label = _("_Retry");
-		if(lib3270_popup(hSession,popup,!hSession->auto_reconnect_inprogress) == 0)
-			lib3270_activate_auto_reconnect(hSession,1000);
+		lib3270_popup_present(hSession,popup,!hSession->auto_reconnect_inprogress);
 
 		return errno = ENOTCONN;
 	}
@@ -318,7 +316,7 @@ int net_reconnect(H3270 *hSession, int seconds) {
 	if(hSession->network.module->setsockopt(hSession, SOL_SOCKET, SO_OOBINLINE, &optval, sizeof(optval)) < 0) {
 		int rc = errno;
 		lib3270_popup_dialog(	hSession,
-		                        LIB3270_NOTIFY_ERROR,
+		                        LIB3270_POPUP_TYPE_ERROR,
 		                        _( "Connection error" ),
 		                        _( "setsockopt(SO_OOBINLINE) has failed" ),
 		                        "%s",
@@ -335,7 +333,7 @@ int net_reconnect(H3270 *hSession, int seconds) {
 		snprintf(buffer,4095,_( "Can't %s network keep-alive" ), optval ? _( "enable" ) : _( "disable" ));
 
 		lib3270_popup_dialog(	hSession,
-		                        LIB3270_NOTIFY_ERROR,
+		                        LIB3270_POPUP_TYPE_ERROR,
 		                        _( "Connection error" ),
 		                        buffer,
 		                        "%s",

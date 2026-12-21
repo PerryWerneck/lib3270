@@ -130,11 +130,10 @@
 
 			static const LIB3270_POPUP popup = {
 				.name		= "internal",
-				.type		= LIB3270_NOTIFY_ERROR,
+				.type		= LIB3270_POPUP_TYPE_ERROR,
 				.title		= N_("Internal error"),
 				.summary	= N_("Requested connection is already on the watch list."),
-				.body		= "",
-				.label		= N_("OK")
+				.body		= ""
 			};
 	
 			PostMessage(hSession->hwnd,WM_POPUP_MESSAGE,-1,(LPARAM) &popup);
@@ -162,11 +161,10 @@
 
 		static const LIB3270_POPUP popup = {
 			.name		= "network-error",
-			.type		= LIB3270_NOTIFY_NETWORK_ERROR,
+			.type		= LIB3270_POPUP_TYPE_NETWORK_ERROR,
 			.title		= N_("Unexpected network error"),
 			.summary	= N_("Unable to watch socket, WSAEventSelect has failed."),
-			.body		= "",
-			.label		= N_("OK")
+			.body		= ""
 		};
 
 		int err = WSAGetLastError(); 

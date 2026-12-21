@@ -37,6 +37,7 @@
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <lib3270/input.h>
+#include <ctype.h>
 
 #if defined(HAVE_LIBSSL)
 #include <openssl/opensslv.h>
@@ -275,16 +276,16 @@ void lib3270_popup_an_errno(H3270 *hSession, int errn, const char *fmt, ...) {
 	va_end(args);
 
 	LIB3270_POPUP popup = {
-		.type = LIB3270_NOTIFY_ERROR,
+		.type = LIB3270_POPUP_TYPE_ERROR,
 		.summary = summary,
 		.body = body
 	};
 
-	lib3270_popup(hSession,&popup,0);
+	lib3270_popup_present(hSession,&popup);
 
 }
 
-LIB3270_EXPORT int lib3270_print(H3270 *hSession) {
+LIB3270_EXPORT int lib3270_print(H3270 *hSession	) {
 	if(check_online_session(hSession))
 		return errno = ENOTCONN;
 
@@ -519,16 +520,15 @@ LIB3270_INTERNAL char * lib3270_file_get_contents(H3270 GNUC_UNUSED(*hSession), 
 	return text;
 }
 
-LIB3270_INTERNAL int set_ssl_message(H3270 *hSession, const LIB3270_SSL_MESSAGE *message) {
+LIB3270_INTERNAL int set_ssl_message(H3270 *hSession, const LIB3270_POPUP *message) {
 
-	if(!hSession->ssl.message.name) {
-		hSession->ssl.message.name = message->name;
-		hSession->ssl.message.icon = message->icon;
-		hSession->ssl.message.type = message->type;
-		hSession->ssl.message.title = (message->title && *message->title) ? dgettext(GETTEXT_PACKAGE,message->title) : _("SSL verification failed");
-		hSession->ssl.message.summary = dgettext(GETTEXT_PACKAGE,message->summary);
-		hSession->ssl.message.body = dgettext(GETTEXT_PACKAGE,message->body);
-		hSession->ssl.message.label = (message->label && *message->label) ? dgettext(GETTEXT_PACKAGE,message->label) : _("Ok");
+	if(!hSession->ssl.message) {
+		hSession->ssl.message = message;
+		LIB3270_POPUP msg = *message;
+		msg.title = (message->title && *message->title) ? dgettext(GETTEXT_PACKAGE,message->title) : _("SSL verification failed");
+		msg.summary = dgettext(GETTEXT_PACKAGE,message->summary);
+		msg.body = dgettext(GETTEXT_PACKAGE,message->body);
+		hSession->cbk.ssl_message(hSession,&msg);
 		return 1;
 	}
 

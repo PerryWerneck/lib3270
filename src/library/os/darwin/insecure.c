@@ -110,18 +110,17 @@
 
 		LIB3270_POPUP popup = {
 			.name		= "recv-failed",
-			.type		= LIB3270_NOTIFY_NETWORK_ERROR,
+			.type		= LIB3270_POPUP_TYPE_NETWORK_ERROR,
 			.title		= _("Network I/O error"),
 			.summary	= _("Failed to receive data from the host"),
-			.body		= "",
-			.label		= _("OK")
+			.body		= ""
 		};
 
 		if(errno == EAGAIN || errno == EWOULDBLOCK) {
 			return;
 		}
 
-		lib3270_popup(hSession, &popup, 0);
+		lib3270_popup_present(hSession, &popup);
 		connection_close(hSession,errno);
 
 		return;
@@ -165,11 +164,10 @@
 
 	LIB3270_POPUP popup = {
 		.name		= "send-failed",
-		.type		= LIB3270_NOTIFY_NETWORK_ERROR,
+		.type		= LIB3270_POPUP_TYPE_NETWORK_ERROR,
 		.title		= _("Network I/O error"),
 		.summary	= _("Failed to send data to the host"),
-		.body		= "",
-		.label		= _("OK")
+		.body		= ""
 	};
 
 	int error = errno;
@@ -179,7 +177,7 @@
 	}
 	
 	set_popup_body(&popup,error);
-	lib3270_popup(hSession, &popup, 0);
+	lib3270_popup_present(hSession, &popup);
 
 	return -error;
 

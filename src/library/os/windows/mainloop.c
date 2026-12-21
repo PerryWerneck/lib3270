@@ -343,7 +343,7 @@
 			popup.title = dgettext(GETTEXT_PACKAGE,((const LIB3270_POPUP *) lParam)->title);
 			popup.body = dgettext(GETTEXT_PACKAGE,((const LIB3270_POPUP *) lParam)->body);
 
-			lib3270_popup(hSession,&popup,0);
+			lib3270_popup_present(hSession,&popup);
 			
 		}
 		return 0;
@@ -372,7 +372,7 @@
 			popup.title = dgettext(GETTEXT_PACKAGE,((const LIB3270_POPUP *) lParam)->title);
 
 			connection_close(hSession,(int) wParam);
-			lib3270_popup(hSession,&popup,0);
+			lib3270_popup_present(hSession,&popup);
 
 		}
 		return 0;
@@ -390,14 +390,13 @@
 
 			LIB3270_POPUP popup = {
 				.name		= name,
-				.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+				.type		= LIB3270_POPUP_TYPE_CONNECTION_ERROR,
 				.title		= _("Network connection failed"),
 				.summary	= summary,
-				.body		= body,
-				.label		= _("OK")
+				.body		= body
 			};
 
-			lib3270_popup(hSession,&popup,0);
+			lib3270_popup_present(hSession,&popup);
 
 		}
 		return 0;
@@ -415,15 +414,14 @@
 
 			LIB3270_POPUP popup = {
 				.name		= name,
-				.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+				.type		= LIB3270_POPUP_TYPE_CONNECTION_ERROR,
 				.title		= _("Name resolution failed"),
 				.summary	= summary,
-				.body		= body,
-				.label		= _("OK")
+				.body		= body
 			};
 
 			connection_close(hSession,(int) wParam);
-			lib3270_popup(hSession,&popup,0);
+			lib3270_popup_present(hSession,&popup);
 
 		}
 		return 0;
@@ -435,13 +433,12 @@
 
 			LIB3270_POPUP popup = {
 				.name		= name,
-				.type		= LIB3270_NOTIFY_NETWORK_ERROR,
+				.type		= LIB3270_POPUP_TYPE_NETWORK_ERROR,
 				.title		= _("Network I/O error"),
 				.summary	= _("Failed to receive data from the host"),
-				.body		= body,
-				.label		= _("OK")
+				.body		= body
 			};	
-			lib3270_popup(hSession,&popup,0);
+			lib3270_popup_present(hSession,&popup);
 			
 		}
 		return 0;		
@@ -453,13 +450,12 @@
 
 			LIB3270_POPUP popup = {
 				.name		= name,
-				.type		= LIB3270_NOTIFY_NETWORK_ERROR,
+				.type		= LIB3270_POPUP_TYPE_NETWORK_ERROR,
 				.title		= _("Network I/O error"),
 				.summary	= _("Failed to send data to the host"),
-				.body		= body,
-				.label		= _("OK")
+				.body		= body
 			};
-			lib3270_popup(hSession,&popup,0);
+			lib3270_popup_present(hSession,&popup);
 			
 		}
 		return 0;		

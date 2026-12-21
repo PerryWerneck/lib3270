@@ -231,7 +231,7 @@
     return 0;
 }
 
- LIB3270_INTERNAL const LIB3270_SSL_MESSAGE * openssl_check_fqdn(H3270 *hSession, X509 *server_cert, const char *hostname) {
+ LIB3270_INTERNAL const LIB3270_POPUP * openssl_check_fqdn(H3270 *hSession, X509 *server_cert, const char *hostname) {
 	// 
 	// Adapted from libest implementation, originally derived from curl.
 	//
@@ -275,7 +275,7 @@
     X509_NAME *name; 
     ASN1_STRING *tmp;
     const GENERAL_NAME *check; 
-	const LIB3270_SSL_MESSAGE *message = NULL;
+	const LIB3270_POPUP *message = NULL;
 
     //
     // Attempt to resolve host name to v4 address 
@@ -435,7 +435,7 @@
         }
 		/*
 		else{
-            // convert peer_CN from UTF8
+            // TODO: check if charset is UTF-8, if not convert peer_CN from UTF8
         }
 		*/
 

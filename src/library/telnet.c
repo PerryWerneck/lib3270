@@ -296,7 +296,7 @@ void popup_a_sockerr(H3270 *hSession, char *fmt, ...) {
 
 	lib3270_popup_dialog(
 	    hSession,
-	    LIB3270_NOTIFY_ERROR,
+	    LIB3270_POPUP_TYPE_ERROR,
 	    _( "Network error" ),
 	    text,
 	    "%s",
@@ -386,7 +386,7 @@ static int net_connected(H3270 *hSession) {
 */
 
 	setup_session(hSession);
-//	lib3270_notify_tls(hSession);
+//	LIB3270_POPUP_TYPE_tls(hSession);
 
 	return 0;
 }
@@ -759,7 +759,7 @@ static int telnet_fsm(H3270 *hSession, unsigned char c) {
 			} else {
 				lib3270_popup_dialog(
 				    hSession,
-				    LIB3270_NOTIFY_WARNING,_("Warning"),
+				    LIB3270_POPUP_TYPE_WARNING,_("Warning"),
 				    _( "EOR received when not in 3270 mode, ignored." ),
 				    NULL
 				);

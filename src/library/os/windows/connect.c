@@ -67,11 +67,10 @@
 
 			static const LIB3270_POPUP popup = {
 				.name		= "connect-error",
-				.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+				.type		= LIB3270_POPUP_TYPE_CONNECTION_ERROR,
 				.title		= N_("Connection error"),
 				.summary	= N_("Unable to get connection state."),
-				.body		= "",
-				.label		= N_("OK")
+				.body		= ""
 			};
 
 			err = WSAGetLastError(); 

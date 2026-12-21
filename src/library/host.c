@@ -130,11 +130,10 @@ static int write(H3270 *hSession, const void *a , size_t v, LIB3270_NET_CONTEXT 
 
 	LIB3270_POPUP popup = {
 		.name		= "net-manager-error",
-		.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+		.type		= LIB3270_POPUP_TYPE_CONNECTION_ERROR,
 		.title		= _("Logic error"),
 		.summary	= _( "Invalid network setup." ),
-		.body		= _( "The active network handler doesnt implements a write() call" ),
-		.label		= _("OK")
+		.body		= _( "The active network handler doesnt implements a write() call" )
 	};
 
 	lib3270_popup_async(hSession, &popup);
@@ -148,11 +147,10 @@ static int except(H3270 *hSession, LIB3270_NET_CONTEXT *c) {
 
 	LIB3270_POPUP popup = {
 		.name		= "net-manager-error",
-		.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+		.type		= LIB3270_POPUP_TYPE_CONNECTION_ERROR,
 		.title		= _("Logic error"),
 		.summary	= _( "Invalid network setup." ),
-		.body		= _( "The active network handler doesnt implements an except() call" ),
-		.label		= _("OK")
+		.body		= _( "The active network handler doesnt implements an except() call" )
 	};
 
 	lib3270_session_disconnect(hSession);

@@ -93,14 +93,13 @@
 
 	LIB3270_POPUP popup = {
 		.name		= "connection-error",
-		.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+		.type		= LIB3270_POPUP_TYPE_CONNECTION_ERROR,
 		.title		= _("Connection error"),
 		.summary	= _("Unable to connect to host"),
-		.body		= strerror(ETIMEDOUT),
-		.label		= _("OK")
+		.body		= strerror(ETIMEDOUT)
 	};
 
-	lib3270_popup(hSession, &popup, 0);
+	lib3270_popup_present(hSession, &popup, 0);
 
 	return 0;
 
@@ -190,11 +189,10 @@ void HostResolutionCallback(CFHostRef host, CFHostInfoType infoType, const CFStr
 
 		LIB3270_POPUP popup = {
 			.name		= "resolver-error",
-			.type		= LIB3270_NOTIFY_ERROR,
+			.type		= LIB3270_POPUP_TYPE_ERROR,
 			.title		= _("DNS Resolver error"),
 			.summary	= _("Failed to create resolver context"),
-			.body		= _("Failed to create a context to perform the host name resolution. Please check your system configuration."),
-			.label		= _("OK")
+			.body		= _("Failed to create a context to perform the host name resolution. Please check your system configuration.")
 		};
 
 		connection_close(hSession,-1);
@@ -216,11 +214,10 @@ void HostResolutionCallback(CFHostRef host, CFHostInfoType infoType, const CFStr
 
 		LIB3270_POPUP popup = {
 			.name		= "resolver-error",
-			.type		= LIB3270_NOTIFY_ERROR,
+			.type		= LIB3270_POPUP_TYPE_ERROR,
 			.title		= _("DNS Resolver error"),
 			.summary	= _("Failed to setup resolver client"),
-			.body		= _("Failed to perform the host name resolution. Please check your system configuration."),
-			.label		= _("OK")
+			.body		= _("Failed to perform the host name resolution. Please check your system configuration.")
 		};
 
 		connection_close(hSession,-1);
@@ -240,11 +237,10 @@ void HostResolutionCallback(CFHostRef host, CFHostInfoType infoType, const CFStr
 
 		LIB3270_POPUP popup = {
 			.name		= "resolver-error",
-			.type		= LIB3270_NOTIFY_ERROR,
+			.type		= LIB3270_POPUP_TYPE_ERROR,
 			.title		= _("DNS Resolver error"),
 			.summary	= _("Failed to start CFHost info resolution."),
-			.body		= _("Failed to perform the host name resolution. Please check your system configuration."),
-			.label		= _("OK")
+			.body		= _("Failed to perform the host name resolution. Please check your system configuration.")
 		};
 
 		connection_close(hSession,-1);

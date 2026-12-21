@@ -110,18 +110,17 @@
 
 		LIB3270_POPUP popup = {
 			.name		= "recv-failed",
-			.type		= LIB3270_NOTIFY_NETWORK_ERROR,
+			.type		= LIB3270_POPUP_TYPE_NETWORK_ERROR,
 			.title		= _("Network I/O error"),
 			.summary	= _("Failed to receive data from the host"),
-			.body		= "",
-			.label		= _("OK")
+			.body		= ""
 		};
 
 		if(errno == EAGAIN || errno == EWOULDBLOCK) {
 			return;
 		}
 
-		lib3270_popup(hSession, &popup, 0);
+		lib3270_popup_present(hSession, &popup);
 		connection_close(hSession,errno);
 
 		return;
@@ -166,11 +165,10 @@
 
 	LIB3270_POPUP popup = {
 		.name		= "send-failed",
-		.type		= LIB3270_NOTIFY_NETWORK_ERROR,
+		.type		= LIB3270_POPUP_TYPE_NETWORK_ERROR,
 		.title		= _("Network I/O error"),
 		.summary	= _("Failed to send data to the host"),
-		.body		= "",
-		.label		= _("OK")
+		.body		= ""
 	};
 
 	int error = errno;
@@ -180,7 +178,7 @@
 	}
 	
 	set_popup_body(&popup,error);
-	lib3270_popup(hSession, &popup, 0);
+	lib3270_popup_present(hSession, &popup);
 
 	return -error;
 
@@ -190,9 +188,14 @@
 
 	set_ssl_state(hSession,LIB3270_SSL_UNSECURE);
 
-	hSession->ssl.message.icon = "dialog-error";
-	hSession->ssl.message.summary = _( "The session is not secure" );
-	hSession->ssl.message.body = _( "No TLS/SSL support on this session" );
+	static const LIB3270_POPUP popup = {
+		.name = "connection-insecure",
+		.icon = "dialog-error",
+		.summary = N_( "The session is not secure" ),
+		.body = N_( "No TLS/SSL support on this session" )
+	};
+
+	hSession->ssl.message = &popup;
 	
 	Context *context = lib3270_new(Context);
 	memset(context,0,sizeof(Context));

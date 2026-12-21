@@ -61,11 +61,10 @@
 
 	LIB3270_POPUP popup = {
 		.name		= name,
-		.type		= LIB3270_NOTIFY_TLS_ERROR,
+		.type		= LIB3270_POPUP_TYPE_TLS_ERROR,
 		.title		= _("TLS/SSL error"),
 		.summary	= summary,
-		.body		= body,
-		.label		= _("OK")
+		.body		= body
 	};
 
 	connection_close(hSession, code ? code : -1);

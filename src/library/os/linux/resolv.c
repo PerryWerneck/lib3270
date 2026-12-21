@@ -112,15 +112,14 @@
 
 // 			LIB3270_POPUP popup = {
 // 				.name		= "dns-error",
-// 				.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+// 				.type		= LIB3270_POPUP_TYPE_CONNECTION_ERROR,
 // 				.title		= _("DNS error"),
 // 				.summary	= _("Error resolving host name"),
-// 				.body		= _("Unexpected number of bytes read from signalfd"),
-// 				.label		= _("OK")
+// 				.body		= _("Unexpected number of bytes read from signalfd")
 // 			};
 
 // 			connection_close(hSession,-1);
-// 			lib3270_popup(hSession, &popup, 0);
+// 			lib3270_popup_present(hSession, &popup);
 
 // 			return;
 
@@ -128,11 +127,10 @@
 
 // 			LIB3270_POPUP template = {
 // 				.name		= "dns-error",
-// 				.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+// 				.type		= LIB3270_POPUP_TYPE_CONNECTION_ERROR,
 // 				.title		= _("DNS error"),
 // 				.summary	= _("Error resolving host name"),
-// 				.body		= "",
-// 				.label		= _("OK")
+// 				.body		= ""
 // 			};
 
 // 			lib3270_autoptr(LIB3270_POPUP) popup =
@@ -144,7 +142,7 @@
 // 				);
 
 // 			connection_close(hSession,-1);
-// 			lib3270_popup(hSession, popup, 0);
+// 			lib3270_popup_present(hSession, popup);
 
 // 			return;
 
@@ -163,7 +161,7 @@
 
 // 				LIB3270_POPUP popup = {
 // 					.name		= "dns-error",
-// 					.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+// 					.type		= LIB3270_POPUP_TYPE_CONNECTION_ERROR,
 // 					.title		= _("DNS error"),
 // 					.summary	= _("Error resolving host name"),
 // 					.body		= gai_strerror(rc),
@@ -171,7 +169,7 @@
 // 				};
 
 // 				connection_close(hSession,-1);
-// 				lib3270_popup(hSession, &popup, 0);
+// 				lib3270_popup_present(hSession, &popup);
 // 				return;
 
 // 			} else {
@@ -212,27 +210,25 @@
 
 		LIB3270_POPUP popup = {
 			.name		= "dns-error",
-			.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+			.type		= LIB3270_POPUP_TYPE_CONNECTION_ERROR,
 			.title		= _("DNS error"),
 			.summary	= _("Unexpected response to cancel request"),
-			.body		= gai_strerror(rc),
-			.label		= _("OK")
+			.body		= gai_strerror(rc)
 		};
 
-		lib3270_popup(hSession, &popup, 0);
+		lib3270_popup_present(hSession, &popup);
 
 	} else {
 
 		LIB3270_POPUP popup = {
 			.name		= "dns-timeout",
-			.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+			.type		= LIB3270_POPUP_TYPE_CONNECTION_ERROR,
 			.title		= _("DNS error"),
 			.summary	= _("Unable to resolve host name"),
-			.body		= strerror(ETIMEDOUT),
-			.label		= _("OK")
+			.body		= strerror(ETIMEDOUT)
 		};
 
-		lib3270_popup(hSession, &popup, 0);
+		lib3270_popup_present(hSession, &popup);
 
 	}
 	return 0;
@@ -246,15 +242,14 @@
 
 	LIB3270_POPUP popup = {
 		.name		= "dns-error",
-		.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+		.type		= LIB3270_POPUP_TYPE_CONNECTION_ERROR,
 		.title		= _("DNS error"),
 		.summary	= _("Unable to resolve host name"),
-		.body		= gai_strerror(args->err),
-		.label		= _("OK")
+		.body		= gai_strerror(args->err)
 	};
 
 	connection_close(hSession,-1);
-	lib3270_popup(hSession, &popup, 0);
+	lib3270_popup_present(hSession, &popup);
 
 	return 0;
  }
@@ -359,14 +354,13 @@
 
 		LIB3270_POPUP popup = {
 			.name		= "dns-error",
-			.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+			.type		= LIB3270_POPUP_TYPE_CONNECTION_ERROR,
 			.title		= _("DNS error"),
 			.summary	= _("Unable to resolve host name"),
-			.body		= gai_strerror(ret),
-			.label		= _("OK")
+			.body		= gai_strerror(ret)
 		};
 
-		lib3270_popup(hSession, &popup, 0);
+		lib3270_popup_present(hSession, &popup);
 
 		return NULL;
 

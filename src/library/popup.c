@@ -33,8 +33,6 @@
 #include <private/trace.h>
 #include <private/popup.h>
 
-/*--[ Implement ]------------------------------------------------------------------------------------*/
-
 LIB3270_EXPORT void lib3270_popup_async(H3270 *hSession, const LIB3270_POPUP *popup) {
 
 #ifdef DEBUG 
@@ -72,37 +70,30 @@ LIB3270_EXPORT void lib3270_popup_async(H3270 *hSession, const LIB3270_POPUP *po
 
 }
 
-LIB3270_EXPORT int lib3270_popup(H3270 *hSession, const LIB3270_POPUP *popup, unsigned char wait) {
+LIB3270_EXPORT int lib3270_popup_present(H3270 *hSession, const LIB3270_POPUP *popup) {
 
 	if(hSession->trace && lib3270_get_toggle(hSession,LIB3270_TOGGLE_EVENT_TRACE)) {
-
-		trace_event(hSession,"%s",popup->name);
-
-		if(popup->title && *popup->title) {
-			trace_event(hSession," - %s\n",popup->title);
-		} else {
-			trace_event(hSession,"\n");
-		}
-
-		if(popup->summary && *popup->summary) {
-			trace_event(hSession,"\t%s\n",popup->summary);
-		}
-
-		if(popup->body && *popup->body) {
-			trace_event(hSession,"\t%s\n",popup->body);
-		}
-
+		trace_event(
+			hSession,
+			"Presenting popup '%s': %s",
+			popup->name,
+			popup->name,popup->summary ? popup->summary : ""
+		);
 	}
 
 	if(hSession->log) {
-		lib3270_log_write(hSession,"popup","%s - %s",popup->name,popup->summary ? popup->summary : "");
+		lib3270_log_write(
+			hSession,
+			"popup",
+			"%s - %s",
+			popup->name,
+			popup->summary ? popup->summary : ""
+		);
 	}
 
-	return hSession->cbk.popup(hSession,popup,wait);
+	return hSession->cbk.popup(hSession,popup);
 }
 
-
-/// @brief Pop up an error dialog.
 void popup_an_error(H3270 *hSession, const char *fmt, ...) {
 
 	lib3270_autoptr(char) summary = NULL;
@@ -115,11 +106,11 @@ void popup_an_error(H3270 *hSession, const char *fmt, ...) {
 	}
 
 	LIB3270_POPUP popup = {
-		.type = LIB3270_NOTIFY_ERROR,
+		.type = LIB3270_POPUP_TYPE_ERROR,
 		.summary = summary
 	};
 
-	lib3270_popup(hSession,&popup,0);
+	lib3270_popup_present(hSession,&popup);
 
 }
 
@@ -135,24 +126,24 @@ void popup_system_error(H3270 *hSession, const char *title, const char *summary,
 	}
 
 	LIB3270_POPUP popup = {
-		.type = LIB3270_NOTIFY_ERROR,
+		.type = LIB3270_POPUP_TYPE_ERROR,
 		.title = title,
 		.summary = summary,
 		.body = body
 	};
 
-	lib3270_popup(hSession,&popup,0);
+	lib3270_popup_present(hSession,&popup);
 
 }
 
-LIB3270_EXPORT void lib3270_popup_dialog(H3270 *session, LIB3270_NOTIFY id, const char *title, const char *message, const char *fmt, ...) {
+LIB3270_EXPORT void lib3270_popup_dialog(H3270 *session, LIB3270_POPUP_TYPE id, const char *title, const char *message, const char *fmt, ...) {
 	va_list	args;
 	va_start(args, fmt);
 	lib3270_popup_va(session, id, title, message, fmt, args);
 	va_end(args);
 }
 
-LIB3270_EXPORT void lib3270_popup_va(H3270 *hSession, LIB3270_NOTIFY id, const char *title, const char *message, const char *fmt, va_list args) {
+LIB3270_EXPORT void lib3270_popup_va(H3270 *hSession, LIB3270_POPUP_TYPE id, const char *title, const char *message, const char *fmt, va_list args) {
 
 	lib3270_autoptr(char) body = NULL;
 
@@ -167,7 +158,7 @@ LIB3270_EXPORT void lib3270_popup_va(H3270 *hSession, LIB3270_NOTIFY id, const c
 		.body = body
 	};
 
-	lib3270_popup(hSession,&popup,0);
+	lib3270_popup_present(hSession,&popup);
 
 }
 
@@ -223,35 +214,5 @@ LIB3270_POPUP * lib3270_popup_clone_printf(const LIB3270_POPUP *origin, const ch
 	return popup;
 }
 
-static int def_popup(H3270 *hSession, const LIB3270_POPUP *popup, unsigned char GNUC_UNUSED wait) {
-#ifdef DEBUG 
-	const char * text[] = {
-		popup->name,
-		popup->title,
-		popup->summary,
-		popup->body
-	};
-
-	size_t ix;
-
-	for(ix = 0; ix < (sizeof(text)/sizeof(text[0])); ix++) {
-		if(text[ix] && *text[ix]) {
-			debug("---> %s",text[ix]);
-		}
-	}
-#endif // DEBUG
-
-	return ENOTSUP;
-}
-
-
-LIB3270_EXPORT void lib3270_set_popup_handler(H3270 *hSession, int (*handler)(H3270 *, const LIB3270_POPUP *, unsigned char wait)) {
-
-	if(handler)
-		hSession->cbk.popup = handler;
-	else
-		hSession->cbk.popup = def_popup;
-
-}
 
 

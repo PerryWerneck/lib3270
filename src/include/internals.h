@@ -30,7 +30,7 @@
 #include <lib3270/charset.h>
 #include <lib3270/session.h>
 #include <lib3270/actions.h>
-#include <lib3270/popup.h>
+// #include <lib3270/popup.h>
 #include <private/log.h>
 #include <lib3270/trace.h>
 #include <private/mainloop.h>
@@ -71,7 +71,7 @@
  * Prerequisite #includes.
  */
 #include <stdio.h>				/* Unix standard I/O library */
-#include <ctype.h>				/* Character classes */
+// #include <ctype.h>				/* Character classes */
 #include <string.h>				/* String manipulations */
 #ifndef _MSC_VER
 #include <strings.h>			/* strcasecmp() */
@@ -150,10 +150,6 @@ LIB3270_INTERNAL struct _ansictl {
 	char     vlnext;
 } ansictl;
 
-
-
-
-
 struct lib3270_state_callback {
 	LIB3270_LINKED_LIST_HEAD
 	void (*func)(H3270 *, int, void *);							/**< @brief Function to call */
@@ -224,7 +220,7 @@ LIB3270_INTERNAL char * lib3270_url_get(H3270 *hSession, const char *url, const 
 ///
 LIB3270_INTERNAL char * lib3270_file_get_contents(H3270 *hSession, const char *filename);
 
-// LIB3270_INTERNAL void lib3270_notify_tls(H3270 *hSession);
+// LIB3270_INTERNAL void LIB3270_POPUP_TYPE_tls(H3270 *hSession);
 
 
 #if defined(HAVE_LDAP) && defined (HAVE_LIBSSL)

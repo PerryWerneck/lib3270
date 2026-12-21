@@ -165,7 +165,7 @@ void ctlr_set_rows_cols(H3270 *session, int mn, int ovc, int ovr) {
 		if (ovc <= 0 || ovr <= 0) {
 			lib3270_popup_dialog(
 			    session,
-			    LIB3270_NOTIFY_ERROR,
+			    LIB3270_POPUP_TYPE_ERROR,
 			    _( "Invalid oversize" ),
 			    _( "The oversize values are invalid." ), \
 			    _( "%dx%d is negative or zero" ),
@@ -175,7 +175,7 @@ void ctlr_set_rows_cols(H3270 *session, int mn, int ovc, int ovr) {
 		} else if (ovc * ovr >= 0x4000) {
 			lib3270_popup_dialog(
 			    session,
-			    LIB3270_NOTIFY_ERROR,
+			    LIB3270_POPUP_TYPE_ERROR,
 			    _( "Invalid oversize" ),
 			    _( "The oversize values are too big." ), \
 			    _( "%dx%d screen size is bigger than the maximum size" ),
@@ -186,7 +186,7 @@ void ctlr_set_rows_cols(H3270 *session, int mn, int ovc, int ovr) {
 
 			lib3270_popup_dialog(
 			    session,
-			    LIB3270_NOTIFY_ERROR,
+			    LIB3270_POPUP_TYPE_ERROR,
 			    _( "Invalid oversize" ),
 			    _( "The oversize width is too small." ), \
 			    _( "The width %d is less than model %d columns (%d)" ),
@@ -197,7 +197,7 @@ void ctlr_set_rows_cols(H3270 *session, int mn, int ovc, int ovr) {
 
 			lib3270_popup_dialog(
 			    session,
-			    LIB3270_NOTIFY_ERROR,
+			    LIB3270_POPUP_TYPE_ERROR,
 			    _( "Invalid oversize" ),
 			    _( "The oversize height is too small." ), \
 			    _( "The height %d is less than model %d rows (%d)" ),

@@ -353,7 +353,7 @@ LIB3270_EXPORT int lib3270_paste_text(H3270 *hSession, const unsigned char *str)
 		// Can´t paste
 		lib3270_popup_dialog(
 		    hSession,
-		    LIB3270_NOTIFY_WARNING,
+		    LIB3270_POPUP_TYPE_WARNING,
 		    _( "Action failed" ),
 		    _( "Unable to paste text" ),
 		    "%s", sz == -EPERM ? _( "Keyboard is locked" ) : _( "Unexpected error" )

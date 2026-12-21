@@ -190,7 +190,7 @@ static int default_action(H3270, const char *, const char *) {
 
 static int print(H3270 *session, LIB3270_CONTENT_OPTION GNUC_UNUSED(mode)) {
 	lib3270_log_write(session, "print", "%s", "Printing is unavailable");
-	lib3270_popup_dialog(session, LIB3270_NOTIFY_WARNING, _( "Can't print" ), _( "Unable to print" ), "%s", strerror(ENOTSUP));
+	lib3270_popup_dialog(session, LIB3270_POPUP_TYPE_WARNING, _( "Can't print" ), _( "Unable to print" ), "%s", strerror(ENOTSUP));
 	return errno = ENOTSUP;
 }
 
@@ -201,14 +201,13 @@ static int save(H3270 *session, LIB3270_CONTENT_OPTION GNUC_UNUSED(mode), const 
 	lib3270_autoptr(char) summary = lib3270_strdup_printf( _("Cant save '%s'"),filename);
 	LIB3270_POPUP popup = {
 		.name		= "cant-save",
-		.type		= LIB3270_NOTIFY_INFO,
+		.type		= LIB3270_POPUP_TYPE_INFO,
 		.title		= _("Unsupported call"),
 		.summary	= summary,
-		.body		= _("The save operation is not supported by this session."),
-		.label		= _("OK")
+		.body		= _("The save operation is not supported by this session.")
 	};
 
-	lib3270_popup(session,&popup,0);
+	lib3270_popup_present(session,&popup);
 
 	return errno = ENOTSUP;
 }
@@ -220,14 +219,13 @@ static int load(H3270 *session, const char GNUC_UNUSED(*filename)) {
 	lib3270_autoptr(char) summary = lib3270_strdup_printf( _("Cant load '%s'"),filename);
 	LIB3270_POPUP popup = {
 		.name		= "cant-save",
-		.type		= LIB3270_NOTIFY_INFO,
+		.type		= LIB3270_POPUP_TYPE_INFO,
 		.title		= _("Unsupported call"),
 		.summary	= summary,
-		.body		= _("The load operation is not supported by this session."),
-		.label		= _("OK")
+		.body		= _("The load operation is not supported by this session.")
 	};
 
-	lib3270_popup(session,&popup,0);
+	lib3270_popup_present(session,&popup);
 	
 	return errno = ENOTSUP;
 }
@@ -322,6 +320,27 @@ static int autologin(H3270 *hSession) {
 
 }
 
+static int def_popup(H3270 *hSession, const LIB3270_POPUP *popup) {
+#ifdef DEBUG 
+	const char * text[] = {
+		popup->name,
+		popup->title,
+		popup->summary,
+		popup->body
+	};
+
+	size_t ix;
+
+	for(ix = 0; ix < (sizeof(text)/sizeof(text[0])); ix++) {
+		if(text[ix] && *text[ix]) {
+			debug("---> %s",text[ix]);
+		}
+	}
+#endif // DEBUG
+
+	return ENOTSUP;
+}
+
 void lib3270_session_reset_callbacks(H3270 *hSession) {
 	
 	// Default calls
@@ -379,10 +398,11 @@ void lib3270_session_reset_callbacks(H3270 *hSession) {
 	hSession->cbk.action					= default_action;
 	hSession->cbk.word_selected				= nop_void;
 	hSession->cbk.reconnect_allowed			= reconnect_allowed;
+	hSession->cbk.popup						= def_popup;
+	hSession->cbk.ssl_message				= nop_void;
 
 	#pragma GCC diagnostic pop
 
-	lib3270_set_popup_handler(hSession, NULL);
 	lib3270_log_close(hSession);
 	lib3270_trace_close(hSession);
 

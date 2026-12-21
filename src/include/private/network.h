@@ -36,10 +36,6 @@
 
  #define NETWORK_BUFFER_LENGTH	16384
 
- typedef struct lib3270_ssl_message {
-	LIB3270_POPUP_HEAD			///< @brief Standard popup fields.
-	const char		* icon;		///< @brief Icon name from https://specifications.freedesktop.org/icon-naming-spec/icon-naming-spec-latest.html
- } LIB3270_SSL_MESSAGE;
 
  typedef struct _lib3270_net_context {
 
@@ -121,8 +117,7 @@
  /// @brief Set SSL message for session.
  /// @param hSession Session handle.
  /// @param message The message to set.
- /// @return 0 if the message was already set, 1 if the message was set.
- LIB3270_INTERNAL int set_ssl_message(H3270 *hSession, const LIB3270_SSL_MESSAGE *message);
+ LIB3270_INTERNAL int set_ssl_message(H3270 *hSession, const LIB3270_POPUP *message);
 
  ///
  /// @brief Start TLS/SSL

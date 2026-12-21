@@ -33,7 +33,7 @@
 
 #include <internals.h>
 
-#include "telnetc.h"
+// #include "telnetc.h"
 #include <private/host.h>
 #include <private/status.h>
 #include <errno.h>
@@ -45,7 +45,7 @@
 #include <private/intl.h>
 #include <private/trace.h>
 #include <private/pointer.h>
-#include <private/util.h>
+#include <lib3270/popup.h>
 #include <string.h>
 
 #include <private/network.h>
@@ -182,11 +182,10 @@ LIB3270_INTERNAL int session_connect(H3270 *hSession, int seconds) {
 			
 			static const LIB3270_POPUP failed = {
 				.name		= "scheme-init-failed",
-				.type		= LIB3270_NOTIFY_CRITICAL,
+				.type		= LIB3270_POPUP_TYPE_CRITICAL,
 				.title		= N_("Connection error"),
 				.summary	= N_("Connection scheme initialization failed"),
-				.body		= "",
-				.label		= N_("OK")
+				.body		= ""
 			};
 
 			lib3270_autoptr(LIB3270_POPUP) popup =
@@ -198,7 +197,7 @@ LIB3270_INTERNAL int session_connect(H3270 *hSession, int seconds) {
 					strerror(rc)
 				);
 
-			lib3270_popup(hSession, popup, 0);
+			lib3270_popup_present(hSession, popup);
 			connection_close(hSession,rc);
 			return rc;
 
@@ -248,28 +247,26 @@ LIB3270_INTERNAL int session_connect(H3270 *hSession, int seconds) {
 		if (setsockopt(hSession->connection.sock, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof timeout) < 0) {
 			LIB3270_POPUP popup = {
 				.name		= "socket-timeout-failed",
-				.type		= LIB3270_NOTIFY_NETWORK_ERROR,
+				.type		= LIB3270_POPUP_TYPE_NETWORK_ERROR,
 				.title		= _("Network I/O error"),
 				.summary	= _("Unable to set socket receive timeout"),
-				.body		= strerror(errno),
-				.label		= _("OK")
+				.body		= strerror(errno)
 			};
 			connection_close(hSession,errno);
-			lib3270_popup(hSession, &popup, 0);
+			lib3270_popup_present(hSession, &popup);
 			return;
 		}
 
 		if (setsockopt(hSession->connection.sock, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof timeout) < 0) {
 			LIB3270_POPUP popup = {
 				.name		= "socket-timeout-failed",
-				.type		= LIB3270_NOTIFY_NETWORK_ERROR,
+				.type		= LIB3270_POPUP_TYPE_NETWORK_ERROR,
 				.title		= _("Network I/O error"),
 				.summary	= _("Unable to set socket send timeout"),
-				.body		= strerror(errno),
-				.label		= _("OK")
+				.body		= strerror(errno)
 			};
 			connection_close(hSession,errno);
-			lib3270_popup(hSession, &popup, 0);
+			lib3270_popup_present(hSession, &popup);
 			return;
 		}
 

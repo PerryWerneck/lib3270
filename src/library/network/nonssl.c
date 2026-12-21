@@ -42,15 +42,14 @@
 
 	LIB3270_POPUP popup = {
 		.name		= "tls-not-available",
-		.type		= LIB3270_NOTIFY_NO_TLS,
+		.type		= LIB3270_POPUP_TYPE_NO_TLS,
 		.title		= _("Connection error"),
 		.summary	= _("Unable to activate TLS/SSL"),
-		.body		= _("The lib3270 library was not built with TLS/SSL support."),
-		.label		= _("Ok")
+		.body		= _("The lib3270 library was not built with TLS/SSL support.")
 	};
 
 	connection_close(hSession,ENOTSUP);
-	lib3270_popup(hSession, &popup, 0);
+	lib3270_popup_present(hSession, &popup);
 
 	return errno = ENOTSUP;
 

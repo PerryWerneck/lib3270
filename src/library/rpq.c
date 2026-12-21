@@ -54,18 +54,17 @@
 #include <stdlib.h>
 #endif // !ANDROID
 
-// #include "api.h"
-
 #include <assert.h>
 #include <stdarg.h>
 #include <private/3270ds.h>
+#include <ctype.h>
 
 #include <private/popup.h>
-//#include "tablesc.h"
+// #include "tablesc.h"
 #include "telnetc.h"
 #include <private/trace.h>
-#include <private/util.h>
-#include "sf.h"
+// #include <private/util.h>
+// #include "sf.h"
 
 #include <private/log.h>
 
@@ -219,7 +218,7 @@ void do_qr_rpqnames(H3270 *hSession) {
 
 		default:		/* unsupported ID, (can't happen) */
 			lib3270_popup_dialog(	hSession,
-			                        LIB3270_NOTIFY_ERROR,
+			                        LIB3270_POPUP_TYPE_ERROR,
 			                        _( "RPQ Error" ),
 			                        _( "Unsupported RPQ term" ),
 			                        _( "RPQ term %d is unknown" ), term_id );

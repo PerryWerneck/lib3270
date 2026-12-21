@@ -71,7 +71,7 @@ struct ta;
 #include <private/trace.h>
 #include <private/pointer.h>
 #include <private/util.h>
-
+#include <ctype.h>
 #include <private/input.h>
 #include <lib3270/actions.h>
 

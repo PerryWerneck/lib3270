@@ -40,6 +40,10 @@ typedef struct _lib3270_session_callbacks {
 	// Selection
 	void (*selection_update)(H3270 *session, int start, int end);
 
+	// Dialogs
+	int (*popup)(H3270 *hSession, const LIB3270_POPUP *popup);
+	void (*ssl_message)(H3270 *hSession, const LIB3270_POPUP *message);
+
 	// OIA
 	void (*program_message)(H3270 *session, LIB3270_MESSAGE id, const char *message);
 
@@ -73,6 +77,7 @@ typedef struct _lib3270_session_callbacks {
 	/// @retval ENODATA The autologin script is not defined.
 	int (*autologin)(H3270 *session);
 
+
 	// TODO: Check if this are still necessary
 	void (*display)(H3270 *session);
 	void (*set_width)(H3270 *session, int width);
@@ -96,8 +101,6 @@ typedef struct _lib3270_session_callbacks {
 	int  (*print)(H3270 *session, LIB3270_CONTENT_OPTION mode);
 	int  (*save)(H3270 *session, LIB3270_CONTENT_OPTION mode, const char *filename);
 	int  (*load)(H3270 *hSession, const char *filename);
-
-	int  (*popup)(H3270 *hSession, const LIB3270_POPUP *popup, unsigned char wait);
 
 	void (*word_selected)(H3270 *hSession, int start, int end);
 

@@ -119,14 +119,13 @@
 			LIB3270_POPUP popup = {
 				.summary	= _("Disconnected from host."),
 				.body		= _("The secure connection has been closed cleanly."),
-				.type		= LIB3270_NOTIFY_DISCONNECTED,
-				.title		= _("TLS/SSL error"),
-				.label		= _("OK")
+				.type		= LIB3270_POPUP_TYPE_DISCONNECTED,
+				.title		= _("TLS/SSL error")
 			};
 
 			connection_close(context->hSession, -1);
 
-			lib3270_popup(hSession,&popup,0);
+			lib3270_popup_present(hSession,&popup);
 
 		}
 		return;
@@ -144,14 +143,13 @@
 			LIB3270_POPUP popup = {
 				.summary	= _("System error occurred while receiving data securely"),
 				.body		= strerror(code),
-				.type		= LIB3270_NOTIFY_NETWORK_IO_ERROR,
-				.title		= _("Network I/O error"),
-				.label		= _("OK")
+				.type		= LIB3270_POPUP_TYPE_NETWORK_IO_ERROR,
+				.title		= _("Network I/O error")
 			};
 
 			connection_close(context->hSession, -1);
 
-			lib3270_popup(hSession,&popup,0);
+			lib3270_popup_present(hSession,&popup);
 
 		}
 		return;
@@ -165,14 +163,13 @@
 	LIB3270_POPUP popup = {
 		.summary	= _("Error occurred while receiving data securely"),
 		.body		= errors,
-		.type		= LIB3270_NOTIFY_NETWORK_IO_ERROR,
-		.title		= _("Network I/O error"),
-		.label		= _("OK")
+		.type		= LIB3270_POPUP_TYPE_NETWORK_IO_ERROR,
+		.title		= _("Network I/O error")
 	};
 
 	connection_close(context->hSession, -1);
 
-	lib3270_popup(hSession,&popup,0);
+	lib3270_popup_present(hSession,&popup);
 
  }
 
@@ -203,14 +200,13 @@
 			LIB3270_POPUP popup = {
 				.summary	= _("Disconnected from host."),
 				.body		= _("The secure connection has been closed cleanly."),
-				.type		= LIB3270_NOTIFY_DISCONNECTED,
-				.title		= _("TLS/SSL error"),
-				.label		= _("OK")
+				.type		= LIB3270_POPUP_TYPE_DISCONNECTED,
+				.title		= _("TLS/SSL error")
 			};
 
 			connection_close(context->hSession, -1);
 
-			lib3270_popup(hSession,&popup,0);
+			lib3270_popup_present(hSession,&popup);
 
 		}
 		return -ENOTCONN;
@@ -224,14 +220,13 @@
 			LIB3270_POPUP popup = {
 				.summary	= _("System error occurred while sending data securely"),
 				.body		= strerror(code),
-				.type		= LIB3270_NOTIFY_NETWORK_IO_ERROR,
-				.title		= _("Network I/O error"),
-				.label		= _("OK")
+				.type		= LIB3270_POPUP_TYPE_NETWORK_IO_ERROR,
+				.title		= _("Network I/O error")
 			};
 
 			connection_close(context->hSession, -1);
 
-			lib3270_popup(hSession,&popup,0);
+			lib3270_popup_present(hSession,&popup);
 
 			return -code;
 		}
@@ -245,14 +240,13 @@
 	LIB3270_POPUP popup = {
 		.summary	= _("Error occurred while sending data securely"),
 		.body		= errors,
-		.type		= LIB3270_NOTIFY_NETWORK_IO_ERROR,
-		.title		= _("Network I/O error"),
-		.label		= _("OK")
+		.type		= LIB3270_POPUP_TYPE_NETWORK_IO_ERROR,
+		.title		= _("Network I/O error")
 	};
 
 	connection_close(context->hSession, -1);
 
-	lib3270_popup(hSession,&popup,0);
+	lib3270_popup_present(hSession,&popup);
 
 	return -1;
 

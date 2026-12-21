@@ -121,11 +121,10 @@
 
 		LIB3270_POPUP popup = {
 			.name		= "ssl-context-error",
-			.type		= LIB3270_NOTIFY_ERROR,
+			.type		= LIB3270_POPUP_TYPE_ERROR,
 			.title		= _("Internal error"),
 			.summary	= _("Error creating SSL context"),
-			.body		= _("Unexpected error getting global SSL context"),
-			.label		= _("OK")
+			.body		= _("Unexpected error getting global SSL context")
 		};
 
 		connection_close(hSession,errno);
@@ -149,11 +148,10 @@
 
 		LIB3270_POPUP popup = {
 			.name		= "ssl-ssl-error",
-			.type		= LIB3270_NOTIFY_ERROR,
+			.type		= LIB3270_POPUP_TYPE_ERROR,
 			.title		= _("Internal error"),
 			.summary	= _("Error creating SSL connection"),
-			.body		= _("Unexpected error on SSL_new()"),
-			.label		= _("OK")
+			.body		= _("Unexpected error on SSL_new()")
 		};
 
 		connection_close(hSession,errno);
@@ -180,11 +178,10 @@
 
 		LIB3270_POPUP popup = {
 			.name		= "ssl-thread-error",
-			.type		= LIB3270_NOTIFY_ERROR,
+			.type		= LIB3270_POPUP_TYPE_ERROR,
 			.title		= _("Internal error"),
 			.summary	= _("Error creating SSL negotiation thread"),
-			.body		= strerror(errno),
-			.label		= _("OK")
+			.body		= strerror(errno)
 		};
 
 		connection_close(hSession,errno);
@@ -221,7 +218,7 @@
 
 	debug("--------------> %s",SSL_state_string_long(context->ssl));
 
-	if(!hSession->ssl.message.name) {
+	if(!hSession->ssl.message) {
 		set_ssl_message(hSession,openssl_message_from_code(X509_V_OK));
 		set_ssl_state(hSession,LIB3270_SSL_SECURE);
 	} else {
@@ -262,14 +259,13 @@
 		{
 			LIB3270_POPUP popup = {
 				.name		= "connect-error",
-				.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+				.type		= LIB3270_POPUP_TYPE_CONNECTION_ERROR,
 				.title		= _("Connection error"),
 				.summary	= _("Unable to set socket timeout"),
-				.body		= strerror(errno),
-				.label		= _("OK")
+				.body		= strerror(errno)
 			};
 		
-			lib3270_popup(context->hSession, &popup, 0);
+			lib3270_popup_present(context->hSession, &popup);
 			connection_close(context->hSession,errno);
 			context_free(context);
 			return 0;
@@ -280,14 +276,13 @@
 		{
 			LIB3270_POPUP popup = {
 				.name		= "connect-error",
-				.type		= LIB3270_NOTIFY_CONNECTION_ERROR,
+				.type		= LIB3270_POPUP_TYPE_CONNECTION_ERROR,
 				.title		= _("Connection error"),
 				.summary	= _("Unable to set socket timeout"),
-				.body		= strerror(errno),
-				.label		= _("OK")
+				.body		= strerror(errno)
 			};
 		
-			lib3270_popup(context->hSession, &popup, 0);
+			lib3270_popup_present(context->hSession, &popup);
 			connection_close(context->hSession,errno);
 			context_free(context);
 			return 0;
@@ -328,11 +323,11 @@
 		if(connect_result == 1) {
 
 			trace_ssl(context->hSession,"TLS/SSL connection established\n");
-			if(!context->hSession->ssl.message.name) {
+			if(!context->hSession->ssl.message) {
 				set_ssl_message(context->hSession,openssl_message_from_code(X509_V_OK));
 			}
 
-		} else if(context->hSession->ssl.message.name) {
+		} else if(context->hSession->ssl.message) {
 
 			connection_close(context->hSession,-1);
 			lib3270_popup_async(context->hSession, (LIB3270_POPUP *) &context->hSession->ssl.message);
@@ -367,9 +362,8 @@
 	
 			LIB3270_POPUP popup = {
 				.body		= body,
-				.type		= LIB3270_NOTIFY_TLS_ERROR,
-				.title		= _("TLS/SSL error"),
-				.label		= _("OK")
+				.type		= LIB3270_POPUP_TYPE_TLS_ERROR,
+				.title		= _("TLS/SSL error")
 			};
 
 			connection_close(context->hSession, -1);
@@ -432,7 +426,7 @@
 
 		lib3270_autoptr(X509) cert = SSL_get_peer_certificate(context->ssl);
 		lib3270_autoptr(char) server_name = lib3270_get_server_name(context->hSession);
-		const LIB3270_SSL_MESSAGE *ssl_message = NULL;
+		const LIB3270_POPUP *ssl_message = NULL;
 
 		if(cert && server_name && *server_name) {
 
@@ -469,8 +463,7 @@
 					.title		= _("FQDN validation error"),
 					.summary	= ssl_message->summary,
 					.body		= ssl_message->body,
-					.type		= LIB3270_NOTIFY_TLS_ERROR,
-					.label		= _("OK")
+					.type		= LIB3270_POPUP_TYPE_TLS_ERROR
 				};
 
 				connection_close(context->hSession, -1);

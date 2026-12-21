@@ -78,7 +78,6 @@ extern "C"
 	/// @param hSession	Session handle.
 	/// @see lib3270_get_session_callbacks
 	/// @see lib3270_register_state_change
-	/// @see lib3270_set_popup_handler
 	/// @see lib3270_log_close
 	/// @see lib3270_trace_close
 	LIB3270_EXPORT void lib3270_session_reset_callbacks(H3270 *hSession);

@@ -446,7 +446,7 @@
 
  static void popup(H3270 *session, const LIB3270_POPUP *popup) {
 	// No async popup on default mainloop, just forward to the sync version.
-	session->cbk.popup(session,popup,0);
+	session->cbk.popup(session,popup);
  }
 
  static void timer_finalize(H3270 *session, LIB3270_TIMER_CONTEXT * context) {

@@ -103,7 +103,7 @@
 
 	debug("------------> cert_error=%d (%s) approve=%d",cert_error,X509_verify_cert_error_string(cert_error),approve);
 
-	const LIB3270_SSL_MESSAGE *ssl_message = NULL;
+	const LIB3270_POPUP *ssl_message = NULL;
 	if(cert_error) {
 		ssl_message = openssl_message_from_code(cert_error);
 	}

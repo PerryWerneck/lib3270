@@ -673,7 +673,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.name = "enter",
 			.type = LIB3270_ACTION_TYPE_GENERIC,
 
-			.keys = NULL,
+			.keys = "enter",
 			.icon = "ok",
 			.label = N_("Enter"),
 			.summary = N_( "Send the screen to the host" ),

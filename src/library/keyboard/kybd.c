@@ -1599,6 +1599,48 @@ static Boolean remargin(H3270 *hSession, int lmargin) {
 	return True;
 }
 
+LIB3270_EXPORT int lib3270_keyboard_input_character(H3270 *hSession, const char *input) {
+
+	if(!(input && *input)) {
+		return errno = EINVAL;
+	}
+
+	if (hSession->kybdlock) {
+		trace_event(hSession,"keyboard locked, string dropped\n");
+		return errno = EPERM;
+	}
+
+	for(const LIB3270_ACTION *action = lib3270_get_actions();action->name;action++) {
+		if(action->keys && !strcasecmp(action->keys,input)) {
+
+			if(!action->activatable) {
+				return errno = EPERM;
+			}
+			return action->activate(hSession,"");
+		}
+
+	}
+
+	int ebc = (int) asc2ebc(hSession,&input);
+	if(!(ebc && *input)) {
+		return errno = EINVAL;
+	}
+
+	trace_event(hSession," %s -> Key(\"%s\") Hex(%02x)\n",ia_name[IA_STRING], ctl_see((int) *input), (int) *input);
+
+	if(IN_3270) {
+		Boolean skipped;
+		(void) key_Character(hSession, ebc, 0, False, &skipped);
+	} else if (IN_ANSI) {
+		net_sendc(hSession,(char) *input);
+	} else {
+		return errno = ENOTCONN;
+	}
+
+	return 0;
+}
+
+
 LIB3270_EXPORT const char * lib3270_keyboard_emulate_input(H3270 *hSession, const char *input, int pasting) {
 	enum { 
 		BASE, 

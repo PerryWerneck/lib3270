@@ -174,7 +174,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 		// Navigation actions
 		//
 		{
-			.name = "up",
+			.name = "ArrowUp",
 			.type = LIB3270_ACTION_TYPE_NAVIGATION,
 
 			.keys = "Up,KP_Up",
@@ -189,7 +189,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 		},
 
 		{
-			.name = "down",
+			.name = "ArrowDown",
 			.type = LIB3270_ACTION_TYPE_NAVIGATION,
 
 			.keys = "Down,KP_Down",
@@ -204,7 +204,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 		},
 
 		{
-			.name = "left",
+			.name = "ArrowLeft",
 			.type = LIB3270_ACTION_TYPE_NAVIGATION,
 
 			.keys = "Left,KP_Left",
@@ -219,7 +219,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 		},
 
 		{
-			.name = "right",
+			.name = "ArrowRight",
 			.type = LIB3270_ACTION_TYPE_NAVIGATION,
 
 			.keys = "Right,KP_Right",

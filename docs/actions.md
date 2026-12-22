@@ -24,10 +24,10 @@ These commands open and close the connection.
 
 | Command | Name | Key | What it does |
 | --- | --- | --- | --- |
-| `up` | Up | Up arrow | Move the cursor up one row. From the top row it continues at the bottom. |
-| `down` | Down | Down arrow | Move the cursor down one row. From the bottom row it continues at the top. |
-| `left` | Left | Left arrow | Move the cursor one position to the left. At the start of a line it continues at the end of the line above. |
-| `right` | Right | Right arrow | Move the cursor one position to the right. At the end of a line it continues at the start of the line below. |
+| `ArrowUp` | Up | Up arrow | Move the cursor up one row. From the top row it continues at the bottom. |
+| `ArrowDown` | Down | Down arrow | Move the cursor down one row. From the bottom row it continues at the top. |
+| `ArrowLeft` | Left | Left arrow | Move the cursor one position to the left. At the start of a line it continues at the end of the line above. |
+| `ArrowRight` | Right | Right arrow | Move the cursor one position to the right. At the end of a line it continues at the start of the line below. |
 | `newline` | New line | Right Control | Move the cursor to the beginning of the next line. If that spot is locked, it moves to the next place you can type. |
 | `previous-word` | Previous word | | Move the cursor to the beginning of the previous word you can type in. |
 | `next-word` | Next word | Ctrl+Right | Move the cursor to the beginning of the next word you can type in. |

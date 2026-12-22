@@ -113,9 +113,7 @@ static unsigned short color_from_fa(H3270 *hSession, unsigned char fa) {
 	return get_color_pair(0,0) | LIB3270_ATTR_FIELD | ((FA_IS_HIGH(fa)) ? LIB3270_ATTR_INTENSIFY : 0);
 }
 
-/*
- * Find the display attributes for a baddr, fa_addr and fa.
- */
+/// @brief Find the display attributes for a baddr, fa_addr and fa.
 static unsigned int calc_attrs(H3270 *session, int baddr, int fa_addr, int fa) {
 	unsigned short fg=0, bg=0;
 	unsigned int a = 0;
@@ -372,6 +370,7 @@ int screen_enumerate_contents(H3270 *hSession, const lib3270_charset *charset, i
 
 	out.fa = get_field_attribute(hSession,bstart);
 	out.attr = calc_attrs(hSession, bstart, bstart, out.fa);
+	out.baddr = bstart;
 
 	fa_addr = field_addr(hSession,bstart); // may be -1, that's okay
 

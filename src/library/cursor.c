@@ -89,7 +89,7 @@ static void do_left(H3270 *hSession) {
 	do_move(hSession,baddr);
 }
 
-static int cursor_left(H3270 *hSession) {
+static __attribute__((always_inline)) inline int cursor_left(H3270 *hSession) {
 	debug("%s: kybdlock=%d OERR=%s",__FUNCTION__,(int) hSession->kybdlock, (KYBDLOCK_IS_OERR(hSession) ? "yes" : "no"));
 
 #if defined(X3270_ANSI) /*[*/
@@ -111,7 +111,7 @@ static int cursor_left(H3270 *hSession) {
 	return 0;
 }
 
-static int cursor_right(H3270 *hSession) {
+static __attribute__((always_inline)) inline int cursor_right(H3270 *hSession) {
 	register int	baddr;
 
 	debug("%s: kybdlock=%d OERR=%s",__FUNCTION__,(int) hSession->kybdlock, (KYBDLOCK_IS_OERR(hSession) ? "yes" : "no"));
@@ -132,7 +132,7 @@ static int cursor_right(H3270 *hSession) {
 	return 0;
 }
 
-static int cursor_up(H3270 *hSession) {
+static __attribute__((always_inline)) inline int cursor_up(H3270 *hSession) {
 	register int	baddr;
 
 	debug("%s: kybdlock=%d OERR=%s",__FUNCTION__,(int) hSession->kybdlock, (KYBDLOCK_IS_OERR(hSession) ? "yes" : "no"));
@@ -151,7 +151,7 @@ static int cursor_up(H3270 *hSession) {
 	return 0;
 }
 
-static int cursor_down(H3270 *hSession) {
+static __attribute__((always_inline)) inline int cursor_down(H3270 *hSession) {
 	register int baddr;
 
 	debug("%s: kybdlock=%d OERR=%s",__FUNCTION__,(int) hSession->kybdlock, (KYBDLOCK_IS_OERR(hSession) ? "yes" : "no"));

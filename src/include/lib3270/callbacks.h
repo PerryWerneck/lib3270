@@ -56,7 +56,7 @@ typedef struct _lib3270_session_callbacks {
 	void (*typeahead_state)(H3270 *session, unsigned char on, const char *symbol);
 
 	// Indicates an active physical/logical connection to a 3174/3274-style Control Unit (or TCP/IP host emulating one).	
-	void (*session_active_state)(H3270 *session, unsigned char on, const char *status);
+	void (*session_active_state)(H3270 *session, unsigned char on, const char *symbol);
 
 	void (*script_state)(H3270 *session, unsigned char on, const char *symbol);
 

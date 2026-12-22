@@ -204,7 +204,8 @@ LIB3270_EXPORT int lib3270_script_free(lib3270_script *script) {
 		hSession->cbk.script_state(
 			script->hSession,
 			0,
-			script->hSession->charset.symbols[LIB3270_SYMBOL_BLANK]
+			script->hSession->charset.symbols[LIB3270_SYMBOL_BLANK],
+			""
 		);
 		hSession->script = NULL;
 	}
@@ -240,7 +241,8 @@ LIB3270_EXPORT int lib3270_script_pause(lib3270_script *script) {
 		script->hSession->cbk.script_state(
 			script->hSession,
 			2,
-			script->hSession->charset.symbols[LIB3270_SYMBOL_SCRIPT_WAITING]
+			script->hSession->charset.symbols[LIB3270_SYMBOL_SCRIPT_WAITING],
+			script->name
 		);
 	}
 	return 0;
@@ -261,7 +263,8 @@ LIB3270_EXPORT int lib3270_script_resume(lib3270_script *script) {
 		script->hSession->cbk.script_state(
 			script->hSession,
 			1,
-			script->hSession->charset.symbols[LIB3270_SYMBOL_SCRIPT_RUNNING]
+			script->hSession->charset.symbols[LIB3270_SYMBOL_SCRIPT_RUNNING],
+			script->name
 		);
 	}
 

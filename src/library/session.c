@@ -320,6 +320,25 @@ static int autologin(H3270 *hSession) {
 
 }
 
+#ifdef DEBUG
+static void control_unit_state(H3270 *, unsigned char, const char *symbol) {
+	debug("%s changes to ---> '%s'",__FUNCTION__,symbol);
+}
+	
+static void session_ownership_state(H3270 *, const LIB3270_CSTATE state, const char *symbol) {
+	debug("%s changes to ---> '%s' (%d)",__FUNCTION__,symbol,(int) state);
+}
+
+static void session_active_state(H3270 *, unsigned char, const char *symbol) {
+	debug("%s changes to ---> '%s'",__FUNCTION__,symbol);
+}
+
+static void program_message(H3270 *, LIB3270_MESSAGE, const char *message) {
+	debug("%s changes to ---> '%s'",__FUNCTION__,message);
+}
+
+#endif // DEBUG
+
 static int def_popup(H3270 *hSession, const LIB3270_POPUP *popup) {
 #ifdef DEBUG 
 	const char * text[] = {
@@ -358,12 +377,21 @@ void lib3270_session_reset_callbacks(H3270 *hSession) {
 	hSession->cbk.selection_update			= selection_update;
 
 	// OIA
+	hSession->cbk.typeahead_state			= nop_void;
+	hSession->cbk.script_state				= nop_void;
+	hSession->cbk.update_luname				= nop_void;
+
+#ifdef DEBUG
+	hSession->cbk.program_message			= program_message;
+	hSession->cbk.control_unit_state		= control_unit_state;
+	hSession->cbk.session_ownership_state	= session_ownership_state;
+	hSession->cbk.session_active_state		= session_active_state;
+#else
 	hSession->cbk.program_message			= nop_void;
 	hSession->cbk.control_unit_state		= nop_void;
 	hSession->cbk.session_ownership_state	= nop_void;
-	hSession->cbk.typeahead_state			= nop_void;
 	hSession->cbk.session_active_state		= nop_void;
-	hSession->cbk.script_state				= nop_void;
+#endif
 
 	// Cursor
 	hSession->cbk.cursor_move				= nop_void;
@@ -393,7 +421,6 @@ void lib3270_session_reset_callbacks(H3270 *hSession) {
 	hSession->cbk.print						= print;
 	hSession->cbk.save						= save;
 	hSession->cbk.load						= load;
-	hSession->cbk.update_luname				= nop_void;
 	hSession->cbk.update_url				= nop_void;
 	hSession->cbk.action					= default_action;
 	hSession->cbk.word_selected				= nop_void;

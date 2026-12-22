@@ -46,6 +46,7 @@ typedef struct _lib3270_session_callbacks {
 
 	// OIA
 	void (*program_message)(H3270 *session, LIB3270_MESSAGE id, const char *message);
+	void (*update_luname)(H3270 *session, const char *name);
 
 	// @brief Active after controller confirmation and cleared for terminal wait or disconnection; traditionally shown as an underlined A (or B for TN3270E)
 	void (*control_unit_state)(H3270 *session, unsigned char on, const char *symbol);
@@ -58,7 +59,7 @@ typedef struct _lib3270_session_callbacks {
 	// Indicates an active physical/logical connection to a 3174/3274-style Control Unit (or TCP/IP host emulating one).	
 	void (*session_active_state)(H3270 *session, unsigned char on, const char *symbol);
 
-	void (*script_state)(H3270 *session, unsigned char on, const char *symbol);
+	void (*script_state)(H3270 *session, unsigned char on, const char *symbol, const char *script_name);
 
 	// Cursor
 	void (*cursor_move)(H3270 *session, unsigned short row, unsigned short col);
@@ -84,7 +85,6 @@ typedef struct _lib3270_session_callbacks {
 	void (*update)(H3270 *session, int baddr, unsigned short ebc, const char *asc, unsigned short attr, unsigned char cursor);
 	void (*changed)(H3270 *session, int offset, int len);
 	void (*update_toggle)(H3270 *session, LIB3270_TOGGLE_ID ix, unsigned char value, LIB3270_TOGGLE_TYPE reason, const char *name);
-	void (*update_luname)(H3270 *session, const char *name);
 	void (*update_connect)(H3270 *session, unsigned char connected);
 	void (*update_model)(H3270 *session, const char *name, int model, int rows, int cols);
 	void (*update_ssl)(H3270 *session, LIB3270_SSL_STATE state);

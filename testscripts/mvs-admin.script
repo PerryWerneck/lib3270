@@ -19,7 +19,8 @@
 #
 fail(LOGON REJECTED)					# Abend if 'LOGON REJECTED' appears while waiting
 fail(COMMAND NOT ACCEPTED DURING LOGON)	# Abend if 'logon rejected' appears while waiting
-connect() 								# Empty URL to use default host.
+connect									# Empty URL to use default host.
+wait(Logon)
 input(tso\n) 							# Input "tso" and send an enter.
 wait(IKJ56700A) 						# Wait for "IKJ56700A" appear on the screen 
 input(HERC03\n) 						# Input User

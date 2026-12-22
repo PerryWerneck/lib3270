@@ -276,15 +276,11 @@ static void ctlr_connect(H3270 *hSession, int GNUC_UNUSED(ignored), void GNUC_UN
 	hSession->crm_nattr = 0;
 }
 
-/**
- * @brief Perform an erase command, which may include changing the (virtual) screen size.
- *
- */
+/// @brief Perform an erase command, which may include changing the (virtual) screen size.
 void ctlr_erase(H3270 *session, int alt) {
 
 	kybd_inhibit(session,False);
 	ctlr_clear(session,True);
-	session->cbk.screen_erase(session);
 
 	if(alt == session->screen_alt)
 		return;
@@ -412,9 +408,7 @@ static void insert_sa1(H3270 *hSession, unsigned char attr, unsigned char value,
 	*anyp = False;
 }
 
-/**
- * @brief Translate an internal character set number to a 3270DS characte set number.
- */
+/// @brief Translate an internal character set number to a 3270DS characte set number.
 static unsigned char host_cs(unsigned char cs) {
 	switch (cs & CS_MASK) {
 	case CS_APL:
@@ -452,9 +446,7 @@ static void insert_sa(H3270 *hSession, int baddr, unsigned char *current_fgp, un
 }
 
 
-/**
- * @brief Process a 3270 Read-Modified command and transmit the data back to the host.
- */
+/// @brief Process a 3270 Read-Modified command and transmit the data back to the host.
 void ctlr_read_modified(H3270 *hSession, unsigned char aid_byte, Boolean all) {
 	register int	baddr, sbaddr;
 	Boolean			send_data = True;

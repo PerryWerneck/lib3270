@@ -66,7 +66,7 @@ LIB3270_EXPORT int lib3270_action_activate(const LIB3270_ACTION *action, H3270 *
 
 }
 
-LIB3270_EXPORT int lib3270_activate_by_name(H3270 *hSession, const char *name, const char *arg) {
+LIB3270_EXPORT int lib3270_action_activate_by_name(H3270 *hSession, const char *name, const char *arg) {
 	const LIB3270_ACTION *action = lib3270_action_get_by_name(name);
 
 	if(action)
@@ -92,7 +92,7 @@ LIB3270_EXPORT void lib3270_action_group_notify(H3270 *hSession, LIB3270_ACTION_
 
 }
 
-LIB3270_EXPORT const void * lib3270_register_action_group_listener(H3270 *hSession, LIB3270_ACTION_GROUP group, void (*func)(H3270 *, void *),void *data) {
+LIB3270_EXPORT const void * lib3270_action_group_add_listener(H3270 *hSession, LIB3270_ACTION_GROUP group, void (*func)(H3270 *, void *),void *data) {
 
 	if(group < (sizeof(hSession->listeners.actions)/sizeof(hSession->listeners.actions[0]))) {
 		struct lib3270_action_callback *st = (struct lib3270_action_callback *) lib3270_linked_list_append_node(&hSession->listeners.actions[group], sizeof(struct lib3270_action_callback), data);
@@ -104,7 +104,7 @@ LIB3270_EXPORT const void * lib3270_register_action_group_listener(H3270 *hSessi
 	return NULL;
 }
 
-LIB3270_EXPORT void lib3270_unregister_action_group_listener(H3270 *hSession, LIB3270_ACTION_GROUP group, const void *id) {
+LIB3270_EXPORT void lib3270_action_group_remove_listener(H3270 *hSession, LIB3270_ACTION_GROUP group, const void *id) {
 	debug("%s: group=%d id=%p",__FUNCTION__,group,id);
 	if(group < (sizeof(hSession->listeners.actions)/sizeof(hSession->listeners.actions[0]))) {
 		debug("%s: Removing",__FUNCTION__)

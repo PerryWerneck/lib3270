@@ -167,7 +167,7 @@ static int finalize(struct action_script_context *context) {
 	}
 
 	if (context->listener.action_group) {
-		lib3270_unregister_action_group_listener(
+		lib3270_action_group_remove_listener(
 			context->parent.hSession,
 			context->pending->group,
 			context->listener.action_group);
@@ -208,7 +208,7 @@ static void action_group_state_changed(H3270 *, struct action_script_context *co
 			  context->txtptr);
 
 		// Action is now activatable, continue script.
-		lib3270_unregister_action_group_listener(
+		lib3270_action_group_remove_listener(
 			context->parent.hSession,
 			context->pending->group,
 			context->listener.action_group
@@ -277,7 +277,7 @@ static int wait_for_activatable(struct action_script_context *context, const LIB
 	trace_script(context->parent.hSession, "Waiting for required state for '%s'\n", runner->name);
 
 	context->pending = runner;
-	context->listener.action_group = lib3270_register_action_group_listener(
+	context->listener.action_group = lib3270_action_group_add_listener(
 		context->parent.hSession,
 		runner->group,
 		(void (*)(H3270 *, void *))action_group_state_changed,

@@ -76,7 +76,6 @@
 #endif
 #include <sys/types.h>			/* Basic system data types */
 #include <time.h>				/* C library time functions */
-#include "localdefs.h"			/* {s,tcl,c}3270-specific defines */
 
 /*
  * Cancel out contradictory parts.

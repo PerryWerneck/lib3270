@@ -20,7 +20,6 @@
 
 #define KYBDC_H_INCLUDED
 #include <lib3270/keyboard.h>
-#include <localdefs.h>
 
 typedef enum _ta_type {
 	TA_TYPE_DEFAULT,

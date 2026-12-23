@@ -22,6 +22,13 @@
  #include <config.h>
  #include <lib3270/defs.h>
  
+ #define Bool int
+ #define Calloc(e,n) lib3270_calloc(e,n,NULL)
+ #define Realloc(x,n) lib3270_realloc(x,n)
+ #define NewString(x) strdup(x)
+ 
+ typedef char *String;
+
 //
 // Compiler-specific #defines.
 //

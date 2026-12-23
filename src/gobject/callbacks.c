@@ -277,7 +277,7 @@
 
 	cbk->update_toggle = handle_toggle_changed;
 	cbk->update_connect = handle_connect_changed;
-	cbk->update_luname = handle_luname_changed;
+	cbk->luname = handle_luname_changed;
 	cbk->update_ssl = handle_ssl_changed;
 	cbk->update_model = handle_model_changed;
 	cbk->update_url = handle_url_changed;

@@ -389,7 +389,7 @@ void lib3270_session_reset_callbacks(H3270 *hSession) {
 	hSession->cbk.selection_changed			= selection_changed;
 
 	// OIA
-	hSession->cbk.update_luname				= nop_void;
+	hSession->cbk.luname					= nop_void;
 
 #ifdef DEBUG
 	hSession->cbk.program_message			= program_message;

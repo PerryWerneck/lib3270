@@ -27,22 +27,39 @@ struct ctl_char {
 	char value[3];
 };
 
+/// @brief Send telnet AO.
 LIB3270_INTERNAL void net_abort(H3270 *hSession);
+
 LIB3270_INTERNAL void net_add_eor(unsigned char *buf, int len);
+
+/// @brief Send telnet break, which is used to implement 3270 ATTN.
 LIB3270_INTERNAL void net_break(H3270 *hSession);
 
-// LIB3270_INTERNAL int net_connect(H3270 *session, const char *, char *, Boolean, Boolean *, Boolean *);
-// LIB3270_INTERNAL int net_reconnect(H3270 *hSession, int seconds);
-// LIB3270_INTERNAL void net_disconnect(H3270 *session);
-
-// LIB3270_INTERNAL void net_exception(H3270 *session, int fd, LIB3270_IO_FLAG flag, void *dunno);
+/// @brief Send telnet IP.
 LIB3270_INTERNAL void net_interrupt(H3270 *hSession);
+
 LIB3270_INTERNAL void net_output(H3270 *hSession);
+
+/// @brief Send a character of user data over the network in ANSI mode.
+/// @param hSession	Session handle.
+/// @param c			Character to send.
 LIB3270_INTERNAL void net_sendc(H3270 *hSession, char c);
+
+/// @brief Send a null-terminated string of user data in ANSI mode.
+///
+/// @param hSession	Session handle.
+/// @param s			String to send.
 LIB3270_INTERNAL void net_sends(H3270 *hSession, const char *s);
+
+/// @brief Sends the ERASE character in ANSI mode.
 LIB3270_INTERNAL void net_send_erase(H3270 *hSession);
+
+/// @brief Sends the KILL character in ANSI mode.
 LIB3270_INTERNAL void net_send_kill(H3270 *hSession);
+
+/// @brief Sends the WERASE character in ANSI mode.
 LIB3270_INTERNAL void net_send_werase(H3270 *hSession);
+
 LIB3270_INTERNAL void space3270out(H3270 *hSession, int n);
 
 #if defined(X3270_TRACE)

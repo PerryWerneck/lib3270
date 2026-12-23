@@ -427,74 +427,7 @@ static int net_connected(H3270 *hSession) {
 
 	check_linemode(hSession,True);
 
-}
-
-///
-/// @brief Connection_complete.
-///
-/// The connection appears to be complete (output is possible or input
-/// appeared ready but recv() returned EWOULDBLOCK).  Complete the
-/// connection-completion processing.
-///
-/*
-static void connection_complete(H3270 *session) {
-	if (non_blocking(session,False) < 0) {
-		host_disconnect(session,True);
-		return;
-	}
-	set_connected_initial(session);
-	net_connected(session);
-}
-*/
-
-/*
-/// @brief Disconnect from host.
-void net_disconnect(H3270 *hSession) {
-	if(hSession->xio.write) {
-		hSession->poll.remove(hSession, hSession->xio.write);
-		hSession->xio.write = 0;
-	}
-
-	hSession->network.module->disconnect(hSession);
-
-	trace_dsn(hSession,"SENT disconnect\n");
-
-	// We're not connected to an LU any more.
-	hSession->lu.associated = CN;
-	hSession->cbk.update_luname(hSession,"");
-
-}
-*/
-
-/*
-LIB3270_EXPORT void lib3270_data_recv(H3270 *hSession, size_t nr, const unsigned char *netrbuf) {
-	register const unsigned char * cp;
-
-//	trace("%s: nr=%d",__FUNCTION__,(int) nr);
-
-	trace_netdata(hSession, '<', netrbuf, nr);
-
-	hSession->ns_brcvd += nr;
-	for (cp = netrbuf; cp < (netrbuf + nr); cp++) {
-		if(telnet_fsm(hSession,*cp)) {
-			(void) ctlr_dbcs_postprocess(hSession);
-			connection_close(hSession,-1);
-			return;
-		}
-	}
-
-#if defined(X3270_ANSI)
-	if (IN_ANSI) {
-		(void) ctlr_dbcs_postprocess(hSession);
-	}
-
-	if (hSession->ansi_data) {
-		trace_dsn(hSession,"\n");
-		hSession->ansi_data = 0;
-	}
-#endif // X3270_ANSI
-}
-*/
+ }
 
  ///
  /// @brief Called by the toolkit whenever there is input available on the socket.
@@ -969,7 +902,7 @@ wont:
 					hSession->lu.associated = CN;
 				}
 
-				hSession->cbk.update_luname(hSession,hSession->lu.associated);
+				hSession->cbk.luname(hSession,hSession->lu.associated);
 
 				tb_len = 4 + tt_len + 2;
 				tt_out = lib3270_malloc(tb_len + 1);
@@ -1176,10 +1109,10 @@ static int tn3270e_negotiate(H3270 *hSession) {
 				(void)strncpy(hSession->lu.reported,(char *)&hSession->sbbuf[3+tnlen+1], snlen);
 				hSession->lu.reported[snlen] = '\0';
 				hSession->lu.associated = hSession->lu.reported;
-				hSession->cbk.update_luname(hSession,hSession->lu.associated);
+				hSession->cbk.luname(hSession,hSession->lu.associated);
 			}
 
-			/* Tell them what we can do. */
+			// Tell them what we can do.
 			tn3270e_subneg_send(hSession, TN3270E_OP_REQUEST, hSession->e_funcs);
 			break;
 		}
@@ -1279,12 +1212,12 @@ static int tn3270e_negotiate(H3270 *hSession) {
 		trace_dsn(hSession,"??%u SE\n", hSession->sbbuf[1]);
 	}
 
-	/* Good enough for now. */
+	// Good enough for now.
 	return 0;
 }
 
 #if defined(X3270_TRACE) /*[*/
-/* Expand a string of TN3270E function codes into text. */
+// Expand a string of TN3270E function codes into text.
 static const char *
 tn3270e_function_names(const unsigned char *buf, int len) {
 	int i;
@@ -1301,13 +1234,13 @@ tn3270e_function_names(const unsigned char *buf, int len) {
 }
 #endif /*]*/
 
-/* Transmit a TN3270E FUNCTIONS REQUEST or FUNCTIONS IS message. */
+// Transmit a TN3270E FUNCTIONS REQUEST or FUNCTIONS IS message.
 static void tn3270e_subneg_send(H3270 *hSession, unsigned char op, unsigned long funcs) {
 	unsigned char proto_buf[7 + 32];
 	int proto_len;
 	int i;
 
-	/* Construct the buffers. */
+	// Construct the buffers. 
 	(void) memcpy(proto_buf, functions_req, 4);
 	proto_buf[4] = op;
 	proto_len = 5;
@@ -1316,12 +1249,12 @@ static void tn3270e_subneg_send(H3270 *hSession, unsigned char op, unsigned long
 			proto_buf[proto_len++] = i;
 	}
 
-	/* Complete and send out the protocol message. */
+	// Complete and send out the protocol message.
 	proto_buf[proto_len++] = IAC;
 	proto_buf[proto_len++] = SE;
 	net_rawout(hSession, proto_buf, proto_len);
 
-	/* Complete and send out the trace text. */
+	// Complete and send out the trace text.
 	trace_dsn(hSession,"SENT %s %s FUNCTIONS %s %s %s\n",
 	          cmd(SB), opt(TELOPT_TN3270E),
 	          (op == TN3270E_OP_REQUEST)? "REQUEST": "IS",
@@ -1329,35 +1262,35 @@ static void tn3270e_subneg_send(H3270 *hSession, unsigned char op, unsigned long
 	          cmd(SE));
 }
 
-/* Translate a string of TN3270E functions into a bit-map. */
+// Translate a string of TN3270E functions into a bit-map. 
 static unsigned long
 tn3270e_fdecode(const unsigned char *buf, int len) {
 	unsigned long r = 0L;
 	int i;
 
-	/* Note that this code silently ignores options >= 32. */
+	// Note that this code silently ignores options >= 32.
 	for (i = 0; i < len; i++) {
 		if (buf[i] < 32)
 			r |= E_OPT(buf[i]);
 	}
 	return r;
 }
-#endif /*]*/
+#endif
 
-#if defined(X3270_TN3270E) /*[*/
+#if defined(X3270_TN3270E)
 static void process_bind(H3270 *hSession, unsigned char *buf, int buflen) {
 	int namelen, i;
 
 	(void) memset(hSession->plu_name, '\0', sizeof(hSession->plu_name));
 
-	/* Make sure it's a BIND. */
+	// Make sure it's a BIND.
 	if (buflen < 1 || buf[0] != BIND_RU) {
 		return;
 	}
 	buf++;
 	buflen--;
 
-	/* Extract the PLU name. */
+	// Extract the PLU name.
 	if (buflen < BIND_OFF_PLU_NAME + BIND_PLU_NAME_MAX)
 		return;
 	namelen = buf[BIND_OFF_PLU_NAME_LEN];
@@ -1367,7 +1300,7 @@ static void process_bind(H3270 *hSession, unsigned char *buf, int buflen) {
 		hSession->plu_name[i] = ebc2asc(hSession,buf[BIND_OFF_PLU_NAME + i])[0];
 	}
 }
-#endif /*]*/
+#endif
 
 static int process_eor(H3270 *hSession) {
 
@@ -1448,56 +1381,6 @@ static int process_eor(H3270 *hSession) {
 	return 0;
 }
 
-/*
-/// @brief Called when there is an exceptional condition on the socket.
-void net_exception(H3270 *session, int GNUC_UNUSED(fd), LIB3270_IO_FLAG GNUC_UNUSED(flag), void GNUC_UNUSED(*dunno)) {
-	debug("%s",__FUNCTION__);
-
-	trace_dsn(session,"RCVD urgent data indication\n");
-	if (!session->syncing) {
-		session->syncing = 1;
-
-		if(session->xio.except) {
-			session->poll.remove(session, session->xio.except);
-			session->xio.except = NULL;
-		}
-	}
-}
-*/
-
-///
-/// @brief send a 3270 record
-///
-/// Flavors of Network Output:
-///
-/// 3270 mode
-///
-///  ANSI mode; call each other in turn
-/// net_sendc	net_cookout for 1 byte
-/// net_sends	net_cookout for a null-terminated string
-/// net_cookout	send user data with cooked-mode processing, ANSI mode
-/// net_cookedout	send user data, ANSI mode, already cooked
-/// net_rawout	send telnet protocol data, ANSI mode
-///
-
-/*
-LIB3270_INTERNAL int lib3270_sock_send(H3270 *hSession, unsigned const char *buf, int len) {
-
-	debug("%s: NEED REFACTOR!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",__FUNCTION__);
-
-	int rc = hSession->network.module->send(hSession, buf, len);
-
-	if(rc > 0)
-		return rc;
-
-	// Send error, notify
-	trace_dsn(hSession,"SND socket error %d\n", -rc);
-
-	return -1;
-}
-*/
-
-
 /// @brief Send out raw telnet data, disconnect if failed.
 /// We assume that there will always be enough space to buffer what we want to transmit,
 /// so we don't handle EAGAIN or EWOULDBLOCK.
@@ -1532,7 +1415,6 @@ static void net_rawout(H3270 *hSession, unsigned const char *buf, size_t len) {
 
 #if defined(X3270_ANSI)
 
-///
 /// @brief Send user data out in ANSI mode, without cooked-mode processing.
 static void net_cookedout(H3270 *hSession, const char *buf, int len) {
 
@@ -1548,7 +1430,6 @@ static void net_cookedout(H3270 *hSession, const char *buf, int len) {
 	net_rawout(hSession,(unsigned const char *) buf, len);
 }
 
-///
 /// @brief Send output in ANSI mode, including cooked-mode processing if appropriate.
 static void net_cookout(H3270 *hSession, const char *buf, int len) {
 
@@ -1603,9 +1484,7 @@ static void net_cookout(H3270 *hSession, const char *buf, int len) {
 		net_cookedout(hSession, buf, len);
 }
 
-///
 /// @brief Cooked mode input processing.
-
 static void cooked_init(H3270 *hSession) {
 	if (hSession->lbuf == (unsigned char *)NULL)
 		hSession->lbuf = (unsigned char *)lib3270_malloc(BUFSZ);
@@ -1871,7 +1750,7 @@ static void check_in3270(H3270 *hSession) {
 		        hSession->hisopts[TELOPT_EOR]) {
 			new_cstate = LIB3270_CONNECTED_3270;
 		} else if (hSession->connection.state == LIB3270_CONNECTED_INITIAL) {
-			/* Nothing has happened, yet. */
+			// Nothing has happened, yet.
 			return;
 		} else {
 			new_cstate = LIB3270_CONNECTED_ANSI;
@@ -1921,11 +1800,7 @@ static void check_in3270(H3270 *hSession) {
 	}
 }
 
-/*
- * store3270in
- *	Store a character in the 3270 input buffer, checking for buffer
- *	overflow and reallocating ibuf if necessary.
- */
+// @brief Store a character in the 3270 input buffer, checking for buffer overflow and reallocating ibuf if necessary.
 static void store3270in(H3270 *hSession, unsigned char c) {
 	if(hSession->ibptr - hSession->ibuf >= hSession->ibuf_size) {
 		hSession->ibuf_size += BUFSIZ;
@@ -2259,14 +2134,7 @@ net_add_eor(unsigned char *buf, int len) {
 
 
 #if defined(X3270_ANSI) /*[*/
-///
-/// Send a character of user data over the network in ANSI mode.
-///
-/// @param hSession	Session handle.
-/// @param c			Character to send.
-///
-void
-net_sendc(H3270 *hSession, char c) {
+void net_sendc(H3270 *hSession, char c) {
 	if (c == '\r' && !hSession->linemode) {
 		/* CR must be quoted */
 		net_cookout(hSession,"\r\0", 2);
@@ -2275,65 +2143,23 @@ net_sendc(H3270 *hSession, char c) {
 	}
 }
 
-///
-/// Send a null-terminated string of user data in ANSI mode.
-///
-/// @param hSession	Session handle.
-/// @param s			String to send.
 void net_sends(H3270 *hSession,const char *s) {
 	net_cookout(hSession, s, strlen(s));
 }
 
-///
-/// Sends the ERASE character in ANSI mode.
-///
 void net_send_erase(H3270 *hSession) {
 	net_cookout(hSession, &ansictl.verase, 1);
 }
 
-///
-/// Sends the KILL character in ANSI mode.
 void net_send_kill(H3270 *hSession) {
 	net_cookout(hSession, &ansictl.vkill, 1);
 }
 
-///
-/// Sends the WERASE character in ANSI mode.
 void net_send_werase(H3270 *hSession) {
 	net_cookout(hSession, &ansictl.vwerase, 1);
 }
 #endif /*]*/
 
-/*
-#if defined(X3270_MENUS)
-
-void net_charmode(H3270 *hSession)
-{
-	if (!CONNECTED)
-		return;
-
-	if (!hisopts[TELOPT_ECHO])
-	{
-		do_opt[2] = TELOPT_ECHO;
-		net_rawout(do_opt, sizeof(do_opt));
-		trace_dsn(hSession,"SENT %s %s\n", cmd(DO), opt(TELOPT_ECHO));
-	}
-
-	if (!hisopts[TELOPT_SGA])
-	{
-		do_opt[2] = TELOPT_SGA;
-		net_rawout(do_opt, sizeof(do_opt));
-		trace_dsn(hSession,"SENT %s %s\n", cmd(DO), opt(TELOPT_SGA));
-	}
-}
-#endif
-*/
-
-/*
- * net_break
- *	Send telnet break, which is used to implement 3270 ATTN.
- *
- */
 void net_break(H3270 *hSession) {
 	static const unsigned char buf[] = { IAC, BREAK };
 
@@ -2342,11 +2168,6 @@ void net_break(H3270 *hSession) {
 	trace_dsn(hSession,"SENT BREAK\n");
 }
 
-/*
- * net_interrupt
- *	Send telnet IP.
- *
- */
 void net_interrupt(H3270 *hSession) {
 	static const unsigned char buf[] = { IAC, IP };
 
@@ -2355,11 +2176,6 @@ void net_interrupt(H3270 *hSession) {
 	trace_dsn(hSession,"SENT IP\n");
 }
 
-/*
- * net_abort
- *	Send telnet AO.
- *
- */
 #if defined(X3270_TN3270E) /*[*/
 void net_abort(H3270 *hSession) {
 	static const unsigned char buf[] = { IAC, AO };

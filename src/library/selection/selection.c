@@ -299,7 +299,7 @@ int do_get_string(H3270 *hSession, const lib3270_screen_contents *contents, stru
 LIB3270_EXPORT char * lib3270_get_string_at_address(H3270 *hSession, int offset, int len, const char *lf) {
 
 #ifndef DEBUG
-	if(!lib3270_is_connected(h)) {
+	if(!lib3270_is_connected(hSession)) {
 		errno = ENOTCONN;
 		return NULL;
 	}

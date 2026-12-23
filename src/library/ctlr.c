@@ -2203,7 +2203,7 @@ void ctlr_scroll(H3270 *hSession) {
 	/* Clear the last line. */
 	(void) memset((char *) &hSession->ea_buf[qty], 0, hSession->view.cols * sizeof(struct lib3270_ea));
 
-	hSession->cbk.display(hSession);
+	hSession->cbk.screen_display(hSession);
 
 }
 #endif /*]*/

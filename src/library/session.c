@@ -230,8 +230,12 @@ static int load(H3270 *session, const char GNUC_UNUSED(*filename)) {
 	return errno = ENOTSUP;
 }
 
-static void screen_disp(H3270 *hSession) {
+static void screen_display(H3270 *hSession) {
 	hSession->cbk.screen_changed(hSession,0,hSession->view.rows*hSession->view.cols);
+}
+
+static void screen_erase(H3270 *hSession) {
+	hSession->cbk.screen_erase(hSession);
 }
 
 static int do_screen_update(H3270 *hSession, const lib3270_screen_contents *contents, void *) {
@@ -300,7 +304,7 @@ static int check_policy(H3270 *hSession, const char *name, int default_value) {
 	return default_value;
 }
 
-static void selection_update(H3270 *hSession, int start, int end) {
+static void selection_changed(H3270 *hSession, int start, int end) {
 	hSession->cbk.screen_changed(hSession,start,end);
 }
 
@@ -337,6 +341,14 @@ static void program_message(H3270 *, LIB3270_MESSAGE, const char *message) {
 	debug("%s changes to ---> '%s'",__FUNCTION__,message);
 }
 
+static void typeahead_state(H3270 *, unsigned char, const char *symbol) {
+	debug("%s changes to ---> '%s'",__FUNCTION__,symbol);
+}
+
+static void script_state(H3270 *, unsigned char, const char *symbol, const char *) {
+	debug("%s changes to ---> '%s'",__FUNCTION__,symbol);
+}
+
 #endif // DEBUG
 
 static int def_popup(H3270 *hSession, const LIB3270_POPUP *popup) {
@@ -370,15 +382,14 @@ void lib3270_session_reset_callbacks(H3270 *hSession) {
 
 	// Screen
 	hSession->cbk.screen_update				= nop_void;
-	hSession->cbk.screen_erase				= screen_disp;
+	hSession->cbk.screen_erase				= screen_erase;
 	hSession->cbk.screen_changed			= screen_changed;
+	hSession->cbk.screen_display			= screen_display;
 
 	// Selection
-	hSession->cbk.selection_update			= selection_update;
+	hSession->cbk.selection_changed			= selection_changed;
 
 	// OIA
-	hSession->cbk.typeahead_state			= nop_void;
-	hSession->cbk.script_state				= nop_void;
 	hSession->cbk.update_luname				= nop_void;
 
 #ifdef DEBUG
@@ -386,11 +397,15 @@ void lib3270_session_reset_callbacks(H3270 *hSession) {
 	hSession->cbk.control_unit_state		= control_unit_state;
 	hSession->cbk.session_ownership_state	= session_ownership_state;
 	hSession->cbk.session_active_state		= session_active_state;
+	hSession->cbk.typeahead_state			= typeahead_state;
+	hSession->cbk.script_state				= script_state;
 #else
 	hSession->cbk.program_message			= nop_void;
 	hSession->cbk.control_unit_state		= nop_void;
 	hSession->cbk.session_ownership_state	= nop_void;
 	hSession->cbk.session_active_state		= nop_void;
+	hSession->cbk.typeahead_state			= nop_void;
+	hSession->cbk.script_state				= nop_void;
 #endif
 
 	// Cursor
@@ -414,7 +429,6 @@ void lib3270_session_reset_callbacks(H3270 *hSession) {
 	hSession->cbk.ctlr_done					= nop_void;
 	hSession->cbk.changed					= nop_void;
 	hSession->cbk.update_ssl				= nop_void;
-	hSession->cbk.display					= screen_disp;
 	hSession->cbk.set_width					= nop_void;
 	hSession->cbk.autologin					= autologin;
 	hSession->cbk.set_timer					= nop_void;
@@ -423,7 +437,6 @@ void lib3270_session_reset_callbacks(H3270 *hSession) {
 	hSession->cbk.load						= load;
 	hSession->cbk.update_url				= nop_void;
 	hSession->cbk.action					= default_action;
-	hSession->cbk.word_selected				= nop_void;
 	hSession->cbk.reconnect_allowed			= reconnect_allowed;
 	hSession->cbk.popup						= def_popup;
 	hSession->cbk.ssl_message				= nop_void;

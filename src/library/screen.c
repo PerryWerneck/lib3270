@@ -626,7 +626,7 @@ void status_reset(H3270 *session) {
 		message_changed(session,LIB3270_MESSAGE_NONE);
 	}
 
-	session->cbk.display(session);
+	session->cbk.screen_display(session);
 
 }
 
@@ -747,7 +747,7 @@ static void status_connect(H3270 *hSession, int connected, void GNUC_UNUSED(*dun
 // }
 
 LIB3270_EXPORT int lib3270_screen_display(H3270 *hSession) {
-	hSession->cbk.display(hSession);
+	hSession->cbk.screen_display(hSession);
 	return 0;
 }
 
@@ -865,7 +865,7 @@ LIB3270_EXPORT int lib3270_screen_display_pattern(H3270 *hSession) {
 		hSession->ea_buf[f].gr = gr[grpos];
 	}
 
-	hSession->cbk.display(hSession);
+	hSession->cbk.screen_display(hSession);
 
 	return 0;
 }

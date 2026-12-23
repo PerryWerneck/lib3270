@@ -300,6 +300,7 @@ LIB3270_EXPORT int lib3270_delete(H3270 *hSession) {
 		return 0;
 	}
 #endif /*]*/
+
 	if (!do_delete(hSession))
 		return 0;
 	if (hSession->reverse) {
@@ -309,7 +310,7 @@ LIB3270_EXPORT int lib3270_delete(H3270 *hSession) {
 		if (!hSession->ea_buf[baddr].fa)
 			cursor_move(hSession,baddr);
 	}
-	hSession->cbk.display(hSession);
+	hSession->cbk.screen_display(hSession);
 	return 0;
 }
 
@@ -340,7 +341,7 @@ LIB3270_EXPORT int lib3270_backspace(H3270 *hSession) {
 		DEC_BA(baddr);
 		cursor_move(hSession,baddr);
 	}
-	hSession->cbk.display(hSession);
+	hSession->cbk.screen_display(hSession);
 	return 0;
 }
 
@@ -402,7 +403,7 @@ static void do_erase(H3270 *hSession) {
 		cursor_move(hSession,baddr);
 		(void) do_delete(hSession);
 	}
-	hSession->cbk.display(hSession);
+	hSession->cbk.screen_display(hSession);
 }
 
 int lib3270_erase(H3270 *hSession) {
@@ -489,23 +490,19 @@ LIB3270_EXPORT int lib3270_previousword(H3270 *hSession) {
 	return 0;
 }
 
-/**
- * @brief Delete word key.
-
- * Backspaces the cursor until it hits the front of a word,
- * deletes characters until it hits a blank or null, and deletes all of these
- * but the last.
- *
- * Which is to say, does a ^W.
- */
+/// @brief Delete word key.
+///
+/// Backspaces the cursor until it hits the front of a word,
+/// deletes characters until it hits a blank or null, and deletes all of these
+/// but the last.
+///
+/// Which is to say, does a ^W.
 LIB3270_EXPORT int lib3270_deleteword(H3270 *hSession) {
 	register int baddr;
 	register unsigned char	fa;
 
-//	reset_idle_timer();
 	if (hSession->kybdlock) {
 		enq_action(hSession, lib3270_deleteword);
-//		enq_ta(DeleteWord_action, CN, CN);
 		return 0;
 	}
 #if defined(X3270_ANSI) /*[*/
@@ -520,13 +517,13 @@ LIB3270_EXPORT int lib3270_deleteword(H3270 *hSession) {
 	baddr = hSession->cursor_addr;
 	fa = get_field_attribute(hSession,baddr);
 
-	/* Make sure we're on a modifiable field. */
+	// Make sure we're on a modifiable field.
 	if (FA_IS_PROTECTED(fa) || hSession->ea_buf[baddr].fa) {
 		operator_error(hSession,KL_OERR_PROTECTED);
 		return errno = EPERM;
 	}
 
-	/* Backspace over any spaces to the left of the cursor. */
+	// Backspace over any spaces to the left of the cursor.
 	for (;;) {
 		baddr = hSession->cursor_addr;
 		DEC_BA(baddr);
@@ -539,7 +536,7 @@ LIB3270_EXPORT int lib3270_deleteword(H3270 *hSession) {
 			break;
 	}
 
-	/* Backspace until the character to the left of the cursor is blank. */
+	// Backspace until the character to the left of the cursor is blank.
 	for (;;) {
 		baddr = hSession->cursor_addr;
 		DEC_BA(baddr);
@@ -551,6 +548,6 @@ LIB3270_EXPORT int lib3270_deleteword(H3270 *hSession) {
 		else
 			do_erase(hSession);
 	}
-	hSession->cbk.display(hSession);
+	hSession->cbk.screen_display(hSession);
 	return 0;
 }

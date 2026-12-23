@@ -53,8 +53,6 @@
 // gettext stuff
 #include <private/intl.h>
 
-#define action_name(x)  #x
-
 
 #if defined(_WIN32) || defined(_MSC_VER)
 
@@ -155,16 +153,6 @@ struct lib3270_state_callback {
 	void (*func)(H3270 *, int, void *);							/**< @brief Function to call */
 };
 
-#define SELECTION_LEFT			0x01
-#define SELECTION_TOP			0x02
-#define SELECTION_RIGHT			0x04
-#define SELECTION_BOTTOM		0x08
-
-#define SELECTION_SINGLE_COL	0x10
-#define SELECTION_SINGLE_ROW	0x20
-
-#define SELECTION_ACTIVE		0x80
-
 #ifdef _WIN32
 /// @brief Windows Event Log Handler.
 LIB3270_INTERNAL HANDLE hModule;
@@ -176,8 +164,6 @@ LIB3270_INTERNAL HANDLE hModule;
 /// @param baddr New cursor position.
 /// @return Old cursor position.
 LIB3270_INTERNAL int	cursor_move(H3270 *session, int baddr);
-
-LIB3270_INTERNAL int 	do_select(H3270 *h, unsigned int start, unsigned int end, unsigned int rect);
 
 /**
  * @brief Activate auto-reconnect timer.
@@ -194,11 +180,6 @@ LIB3270_INTERNAL int lib3270_activate_auto_reconnect(H3270 *hSession, unsigned l
 // LIB3270_INTERNAL void	set_ssl_state(H3270 *session, LIB3270_SSL_STATE state);
 
 LIB3270_INTERNAL unsigned char get_field_attribute(H3270 *session, int baddr);
-
-/// @brief Default log writer.
-// LIB3270_INTERNAL int default_loghandler(const H3270 *session, void *dunno, const char *module, int rc, const char *message);
-
-// LIB3270_INTERNAL char * lib3270_get_user_name();
 
 /// @brief Query data from URL.
 ///

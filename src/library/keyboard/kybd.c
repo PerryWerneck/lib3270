@@ -75,6 +75,8 @@ struct ta;
 #include <private/input.h>
 #include <lib3270/actions.h>
 
+#define action_name(x)  #x
+
 #ifdef X3270_TRACE
 static const char *ia_name[] = {
 	"String", "Paste", "Screen redraw", "Keypad", "Default", "Key",
@@ -1166,7 +1168,7 @@ LIB3270_EXPORT int lib3270_dup(H3270 *hSession) {
 		return 0;
 #endif
 	if (key_Character(hSession, EBC_dup, False, False, NULL)) {
-		hSession->cbk.display(hSession);
+		hSession->cbk.screen_display(hSession);
 		cursor_move(hSession,lib3270_get_next_unprotected(hSession,hSession->cursor_addr));
 	}
 
@@ -1316,7 +1318,7 @@ LIB3270_EXPORT int lib3270_eraseeol(H3270 *hSession) {
 	(void) ctlr_dbcs_postprocess(hSession);
 #endif // X3270_DBCS
 
-	hSession->cbk.display(hSession);
+	hSession->cbk.screen_display(hSession);
 	return 0;
 }
 
@@ -1373,7 +1375,7 @@ LIB3270_EXPORT int lib3270_eraseeof(H3270 *hSession) {
 	(void) ctlr_dbcs_postprocess(hSession);
 #endif // X3270_DBCS
 
-	hSession->cbk.display(hSession);
+	hSession->cbk.screen_display(hSession);
 	return 0;
 }
 
@@ -1427,7 +1429,7 @@ LIB3270_EXPORT int lib3270_eraseinput(H3270 *hSession) {
 		ctlr_clear(hSession,True);
 		cursor_move(hSession,0);
 	}
-	hSession->cbk.display(hSession);
+	hSession->cbk.screen_display(hSession);
 	return 0;
 }
 
@@ -1444,10 +1446,8 @@ LIB3270_EXPORT int lib3270_deletefield(H3270 *hSession) {
 	register int	baddr;
 	register unsigned char	fa;
 
-//	reset_idle_timer();
 	if (hSession->kybdlock) {
 		enq_action(hSession, lib3270_deletefield);
-//		enq_ta(DeleteField_action, CN, CN);
 		return 0;
 	}
 #if defined(X3270_ANSI) /*[*/
@@ -1474,18 +1474,10 @@ LIB3270_EXPORT int lib3270_deletefield(H3270 *hSession) {
 		ctlr_add(hSession,baddr, EBC_null, 0);
 		INC_BA(baddr);
 	}
-	hSession->cbk.display(hSession);
+	hSession->cbk.screen_display(hSession);
 	return 0;
 }
 
-
-/**
- * @brief Move the cursor to the first blank after the last nonblank in the field.
- *
- * Move the cursor to the first blank after the last nonblank in the
- * field, or if the field is full, to the last character in the field.
- *
- */
 LIB3270_EXPORT int lib3270_fieldend(H3270 *hSession) {
 	int baddr;
 

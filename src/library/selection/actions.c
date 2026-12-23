@@ -26,6 +26,7 @@
 #include <lib3270/trace.h>
 #include <lib3270/toggle.h>
 #include <private/3270ds.h>
+#include <private/selection.h>
 
 /*--[ Implement ]------------------------------------------------------------------------------------*/
 
@@ -52,7 +53,7 @@ LIB3270_EXPORT int lib3270_unselect(H3270 *hSession) {
 
 		hSession->cbk.set_selection(hSession,0);
 		if(start != -1) {
-			hSession->cbk.selection_update(hSession,start,end);
+			hSession->cbk.selection_changed(hSession,start,end);
 		}
 	
 		lib3270_action_group_notify(hSession,LIB3270_ACTION_GROUP_SELECTION);
@@ -109,9 +110,6 @@ LIB3270_EXPORT int lib3270_select_word_at(H3270 *session, int baddr) {
 	rc = do_select(session,start,end,0);
 	if(rc)
 		return rc;
-
-	// Notify word selected to allow testing for URL selection.
-	session->cbk.word_selected(session,start,end);
 
 	return 0;
 }

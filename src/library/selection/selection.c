@@ -34,6 +34,7 @@
 #include <private/3270ds.h>
 #include <private/screen.h>
 #include <private/util.h>
+#include <private/selection.h>
 #include "kybdc.h"
 
 /*--[ Implement ]------------------------------------------------------------------------------------*/
@@ -111,7 +112,7 @@ static void update_selected_rectangle(H3270 *session) {
 	}
 
 	if(update_start != -1) {
-		session->cbk.selection_update(session,update_start,update_end);
+		session->cbk.selection_changed(session,update_start,update_end);
 	}
 
 }
@@ -159,7 +160,7 @@ static void update_selected_region(H3270 *session) {
 	}
 
 	if(update_start != -1) {
-		session->cbk.selection_update(session,update_start,update_end);
+		session->cbk.selection_changed(session,update_start,update_end);
 	}
 
 }
@@ -204,7 +205,7 @@ int do_select(H3270 *hSession, unsigned int start, unsigned int end, unsigned in
 		lib3270_action_group_notify(hSession,LIB3270_ACTION_GROUP_SELECTION);
 	}
 
-	hSession->cbk.selection_update(hSession,start,end);
+	hSession->cbk.selection_changed(hSession,start,end);
 
 	return 0;
 }
@@ -537,7 +538,7 @@ LIB3270_EXPORT int lib3270_erase_selected(H3270 *hSession) {
 	}
 
 	if(update_start != -1) {
-		hSession->cbk.selection_update(hSession,update_start,update_end);
+		hSession->cbk.selection_changed(hSession,update_start,update_end);
 	}
 
 	return -1;

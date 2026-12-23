@@ -159,6 +159,8 @@ LIB3270_EXPORT int lib3270_screen_find_string(H3270 *hSession, int bstart, int b
 /// @retval EINVAL Invalid arguments.
 LIB3270_EXPORT int lib3270_screen_enumerate_contents(H3270 *hSession, int bstart, int bend, int(*callback)(H3270 *, const lib3270_screen_contents *, void *), void *userdata);
 
+LIB3270_EXPORT int lib3270_screen_enumerate_char(H3270 *hSession, int bstart, int bend, int(*callback)(H3270 *, const lib3270_screen_contents *, void *), void *userdata);
+
 ///
 /// @brief Set field contents, jump to the next one.
 ///

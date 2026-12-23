@@ -237,6 +237,17 @@ static int send_char(H3270 *hSession, lib3270_screen_contents *out,int(*callback
 	return callback(hSession,out,userdata);
 }
 
+LIB3270_EXPORT int lib3270_screen_enumerate_char(H3270 *hSession, int bstart, int bend, int(*callback)(H3270 *, const lib3270_screen_contents *, void *), void *userdata) {
+	return screen_enumerate_chars(
+		hSession,
+		&hSession->charset,
+		bstart,
+		bend,
+		callback,
+		userdata
+	);
+}
+
 int screen_enumerate_chars(H3270 *hSession, const lib3270_charset *charset, int bstart, int bend, int(*callback)(H3270 *, const lib3270_screen_contents *, void *), void *userdata) {
 
 	int		baddr;
@@ -250,7 +261,7 @@ int screen_enumerate_chars(H3270 *hSession, const lib3270_charset *charset, int 
 		bend = lib3270_screen_get_length(hSession);
 	}
 
-	if(bstart >= bend) {
+	if(bstart > bend) {
 		return EINVAL;
 	}
 
@@ -367,7 +378,7 @@ int screen_enumerate_contents(H3270 *hSession, const lib3270_charset *charset, i
 		bend = lib3270_screen_get_length(hSession);
 	}
 
-	if(bstart >= bend) {
+	if(bstart > bend) {
 		return EINVAL;
 	}
 

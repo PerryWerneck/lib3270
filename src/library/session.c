@@ -415,6 +415,7 @@ void lib3270_session_reset_callbacks(H3270 *hSession) {
 
 	// Actions
 	hSession->cbk.key_aid					= nop_void;
+	hSession->cbk.ring_bell					= nop_void;
 
 	// Misc
 	hSession->cbk.check_policy				= check_policy;

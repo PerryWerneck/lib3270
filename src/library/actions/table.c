@@ -483,7 +483,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.activate = lib3270_select_field_action,
 
 			.group = LIB3270_ACTION_GROUP_FORMATTED,
-			.activatable = lib3270_is_formatted
+			.activatable = lib3270_screen_is_formatted
 		},
 
 
@@ -497,7 +497,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.activate = lib3270_fieldend_action,
 
 			.group = LIB3270_ACTION_GROUP_FORMATTED,
-			.activatable = lib3270_is_formatted
+			.activatable = lib3270_screen_is_formatted
 		},
 
 		{
@@ -512,7 +512,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.activate = lib3270_firstfield_action,
 
 			.group = LIB3270_ACTION_GROUP_FORMATTED,
-			.activatable = lib3270_is_formatted
+			.activatable = lib3270_screen_is_formatted
 		},
 
 		{
@@ -527,7 +527,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.activate = lib3270_nextfield_action,
 
 			.group = LIB3270_ACTION_GROUP_FORMATTED,
-			.activatable = lib3270_is_formatted
+			.activatable = lib3270_screen_is_formatted
 		},
 
 		{
@@ -542,7 +542,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.activate = lib3270_previousfield_action,
 
 			.group = LIB3270_ACTION_GROUP_FORMATTED,
-			.activatable = lib3270_is_formatted
+			.activatable = lib3270_screen_is_formatted
 		},
 
 
@@ -574,7 +574,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.activate = lib3270_deletefield_action,
 
 			.group = LIB3270_ACTION_GROUP_FORMATTED,
-			.activatable = lib3270_is_formatted
+			.activatable = lib3270_screen_is_formatted
 		},
 
 
@@ -604,7 +604,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.activate = lib3270_eraseeof_action,
 
 			.group = LIB3270_ACTION_GROUP_FORMATTED,
-			.activatable = lib3270_is_formatted
+			.activatable = lib3270_screen_is_formatted
 		},
 
 		{
@@ -901,7 +901,7 @@ LIB3270_EXPORT int lib3270_action_group_get_activatable(const H3270 *hSession, c
 		{ lib3270_is_disconnected		},	// LIB3270_ACTION_GROUP_OFFLINE
 		{ lib3270_get_has_selection		},	// LIB3270_ACTION_GROUP_SELECTION
 		{ lib3270_keyboard_is_unlocked	},	// LIB3270_ACTION_GROUP_LOCK_STATE
-		{ lib3270_is_formatted			},	// LIB3270_ACTION_GROUP_FORMATTED
+		{ lib3270_screen_is_formatted			},	// LIB3270_ACTION_GROUP_FORMATTED
 		{ lib3270_get_has_copy			},	// LIB3270_ACTION_GROUP_COPY
 	};
 

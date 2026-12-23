@@ -23,9 +23,19 @@
 /// @author perry.werneck@gmail.com
 ///
 
-#ifndef LIB3270_SELECTION_H_INCLUDED
+#pragma once
 
-#define LIB3270_SELECTION_H_INCLUDED 1
+typedef enum _lib3270_direction {
+	LIB3270_DIR_UP,
+	LIB3270_DIR_DOWN,
+	LIB3270_DIR_LEFT,
+	LIB3270_DIR_RIGHT,
+	LIB3270_DIR_END,
+
+	LIB3270_DIR_COUNT
+
+} LIB3270_DIRECTION;
+
 
 ///
 /// @brief Selection element
@@ -253,4 +263,3 @@ LIB3270_EXPORT int lib3270_select_region(H3270 *h, int start, int end);
 ///
 LIB3270_EXPORT int lib3270_erase_selected(H3270 *hSession);
 
-#endif // LIB3270_SELECTION_H_INCLUDED

@@ -54,7 +54,7 @@
 
  }
 
- LIB3270_EXPORT int lib3270_is_formatted(const H3270 *hSession) {
+ LIB3270_EXPORT int lib3270_screen_is_formatted(const H3270 *hSession) {
 	if(check_online_session(hSession))
 		return 0;
 	return hSession->formatted ? 1 : 0;

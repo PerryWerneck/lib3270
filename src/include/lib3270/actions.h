@@ -83,7 +83,7 @@ typedef struct _lib3270_action {
 /// connecting is in neither group.
 /// @c LIB3270_ACTION_GROUP_SELECTION follows @c lib3270_get_has_selection().
 /// @c LIB3270_ACTION_GROUP_LOCK_STATE follows @c lib3270_keyboard_is_unlocked().
-/// @c LIB3270_ACTION_GROUP_FORMATTED follows @c lib3270_is_formatted().
+/// @c LIB3270_ACTION_GROUP_FORMATTED follows @c lib3270_screen_is_formatted().
 /// @c LIB3270_ACTION_GROUP_COPY follows the flag set by @c lib3270_set_has_copy().
 ///
 /// @param hSession	Session handle.

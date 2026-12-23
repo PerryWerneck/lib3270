@@ -188,7 +188,7 @@ const LIB3270_INT_PROPERTY * lib3270_get_boolean_properties_list(void) {
 			.name = "formatted",											//  Property name.
 			.summary = N_( "Screen has fields" ),
 			.description = N_( "Yes when the screen is divided into fields. Some of those fields can be typed in, and some are locked." ),
-			.get = lib3270_is_formatted,									//  Get value.
+			.get = lib3270_screen_is_formatted,									//  Get value.
 			.set = NULL														//  Set value.
 		},
 

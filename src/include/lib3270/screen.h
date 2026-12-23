@@ -188,6 +188,19 @@ LIB3270_EXPORT int lib3270_screen_set_field(H3270 *hSession, const char *text, i
 /// @retval -EOVERFLOW	The coordinates are out of the screen.
 LIB3270_EXPORT int lib3270_translate_to_address(const H3270 *hSession, unsigned int row, unsigned int col);
 
+///
+/// @brief Check if the screen is formatted.
+///
+/// @param hSession	Session handle.
+///
+/// @return -1 when failed 1 if the session is formatted and 0 if not.
+///
+/// @retval -1	Failed (check errno for error code).
+/// @retval  0	Screen is not formatted.
+/// @retval  1	Screen is formatted.
+LIB3270_EXPORT int lib3270_screen_is_formatted(const H3270 *hSession);
+
+
 #ifdef __cplusplus
 }
 #endif

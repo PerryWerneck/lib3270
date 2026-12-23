@@ -52,7 +52,7 @@
 ///
 /// @brief Maximum size for LUNAME
 ///
-#define LIB3270_LUNAME_LENGTH			16
+// #define LIB3270_LUNAME_LENGTH			16
 
 ///
 /// @brief Selection mode.
@@ -62,18 +62,6 @@ typedef enum _lib3270_content_option {
 	LIB3270_CONTENT_SELECTED,		///< @brief Get only selected contents.
 	LIB3270_CONTENT_COPY			///< @brief Get internal copy.
 } LIB3270_CONTENT_OPTION;
-
-typedef enum _lib3270_direction {
-	LIB3270_DIR_UP,
-	LIB3270_DIR_DOWN,
-	LIB3270_DIR_LEFT,
-	LIB3270_DIR_RIGHT,
-
-	LIB3270_DIR_END,
-
-	LIB3270_DIR_COUNT						///< @brief Nº máximo de direções.
-
-} LIB3270_DIRECTION;
 
 ///
 /// @brief Connection state
@@ -454,18 +442,6 @@ LIB3270_EXPORT int lib3270_get_next_unprotected(H3270 *hSession, int baddr0);
 /// @return -1 when failed 1 if the addr is protected and 0 if not.
 ///
 LIB3270_EXPORT int lib3270_get_is_protected(const H3270 *hSession, int baddr0);
-
-///
-/// @brief Check if the screen is formatted.
-///
-/// @param hSession	Session handle.
-///
-/// @return -1 when failed 1 if the session is formatted and 0 if not.
-///
-/// @retval -1	Failed (check errno for error code).
-/// @retval  0	Screen is not formatted.
-/// @retval  1	Screen is formatted.
-LIB3270_EXPORT int lib3270_is_formatted(const H3270 *hSession);
 
 ///
 /// @brief Get Check if the screen position is protected.

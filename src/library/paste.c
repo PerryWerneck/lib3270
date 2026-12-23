@@ -42,9 +42,9 @@
 #define XK_APL
 #endif
 
-#include <fcntl.h>
+// #include <fcntl.h>
 
-#include <private/3270ds.h>
+// #include <private/3270ds.h>
 #include <private/ansi.h>
 #include <private/ctlr.h>
 #include "ftc.h"
@@ -53,7 +53,7 @@
 #include <private/session.h>
 #include <private/toggle.h>
 #include <private/trace.h>
-
+#include <lib3270/cursor.h>
 #include <lib3270/popup.h>
 #include <private/log.h>
 #include <lib3270/toggle.h>

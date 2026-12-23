@@ -41,6 +41,7 @@ struct ta;
 #include <internals.h>
 #include <lib3270/memory.h>
 #include <lib3270/trace.h>
+#include <lib3270/cursor.h>
 #include <private/log.h>
 #include <lib3270/toggle.h>
 #include <lib3270/keyboard.h>

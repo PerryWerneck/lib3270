@@ -32,10 +32,10 @@
 #include <config.h>
 #include <internals.h>
 #include <string.h>
-#include <lib3270.h>
 #include <lib3270/properties.h>
 #include <lib3270/keyboard.h>
 #include <lib3270/oia.h>
+#include <lib3270/cursor.h>
 
 LIB3270_EXPORT const char * lib3270_get_connection_state_as_string(const H3270 *hSession) {
 

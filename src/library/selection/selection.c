@@ -36,6 +36,7 @@
 #include <private/util.h>
 #include <private/selection.h>
 #include <private/keyboard.h>
+#include <lib3270/cursor.h>
 
 /*--[ Implement ]------------------------------------------------------------------------------------*/
 

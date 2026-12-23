@@ -24,6 +24,7 @@
  #include <lib3270/screen.h>
  #include <private/3270ds.h>
  #include <private/screen.h>
+ #include <lib3270/cursor.h>
 
 /**
  * @brief Get field address.

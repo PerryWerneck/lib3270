@@ -35,6 +35,7 @@
 #include <private/log.h>
 #include <lib3270/selection.h>
 #include <lib3270/toggle.h>
+#include <lib3270/cursor.h>
 
 #include <private/ctlr.h>
 #include <private/ansi.h>

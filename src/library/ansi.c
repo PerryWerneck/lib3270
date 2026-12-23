@@ -50,9 +50,6 @@
 #include <private/host.h>
 #include "telnetc.h"
 #include <private/trace.h>
-#if defined(X3270_DBCS) /*[*/
-#include "widec.h"
-#endif /*]*/
 
 #define MB_MAX	LIB3270_MB_MAX
 

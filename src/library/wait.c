@@ -25,6 +25,7 @@
 #include <lib3270/memory.h>
 #include <lib3270/oia.h>
 #include <private/keyboard.h>
+#include <lib3270/cursor.h>
 // #include <private/util.h>
 
 /*---[ Implement ]------------------------------------------------------------------------------------------*/

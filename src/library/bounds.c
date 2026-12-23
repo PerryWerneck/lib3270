@@ -26,7 +26,7 @@
  */
 
 #include <config.h>
-#include <lib3270.h>
+#include <lib3270/cursor.h>
 #include <private/session.h>
 #include <ctype.h>
 #include <lib3270/screen.h>

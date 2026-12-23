@@ -33,8 +33,8 @@
 #include <lib3270/defs.h>
 #include <lib3270/properties.h>
 #include <lib3270/actions.h>
-#include <lib3270/contents.h>
-#include <lib3270/cursor.h>
+// #include <lib3270/contents.h>
+// #include <lib3270/cursor.h>
 
 #ifdef _WIN32
 	#include <winsock2.h>

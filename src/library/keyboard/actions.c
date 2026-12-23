@@ -63,10 +63,6 @@ struct ta;
 #include <private/toggle.h>
 #include <private/trace.h>
 #include <private/keyboard.h>
-#include <private/util.h>
-#if defined(X3270_DBCS) /*[*/
-#include "widec.h"
-#endif /*]*/
 
 #include <lib3270/actions.h>
 

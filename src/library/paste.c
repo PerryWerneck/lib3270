@@ -28,7 +28,7 @@
 #include <config.h>
 #include <lib3270/memory.h>
 #include <internals.h>
-#include <private/input.h>
+#include <private/keyboard.h>
 
 /*
 #if defined(X3270_DISPLAY)
@@ -49,18 +49,12 @@
 #include <private/ctlr.h>
 #include "ftc.h"
 #include <private/host.h>
-#include "kybdc.h"
 #include <private/popup.h>
 #include <private/session.h>
 #include <private/toggle.h>
 #include <private/trace.h>
 
-#if defined(X3270_DBCS) /*[*/
-#include "widec.h"
-#endif /*]*/
-
 #include <lib3270/popup.h>
-// #include <lib3270/selection.h>
 #include <private/log.h>
 #include <lib3270/toggle.h>
 

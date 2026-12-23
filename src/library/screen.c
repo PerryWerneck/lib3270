@@ -30,7 +30,7 @@
 #include <private/3270ds.h>
 #include <private/ctlr.h>
 #include <private/host.h>
-#include "kybdc.h"
+#include <private/keyboard.h>
 #include <private/trace.h>
 #include <private/screen.h>
 #include <private/status.h>

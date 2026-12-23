@@ -35,7 +35,7 @@
 #include <private/screen.h>
 #include <private/util.h>
 #include <private/selection.h>
-#include "kybdc.h"
+#include <private/keyboard.h>
 
 /*--[ Implement ]------------------------------------------------------------------------------------*/
 

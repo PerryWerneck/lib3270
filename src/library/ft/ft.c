@@ -45,7 +45,7 @@
 #include "ft_dftc.h"
 #include "ftc.h"
 #include <private/host.h>
-#include "kybdc.h"
+#include <private/keyboard.h>
 #include <private/popup.h>
 #include <private/trace.h>
 #include <lib3270/keyboard.h>

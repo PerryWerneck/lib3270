@@ -40,7 +40,6 @@
 #include "ft_cutc.h"
 #include "ft_cut_ds.h"
 #include "ftc.h"
-#include "kybdc.h"
 #include <private/popup.h>
 #include "telnetc.h"
 #include <private/trace.h>

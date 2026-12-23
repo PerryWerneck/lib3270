@@ -84,7 +84,7 @@
 #include <private/ansi.h>
 #include <private/ctlr.h>
 #include <private/host.h>
-#include "kybdc.h"
+#include <private/keyboard.h>
 // #include "macrosc.h"
 #include <private/popup.h>
 // #include "proxyc.h"
@@ -102,7 +102,7 @@
 #include <lib3270/toggle.h>
 #include <lib3270/memory.h>
 #include <private/network.h>
-#include <private/input.h>
+#include <private/keyboard.h>
 
 #if !defined(TELOPT_NAWS) /*[*/
 #define TELOPT_NAWS	31

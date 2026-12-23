@@ -59,7 +59,7 @@
 #include <private/pointer.h>
 #include <private/charset.h>
 #include <private/screen.h>
-#include <private/input.h>
+#include <private/keyboard.h>
 
 //
 // @brief Called from timer to attempt an automatic reconnection.

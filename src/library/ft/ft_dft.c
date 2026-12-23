@@ -39,7 +39,6 @@
 
 #include <private/3270ds.h>
 #include "ft_dft_ds.h"
-#include "kybdc.h"
 #include "ft_dftc.h"
 #include "ftc.h"
 #include "telnetc.h"

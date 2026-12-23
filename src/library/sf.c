@@ -43,7 +43,7 @@
 #include "ft_dftc.h"
 #endif
 
-#include "kybdc.h"
+#include <private/keyboard.h>
 #include "sf.h"
 #include "telnetc.h"
 #include <private/trace.h>

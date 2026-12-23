@@ -36,13 +36,12 @@
 #include <lib3270/selection.h>
 #include <lib3270/toggle.h>
 
-#include "kybdc.h"
 #include <private/ctlr.h>
 #include <private/ansi.h>
 #include <private/status.h>
 #include <private/3270ds.h>
 #include <private/screen.h>
-#include <private/input.h>
+#include <private/keyboard.h>
 
 LIB3270_EXPORT int lib3270_cursor_up(H3270 *hSession) {
 	return lib3270_cursor_move(hSession,-1,0,0);

@@ -31,7 +31,6 @@
 #include <errno.h>
 #include <lib3270/trace.h>
 #include <lib3270/toggle.h>
-#include "kybdc.h"
 
 #include <sys/types.h>
 #include <sys/socket.h>

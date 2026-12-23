@@ -61,7 +61,6 @@ struct ta;
 #include <private/ctlr.h>
 #include "ftc.h"
 #include <private/host.h>
-#include "kybdc.h"
 #include <private/popup.h>
 #include <private/screen.h>
 #include <private/status.h>
@@ -72,7 +71,7 @@ struct ta;
 #include <private/pointer.h>
 #include <private/util.h>
 #include <ctype.h>
-#include <private/input.h>
+#include <private/keyboard.h>
 #include <lib3270/actions.h>
 
 #define action_name(x)  #x

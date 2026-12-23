@@ -39,7 +39,7 @@
 #include <private/log.h>
 #include <private/toggle.h>
 #include <lib3270/keyboard.h>
-#include <private/input.h>
+#include <private/keyboard.h>
 
 LIB3270_EXPORT const void * lib3270_register_toggle_listener(H3270 *hSession, LIB3270_TOGGLE_ID tx, void (*func)(H3270 *, LIB3270_TOGGLE_ID, char, void *),void *data) {
 	struct lib3270_toggle_callback *st = (struct lib3270_toggle_callback *) lib3270_linked_list_append_node(&hSession->listeners.toggle[tx], sizeof(struct lib3270_toggle_callback), data);

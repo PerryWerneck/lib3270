@@ -43,7 +43,7 @@
 	#include <private/win32_poll.h>
 #endif // _WIN32
 
-#include "kybdc.h"
+#include <private/keyboard.h>
 #include <private/ansi.h>
 #include <private/toggle.h>
 #include <private/screen.h>
@@ -234,7 +234,8 @@ static void screen_display(H3270 *hSession) {
 }
 
 static void screen_erase(H3270 *hSession) {
-	hSession->cbk.screen_erase(hSession);
+	debug("%s",__FUNCTION__);
+	hSession->cbk.screen_display(hSession);
 }
 
 static int do_screen_update(H3270 *hSession, const lib3270_screen_contents *contents, void *) {

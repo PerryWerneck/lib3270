@@ -51,14 +51,13 @@
 #include "ft_cutc.h"
 #include "ft_dftc.h"
 #include <private/host.h>
-#include "kybdc.h"
 #include <private/popup.h>
 #include "sf.h"
 #include <private/status.h>
 #include "telnetc.h"
 #include <private/trace.h>
 #include <lib3270/memory.h>
-#include <private/input.h>
+#include <private/keyboard.h>
 
 // Statics
 static void update_formatted(H3270 *session);

@@ -150,6 +150,17 @@ LIB3270_EXPORT int lib3270_screen_display_charset(H3270 *hSession);
 /// @retval -ENOTCONN Session is not connected.
 LIB3270_EXPORT int lib3270_screen_find_string(H3270 *hSession, int bstart, int bend, const char *text);
 
+/// @brief Enumerate buffer contents.
+/// @param session The session handle.
+/// @param charset The charset definitions.
+/// @param bstart The starting buffer address.
+/// @param bend The ending buffer address.
+/// @param callback The callback to receive the contents (non-zero abort enumeration).
+/// @param userdata User data for the callback.
+/// @return 0 if ok, non-zero if error or aborted.
+/// @retval EINVAL Invalid arguments.
+LIB3270_EXPORT int lib3270_screen_enumerate_contents(H3270 *hSession, int bstart, int bend, int(*callback)(H3270 *, const lib3270_screen_contents *, void *), void *userdata);
+
 #ifdef __cplusplus
 }
 #endif

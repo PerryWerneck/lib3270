@@ -343,6 +343,17 @@ static void add_to_buffer(H3270 *hSession, lib3270_screen_contents *out, int bad
 
 }
 
+LIB3270_EXPORT int lib3270_screen_enumerate_contents(H3270 *hSession, int bstart, int bend, int(*callback)(H3270 *, const lib3270_screen_contents *, void *), void *userdata) {
+	return screen_enumerate_contents(
+		hSession,
+		&hSession->charset,
+		bstart,
+		bend,
+		callback,
+		userdata
+	);
+}
+
 int screen_enumerate_contents(H3270 *hSession, const lib3270_charset *charset, int bstart, int bend, int(*callback)(H3270 *, const lib3270_screen_contents *, void *), void *userdata) {
 
 	int		baddr;

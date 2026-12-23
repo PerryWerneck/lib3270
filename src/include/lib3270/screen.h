@@ -161,6 +161,34 @@ LIB3270_EXPORT int lib3270_screen_find_string(H3270 *hSession, int bstart, int b
 /// @retval EINVAL Invalid arguments.
 LIB3270_EXPORT int lib3270_screen_enumerate_contents(H3270 *hSession, int bstart, int bend, int(*callback)(H3270 *, const lib3270_screen_contents *, void *), void *userdata);
 
+/**
+ * @brief Set field contents, jump to the next one.
+ *
+ * Set the string inside the corrent field, jump to the next one.
+ *
+ * @param hSession	Session handle.
+ * @param text		String to input.
+ * @param length	Length of the string (-1 for auto-detect).
+ *
+ * @return address of the cursor, negative if failed.
+ *
+ * @retval 0			No next field.
+ * @retval -EPERM		The keyboard is locked.
+ * @retval -ENOTCONN	Disconnected from host.
+ * @retval -ENODATA		No field at the current cursor position.
+ * @retval -ENOTSUP		The screen is not formatted.
+ *
+ */
+LIB3270_EXPORT int lib3270_screen_set_field(H3270 *hSession, const char *text, int length);
+
+/// @brief Converts row/col in a buffer address.
+/// @param hSession	Session handle.
+/// @param row Row inside the screen.
+/// @param col Col inside the screen.
+/// @return Current address or negative if invalid (sets errno).
+/// @retval -EOVERFLOW	The coordinates are out of the screen.
+LIB3270_EXPORT int lib3270_translate_to_address(const H3270 *hSession, unsigned int row, unsigned int col);
+
 #ifdef __cplusplus
 }
 #endif

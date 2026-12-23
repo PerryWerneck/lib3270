@@ -33,8 +33,6 @@
 #include <lib3270/defs.h>
 #include <lib3270/properties.h>
 #include <lib3270/actions.h>
-// #include <lib3270/contents.h>
-// #include <lib3270/cursor.h>
 
 #ifdef _WIN32
 	#include <winsock2.h>
@@ -194,34 +192,6 @@ LIB3270_EXPORT LIB3270_CSTATE lib3270_get_connection_state(const H3270 *h);
 LIB3270_EXPORT const char * lib3270_connection_state_get_name(const LIB3270_CSTATE cstate);
 
 LIB3270_EXPORT const char * lib3270_state_get_name(const LIB3270_STATE state);
-
-/// @brief Converts row/col in a buffer address.
-/// @param hSession	Session handle.
-/// @param row		Row inside the screen.
-/// @param col		Col inside the screen.
-/// @return Current address or negative if invalid (sets errno).
-/// @retval -EOVERFLOW	The coordinates are out of the screen.
-LIB3270_EXPORT int lib3270_translate_to_address(const H3270 *hSession, unsigned int row, unsigned int col);
-
-/**
- * @brief Set field contents, jump to the next one.
- *
- * Set the string inside the corrent field, jump to the next one.
- *
- * @param hSession	Session handle.
- * @param text		String to input.
- * @param length	Length of the string (-1 for auto-detect).
- *
- * @return address of the cursor, negative if failed.
- *
- * @retval 0			No next field.
- * @retval -EPERM		The keyboard is locked.
- * @retval -ENOTCONN	Disconnected from host.
- * @retval -ENODATA		No field at the current cursor position.
- * @retval -ENOTSUP		The screen is not formatted.
- *
- */
-LIB3270_EXPORT int lib3270_set_field(H3270 *hSession, const char *text, int length);
 
 /**
  * @brief Set string at current cursor position.

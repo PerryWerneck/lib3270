@@ -57,6 +57,7 @@
 #include <lib3270/popup.h>
 #include <private/log.h>
 #include <lib3270/toggle.h>
+#include <lib3270/screen.h>
 
 /*---[ Struct ]-------------------------------------------------------------------------------------------------*/
 
@@ -253,7 +254,7 @@ LIB3270_EXPORT int lib3270_set_string_at_address(H3270 *hSession, int baddr, con
 	return rc;
 }
 
-LIB3270_EXPORT int lib3270_set_field(H3270 *hSession, const char *text, int length) {
+LIB3270_EXPORT int lib3270_screen_set_field(H3270 *hSession, const char *text, int length) {
 	int addr;
 	int numchars = 0;
 

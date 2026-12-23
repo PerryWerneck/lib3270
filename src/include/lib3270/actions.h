@@ -255,66 +255,6 @@ LIB3270_EXPORT int lib3270_pfkey(H3270 *hSession, int keycode);
 /// @retval ENOTCONN The session is not connected.
 LIB3270_EXPORT int lib3270_pakey(H3270 *hSession, int keycode);
 
-/// @brief Move the cursor up one row.
-///
-/// The call is @c lib3270_cursor_move(hSession, -1, 0, 0).
-/// @c lib3270_cursor_move() returns @c EINVAL unless the row delta and the
-/// column delta are both non-zero. This call passes a column delta of 0,
-/// so a connected session leaves the cursor where it is and returns @c EINVAL.
-///
-/// @param hSession	Session handle.
-///
-/// @retval EINVAL   @a hSession is NULL, or the session is connected and the one-axis move was rejected.
-/// @retval ENOTCONN The session is not connected.
-///
-/// @see lib3270_cursor_move
-LIB3270_EXPORT int lib3270_cursor_up(H3270 *hSession);
-
-/// @brief Move the cursor down one row.
-///
-/// The call is @c lib3270_cursor_move(hSession, 1, 0, 0).
-/// @c lib3270_cursor_move() returns @c EINVAL unless the row delta and the
-/// column delta are both non-zero. This call passes a column delta of 0,
-/// so a connected session leaves the cursor where it is and returns @c EINVAL.
-///
-/// @param hSession	Session handle.
-///
-/// @retval EINVAL   @a hSession is NULL, or the session is connected and the one-axis move was rejected.
-/// @retval ENOTCONN The session is not connected.
-///
-/// @see lib3270_cursor_move
-LIB3270_EXPORT int lib3270_cursor_down(H3270 *hSession);
-
-/// @brief Move the cursor one position to the left.
-///
-/// The call is @c lib3270_cursor_move(hSession, 0, -1, 0).
-/// @c lib3270_cursor_move() returns @c EINVAL unless the row delta and the
-/// column delta are both non-zero. This call passes a row delta of 0, so a
-/// connected session leaves the cursor where it is and returns @c EINVAL.
-///
-/// @param hSession	Session handle.
-///
-/// @retval EINVAL   @a hSession is NULL, or the session is connected and the one-axis move was rejected.
-/// @retval ENOTCONN The session is not connected.
-///
-/// @see lib3270_cursor_move
-LIB3270_EXPORT int lib3270_cursor_left(H3270 *hSession);
-
-/// @brief Move the cursor one position to the right.
-///
-/// The call is @c lib3270_cursor_move(hSession, 0, 1, 0).
-/// @c lib3270_cursor_move() returns @c EINVAL unless the row delta and the
-/// column delta are both non-zero. This call passes a row delta of 0, so a
-/// connected session leaves the cursor where it is and returns @c EINVAL.
-///
-/// @param hSession	Session handle.
-///
-/// @retval EINVAL   @a hSession is NULL, or the session is connected and the one-axis move was rejected.
-/// @retval ENOTCONN The session is not connected.
-///
-/// @see lib3270_cursor_move
-LIB3270_EXPORT int lib3270_cursor_right(H3270 *hSession);
-
 /// @brief Move the cursor to the first column of the next row.
 ///
 /// The address wraps from the last row to the first. When that cell is a

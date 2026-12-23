@@ -68,6 +68,7 @@ int cursor_move(H3270 *hSession, int baddr) {
 	hSession->cbk.cursor_move(
 		hSession,
 		baddr,
+		0,
 		(unsigned short) (baddr/hSession->view.cols),
 		(unsigned short) (baddr%hSession->view.cols)
 	);
@@ -260,6 +261,7 @@ LIB3270_EXPORT int lib3270_cursor_move(H3270 *hSession, short rows, short cols, 
 		hSession->cbk.cursor_move(
 		    hSession,
 			hSession->cursor_addr,
+			0,
 		    (unsigned short) (hSession->cursor_addr/hSession->view.cols),
 		    (unsigned short) (hSession->cursor_addr%hSession->view.cols)
 		);

@@ -63,7 +63,7 @@ typedef struct _lib3270_session_callbacks {
 	void (*script_state)(H3270 *session, unsigned char on, const char *symbol, const char *script_name);
 
 	// Cursor
-	void (*cursor_move)(H3270 *session, unsigned int baddr, unsigned short row, unsigned short col);
+	void (*cursor_move)(H3270 *session, unsigned int baddr, unsigned char type, unsigned short row, unsigned short col);
 
 	// Pointer
 	void (*pointer_mode)(H3270 *session, LIB3270_POINTER id);

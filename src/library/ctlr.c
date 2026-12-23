@@ -53,7 +53,6 @@
 #include <private/host.h>
 #include "kybdc.h"
 #include <private/popup.h>
-#include "seec.h"
 #include "sf.h"
 #include <private/status.h>
 #include "telnetc.h"

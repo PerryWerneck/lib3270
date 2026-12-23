@@ -44,11 +44,10 @@
 #endif
 
 #include "kybdc.h"
-#include "seec.h"
 #include "sf.h"
 #include "telnetc.h"
 #include <private/trace.h>
-#include <private/util.h>
+// #include <private/util.h>
 
 /* Screen globals. */
 /*

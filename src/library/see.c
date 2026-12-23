@@ -40,17 +40,7 @@
 
 #if defined(X3270_TRACE) /*[*/
 
-#include <errno.h>
-#include <signal.h>
-#include <stdarg.h>
-#include <fcntl.h>
 #include <private/3270ds.h>
-
-// #include "tablesc.h"
-//#if !defined(PR3287) /*[*/
-//#include "utf8c.h"
-//#endif /*]*/
-#include "seec.h"
 
 const char *
 unknown(unsigned char value) {

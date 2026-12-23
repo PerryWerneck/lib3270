@@ -61,7 +61,7 @@
 
 #define TELCMDS 1
 #define TELOPTS 1
-#include "arpa_telnet.h"
+#include <private/arpa_telnet.h>
 
 #if !defined(_WIN32)
 #include <arpa/inet.h>

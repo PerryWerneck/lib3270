@@ -162,7 +162,7 @@ LIB3270_INTERNAL HANDLE hModule;
 /// @param hSession	TN3270 session.
 /// @param baddr New cursor position.
 /// @return Old cursor position.
-LIB3270_INTERNAL int	cursor_move(H3270 *session, int baddr);
+LIB3270_INTERNAL int cursor_move(H3270 *session, int baddr);
 
 /**
  * @brief Activate auto-reconnect timer.

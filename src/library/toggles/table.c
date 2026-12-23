@@ -28,10 +28,9 @@
  */
 
 
-/**
- *	@file	toggles/table.c
- *	@brief	Toggle description table and associated methods.
- */
+///
+/// @file	toggles/table.c
+/// @brief	Toggle description table and associated methods.
 
 #include <config.h>
 #include <lib3270/defs.h>

@@ -25,9 +25,8 @@
  *
  */
 
-/**
- *	@brief Init/Deinit lib3270 internals.
- */
+///
+/// @brief Init/Deinit lib3270 internals.
 
 #ifdef _WIN32
 #include <winsock2.h>
@@ -73,9 +72,8 @@ int lib3270_unloaded(void) __attribute__((destructor));
 HANDLE hModule = 0;
 #endif // _WIN32
 
-/**
- * @brief Parse an stty control-character specification; a cheap, non-complaining implementation.
- */
+///
+/// @brief Parse an stty control-character specification; a cheap, non-complaining implementation.
 static char parse_ctlchar(char *s) {
 	if (!s || !*s)
 		return 0;

@@ -26,10 +26,9 @@
  *
  */
 
-/**
- *	@brief Handles interpretation of the 3270 data stream and maintenance of the 3270 device state.
- *
- */
+///
+/// @brief Handles interpretation of the 3270 data stream and maintenance of the 3270 device state.
+///
 
 #pragma GCC diagnostic ignored "-Wsign-compare"
 
@@ -67,10 +66,9 @@ static void	ctlr_half_connect(H3270 *session, int ignored, void *dunno);
 static void	ctlr_connect(H3270 *session, int ignored, void *dunno);
 static void ctlr_add_ic(H3270 *session, int baddr, unsigned char ic);
 
-/**
- * code_table is used to translate buffer addresses and attributes to the 3270
- * datastream representation
- */
+///
+/// code_table is used to translate buffer addresses and attributes to the 3270
+/// datastream representation
 static const unsigned char code_table[64] = {
 	0x40, 0xC1, 0xC2, 0xC3, 0xC4, 0xC5, 0xC6, 0xC7,
 	0xC8, 0xC9, 0x4A, 0x4B, 0x4C, 0x4D, 0x4E, 0x4F,
@@ -102,9 +100,8 @@ static const unsigned char code_table[64] = {
 	} \
     }
 
-/**
- * @brief Initialize the emulated 3270 hardware.
- */
+///
+/// @brief Initialize the emulated 3270 hardware.
 void ctlr_init(H3270 *session, unsigned GNUC_UNUSED(cmask)) {
 	/* Register callback routines. */
 	lib3270_register_state_change(session,LIB3270_STATE_HALF_CONNECT, ctlr_half_connect, 0);
@@ -112,9 +109,8 @@ void ctlr_init(H3270 *session, unsigned GNUC_UNUSED(cmask)) {
 	lib3270_register_state_change(session,LIB3270_STATE_3270_MODE, ctlr_connect, 0);
 }
 
-/**
- * @brief Reinitialize the emulated 3270 hardware on model change
- */
+///
+/// @brief Reinitialize the emulated 3270 hardware on model change
 void ctlr_model_changed(H3270 *session) {
 	// Allocate buffers
 	struct lib3270_ea *tmp;
@@ -217,13 +213,12 @@ static void set_formatted(H3270 *hSession, int state) {
 	}
 }
 
-/**
- * @brief Update the formatted screen flag.
- *
- * A formatted screen is a screen that has at least one field somewhere on it.
- *
- * @param hSession	Session Handle
- */
+///
+/// @brief Update the formatted screen flag.
+///
+/// A formatted screen is a screen that has at least one field somewhere on it.
+///
+/// @param hSession	Session Handle
 static void update_formatted(H3270 *hSession) {
 	register int baddr;
 
@@ -387,9 +382,8 @@ enum pds process_ds(H3270 *hSession, unsigned char *buf, int buflen) {
 	}
 }
 
-/**
- * @brief Functions to insert SA attributes into the inbound data stream.
- */
+///
+/// @brief Functions to insert SA attributes into the inbound data stream.
 static void insert_sa1(H3270 *hSession, unsigned char attr, unsigned char value, unsigned char *currentp, Boolean *anyp) {
 	if (value == *currentp)
 		return;
@@ -775,9 +769,8 @@ void ctlr_erase_all_unprotected(H3270 *hSession) {
 	ALL_CHANGED(hSession);
 }
 
-/**
- * @brief Process a 3270 Write command.
- */
+///
+/// @brief Process a 3270 Write command.
 enum pds ctlr_write(H3270 *hSession, unsigned char buf[], int buflen, Boolean erase) {
 	register unsigned char	*cp;
 	register int	baddr;
@@ -1562,9 +1555,8 @@ enum pds ctlr_write(H3270 *hSession, unsigned char buf[], int buflen, Boolean er
 #undef ABORT_WRITEx
 #undef ABORT_WRITE
 
-/**
- * @brief Write SSCP-LU data, which is quite a bit dumber than regular 3270 output.
- */
+///
+/// @brief Write SSCP-LU data, which is quite a bit dumber than regular 3270 output.
 void ctlr_write_sscp_lu(H3270 *hSession, unsigned char buf[], int buflen) {
 	int i;
 	unsigned char *cp = buf;
@@ -1659,20 +1651,19 @@ void ctlr_write_sscp_lu(H3270 *hSession, unsigned char buf[], int buflen) {
 
 #if defined(X3270_DBCS) /*[*/
 
-/**
- * @brief Determine the DBCS state of a buffer location strictly by looking left.
- *
- * Determine the DBCS state of a buffer location strictly by looking left.
- * Used only to validate write operations.
- * Returns only DBCS_LEFT, DBCS_RIGHT or DBCS_NONE.
- * Also returns whether the location is part of a DBCS field (SFE with the
- *  DBCS character set), DBCS subfield (to the right of an SO within a non-DBCS
- *  field), or DBCS attribute (has the DBCS character set extended attribute
- *  within a non-DBCS field).
- *
- * This function should be used only to determine the legality of adding a
- * DBCS or SBCS character at baddr.
- */
+///
+/// @brief Determine the DBCS state of a buffer location strictly by looking left.
+///
+/// Determine the DBCS state of a buffer location strictly by looking left.
+/// Used only to validate write operations.
+/// Returns only DBCS_LEFT, DBCS_RIGHT or DBCS_NONE.
+/// Also returns whether the location is part of a DBCS field (SFE with the
+///  DBCS character set), DBCS subfield (to the right of an SO within a non-DBCS
+///  field), or DBCS attribute (has the DBCS character set extended attribute
+///  within a non-DBCS field).
+///
+/// This function should be used only to determine the legality of adding a
+/// DBCS or SBCS character at baddr.
 enum dbcs_state
 ctlr_lookleft_state(int baddr, enum dbcs_why *why) {
 	int faddr;
@@ -1991,11 +1982,10 @@ void ctlr_clear(H3270 *session, Boolean can_snap) {
 	session->cbk.screen_erase(session);
 }
 
-/**
- * Fill the screen buffer with blanks.
- *
- * @param session	Session handle
- */
+///
+/// Fill the screen buffer with blanks.
+///
+/// @param session	Session handle
 static void ctlr_blanks(H3270 *session) {
 	int baddr;
 
@@ -2010,10 +2000,9 @@ static void ctlr_blanks(H3270 *session) {
 	ALL_CHANGED(session);
 }
 
-/**
- * @brief Change a character in the 3270 buffer, removes any field attribute defined at that location.
- *
- */
+///
+/// @brief Change a character in the 3270 buffer, removes any field attribute defined at that location.
+///
 void ctlr_add(H3270 *hSession, int baddr, unsigned char c, unsigned char cs) {
 	unsigned char oc = 0;
 
@@ -2111,9 +2100,8 @@ static void ctlr_add_ic(H3270 *hSession, int baddr, unsigned char ic) {
 	hSession->ea_buf[baddr].ic = ic;
 }
 
-/**
- * @brief Wrapping bersion of ctlr_bcopy.
- */
+///
+/// @brief Wrapping bersion of ctlr_bcopy.
 void ctlr_wrapping_memmove(H3270 *hSession, int baddr_to, int baddr_from, int count) {
 	/*
 	 * The 'to' region, the 'from' region, or both can wrap the screen,
@@ -2144,15 +2132,14 @@ void ctlr_wrapping_memmove(H3270 *hSession, int baddr_to, int baddr_from, int co
 	}
 }
 
-/**
- * @brief Copy a block of characters in the 3270 buffer.
- *
- * Copy a block of characters in the 3270 buffer, optionally including all of
- * the extended attributes.  (The character set, which is actually kept in the
- * extended attributes, is considered part of the characters here.)
- *
- * @param hSession	Session handle
- */
+///
+/// @brief Copy a block of characters in the 3270 buffer.
+///
+/// Copy a block of characters in the 3270 buffer, optionally including all of
+/// the extended attributes.  (The character set, which is actually kept in the
+/// extended attributes, is considered part of the characters here.)
+///
+/// @param hSession	Session handle
 void ctlr_bcopy(H3270 *hSession, int baddr_from, int baddr_to, int count, int GNUC_UNUSED(move_ea)) {
 	/* Move the characters. */
 	if (memcmp((char *) &hSession->ea_buf[baddr_from],(char *) &hSession->ea_buf[baddr_to],count * sizeof(struct lib3270_ea))) {
@@ -2163,12 +2150,11 @@ void ctlr_bcopy(H3270 *hSession, int baddr_from, int baddr_to, int count, int GN
 }
 
 #if defined(X3270_ANSI) /*[*/
-/**
- * @brief Erase a region of the 3270 buffer, optionally clearing extended attributes as well.
- *
- * @param hSession	Session handle
- *
- */
+///
+/// @brief Erase a region of the 3270 buffer, optionally clearing extended attributes as well.
+///
+/// @param hSession	Session handle
+///
 void ctlr_aclear(H3270 *hSession, int baddr, int count, int GNUC_UNUSED(clear_ea)) {
 	if (memcmp((char *) &hSession->ea_buf[baddr], (char *) hSession->zero_buf,
 	           count * sizeof(struct lib3270_ea))) {
@@ -2179,12 +2165,11 @@ void ctlr_aclear(H3270 *hSession, int baddr, int count, int GNUC_UNUSED(clear_ea
 	/* XXX: What about clear_ea? */
 }
 
-/**
- * @brief Scroll the screen 1 row.
- *
- * This could be accomplished with ctlr_bcopy() and ctlr_aclear(), but this
- * operation is common enough to warrant a separate path.
- */
+///
+/// @brief Scroll the screen 1 row.
+///
+/// This could be accomplished with ctlr_bcopy() and ctlr_aclear(), but this
+/// operation is common enough to warrant a separate path.
 void ctlr_scroll(H3270 *hSession) {
 	int qty = (hSession->view.rows - 1) * hSession->view.cols;
 
@@ -2204,9 +2189,8 @@ void ctlr_scroll(H3270 *hSession) {
 }
 #endif /*]*/
 
-/**
- * @brief Swap the regular and alternate screen buffers
- */
+///
+/// @brief Swap the regular and alternate screen buffers
 void ctlr_altbuffer(H3270 *session, int alt) {
 
 	if (alt != session->is_altbuffer) {
@@ -2229,9 +2213,8 @@ void ctlr_altbuffer(H3270 *session, int alt) {
 	}
 }
 
-/**
- * @brief Set or clear the MDT on an attribute
- */
+///
+/// @brief Set or clear the MDT on an attribute
 void mdt_set(H3270 *hSession, int baddr) {
 	int faddr;
 

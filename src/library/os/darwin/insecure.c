@@ -26,10 +26,9 @@
  *
  */
 
-/**
- * @brief The default (non ssl) network context.
- *
- */
+///
+/// @brief The default (non ssl) network context.
+///
 
  #include <config.h>
  #include <private/defs.h>

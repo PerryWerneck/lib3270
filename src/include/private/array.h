@@ -18,10 +18,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- *	@file array.h
- *	@brief Global declarations for array.c.
- */
+///
+/// @file array.h
+/// @brief Global declarations for array.c.
 
 #pragma once
 

@@ -70,11 +70,10 @@ typedef struct _paste_data {
 
 /*---[ Implement ]----------------------------------------------------------------------------------------------*/
 
-/**
- * @brief Move the cursor back within the legal paste area.
- *
- * @return A Boolean indicating success.
- */
+///
+/// @brief Move the cursor back within the legal paste area.
+///
+/// @return A Boolean indicating success.
 // static int remargin(H3270 *hSession, int lmargin) {
 // 	int ever = False;
 // 	int baddr, b0 = 0;

@@ -18,10 +18,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @brief 3270 data stream tracing.
- *
- */
+///
+/// @brief 3270 data stream tracing.
+///
 
 #include <config.h>
 #include <lib3270/memory.h>

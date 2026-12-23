@@ -26,10 +26,9 @@
  */
 
 
-/**
- *	@file	toggles/init.c
- *	@brief	Initialize toggles.
- */
+///
+/// @file	toggles/init.c
+/// @brief	Initialize toggles.
 
 #include <config.h>
 #include <lib3270/defs.h>
@@ -140,9 +139,8 @@ static void toggle_ssl_trace(H3270 *hSession, const struct lib3270_toggle *toggl
 }
 
 
-/**
- * @brief Called from system initialization code to handle initial toggle settings.
- */
+///
+/// @brief Called from system initialization code to handle initial toggle settings.
 void initialize_toggles(H3270 *session) {
 	static const struct _upcalls {
 		LIB3270_TOGGLE_ID	id;
@@ -243,9 +241,8 @@ void initialize_toggles(H3270 *session) {
 
 }
 
-/**
- * @brief Called from system exit code to handle toggles.
- */
+///
+/// @brief Called from system exit code to handle toggles.
 void shutdown_toggles(H3270 *session) {
 #if defined(X3270_TRACE)
 	static const LIB3270_TOGGLE_ID disable_on_shutdown[] = {LIB3270_TOGGLE_DS_TRACE, LIB3270_TOGGLE_EVENT_TRACE, LIB3270_TOGGLE_SCREEN_TRACE};

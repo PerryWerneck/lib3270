@@ -17,12 +17,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @brief TN3270 API definitions.
- *
- * @author perry.werneck@gmail.com
- *
- */
+///
+/// @brief TN3270 API definitions.
+///
+/// @author perry.werneck@gmail.com
+///
 
 #ifndef LIB3270_H_INCLUDED
 
@@ -43,24 +42,21 @@
 	#define ENOTCONN 126
 #endif // !ENOTCONN
 
-/**
- * @brief BIND definitions.
- */
+///
+/// @brief BIND definitions.
 #define LIB3270_BIND_RU					0x31
 #define LIB3270_BIND_OFF_PLU_NAME_LEN	26
 #define LIB3270_BIND_OFF_PLU_NAME		27
 #define LIB3270_BIND_PLU_NAME_MAX		8
 
-/**
- * @brief Maximum size for LUNAME
- *
- */
+///
+/// @brief Maximum size for LUNAME
+///
 #define LIB3270_LUNAME_LENGTH			16
 
-/**
- * @brief Selection mode.
- *
- */
+///
+/// @brief Selection mode.
+///
 typedef enum _lib3270_content_option {
 	LIB3270_CONTENT_ALL,			///< @brief Get all the terminal data.
 	LIB3270_CONTENT_SELECTED,		///< @brief Get only selected contents.
@@ -75,13 +71,12 @@ typedef enum _lib3270_direction {
 
 	LIB3270_DIR_END,
 
-	LIB3270_DIR_COUNT						/**< @brief Nº máximo de direções. */
+	LIB3270_DIR_COUNT						///< @brief Nº máximo de direções.
 
 } LIB3270_DIRECTION;
 
-/**
- * @brief Connection state
- */
+///
+/// @brief Connection state
 typedef enum lib3270_cstate {
 	LIB3270_NOT_CONNECTED,			///< @brief no socket, disconnected
 	LIB3270_CONNECTING,				///< @brief connecting to host
@@ -95,9 +90,8 @@ typedef enum lib3270_cstate {
 	LIB3270_CONNECTED_TN3270E		///< @brief connected in TN3270E mode, 3270 mode
 } LIB3270_CSTATE;
 
-/**
- * @brief Field attributes.
- */
+///
+/// @brief Field attributes.
 typedef enum lib3270_field_attribute {
 	LIB3270_FIELD_ATTRIBUTE_INVALID			= 0x00,	///< @brief Attribute is invalid.
 	LIB3270_FIELD_ATTRIBUTE_PRINTABLE		= 0xc0,	///< @brief these make the character "printable"
@@ -112,19 +106,18 @@ typedef enum lib3270_field_attribute {
 	LIB3270_FIELD_ATTRIBUTE_MODIFIED		= 0x01	///< @brief modified (1)
 } LIB3270_FIELD_ATTRIBUTE;
 
-/**
- * @brief Field information.
- *
- */
+///
+/// @brief Field information.
+///
 typedef struct _lib3270_field  {
 
-	unsigned short	baddr;				/**< @brief Address of the field. */
-	unsigned short	length;				/**< @brief Field length */
-	unsigned char	attribute;			/**< @brief Field attribute */
+	unsigned short	baddr;				///< @brief Address of the field.
+	unsigned short	length;				///< @brief Field length
+	unsigned char	attribute;			///< @brief Field attribute
 
 	struct {
-		unsigned char foreground;		/**< @brief foreground color (0x00 or 0xf) */
-		unsigned char bacground;		/**< @brief background color (0x00 or 0xf) */
+		unsigned char foreground;		///< @brief foreground color (0x00 or 0xf)
+		unsigned char bacground;		///< @brief background color (0x00 or 0xf)
 	} color;
 
 } LIB3270_FIELD;
@@ -136,10 +129,9 @@ extern "C" {
 #endif
 
 
-/**
- * @brief State change IDs.
- *
- */
+///
+/// @brief State change IDs.
+///
 typedef enum _lib3270_state {
 	LIB3270_STATE_RESOLVING,			///< @brief Resolving DNS.
 	LIB3270_STATE_CONNECTING,			///< @brief Connecting to host.
@@ -155,206 +147,191 @@ typedef enum _lib3270_state {
 	LIB3270_STATE_USER				// Always the last one
 } LIB3270_STATE;
 
-/**
- * @brief Get the URL of the predefined tn3270 host.
- *
- * @param hSession	Session handle.
- *
- * @return URL of the predefined host in the format tn3270://hostname:service or tn3270s://hostname:service
- */
+///
+/// @brief Get the URL of the predefined tn3270 host.
+///
+/// @param hSession	Session handle.
+///
+/// @return URL of the predefined host in the format tn3270://hostname:service or tn3270s://hostname:service
 LIB3270_EXPORT const char * lib3270_get_default_host(const H3270 *hSession);
 
-/**
- * @brief Check if the session can connect.
- *
- * @param hSession			Session handle.
- *
- * @return zero if reconnect is unavailable (sets errno), non zero if available.
- *
- * @retval ENODATA	Invalid or empty hostname.
- * @retval EBUSY	Auto reconnect in progress.
- * @retval EISCONN	Session is connected.
- *
- */
+///
+/// @brief Check if the session can connect.
+///
+/// @param hSession			Session handle.
+///
+/// @return zero if reconnect is unavailable (sets errno), non zero if available.
+///
+/// @retval ENODATA	Invalid or empty hostname.
+/// @retval EBUSY	Auto reconnect in progress.
+/// @retval EISCONN	Session is connected.
+///
 LIB3270_EXPORT int lib3270_allow_connect(const H3270 *hSession);
 
 
-/**
- * @brief Get connection state.
- *
- * @param h		Session handle.
- *
- * @return Connection state.
- *
- */
+///
+/// @brief Get connection state.
+///
+/// @param h		Session handle.
+///
+/// @return Connection state.
+///
 LIB3270_EXPORT LIB3270_CSTATE lib3270_get_connection_state(const H3270 *h);
 
 LIB3270_EXPORT const char * lib3270_connection_state_get_name(const LIB3270_CSTATE cstate);
 
 LIB3270_EXPORT const char * lib3270_state_get_name(const LIB3270_STATE state);
 
-/**
- * @brief Set string at current cursor position.
- *
- * Returns are ignored; newlines mean "move to beginning of next line";
- * tabs and formfeeds become spaces.  Backslashes are not special.
- *
- * @param hSession	Session handle.
- * @param text		String to input.
- * @param length	Length of the string (-1 for auto-detect).
- *
- * @return Negative if error or number (sets errno) of processed characters.
- *
- * @retval -EPERM		The keyboard is locked.
- * @retval -ENOTCONN	Disconnected from host.
- *
- */
+///
+/// @brief Set string at current cursor position.
+///
+/// Returns are ignored; newlines mean "move to beginning of next line";
+/// tabs and formfeeds become spaces.  Backslashes are not special.
+///
+/// @param hSession	Session handle.
+/// @param text		String to input.
+/// @param length	Length of the string (-1 for auto-detect).
+///
+/// @return Negative if error or number (sets errno) of processed characters.
+///
+/// @retval -EPERM		The keyboard is locked.
+/// @retval -ENOTCONN	Disconnected from host.
+///
 LIB3270_EXPORT int lib3270_set_string(H3270 *h, const unsigned char *text, int length);
 
-/**
- * @brief Set string at defined row/column.
- *
- * Set the string in the defined row/column; returns number of processed caracter if succeeds or negative value if not.
- *
- * @param hSession	Session handle.
- * @param row		Row for the first character.
- * @param col		Col for the first character.
- * @param str		String to set.
- * @param length	Length of the string (-1 for auto-detect).
- *
- * @return Negative if error or number (sets errno) of processed characters.
- *
- * @retval -EPERM		The keyboard is locked.
- * @retval -EOVERFLOW	The row or col is bigger than the screen size.
- * @retval -ENOTCONN	Disconnected from host.
- *
- */
+///
+/// @brief Set string at defined row/column.
+///
+/// Set the string in the defined row/column; returns number of processed caracter if succeeds or negative value if not.
+///
+/// @param hSession	Session handle.
+/// @param row		Row for the first character.
+/// @param col		Col for the first character.
+/// @param str		String to set.
+/// @param length	Length of the string (-1 for auto-detect).
+///
+/// @return Negative if error or number (sets errno) of processed characters.
+///
+/// @retval -EPERM		The keyboard is locked.
+/// @retval -EOVERFLOW	The row or col is bigger than the screen size.
+/// @retval -ENOTCONN	Disconnected from host.
+///
 LIB3270_EXPORT int lib3270_set_string_at(H3270 *hSession, unsigned int row, unsigned int col, const unsigned char *str, int length);
 
-/**
- * @brief Set string at defined adress.
- *
- * @param hSession	Session handle.
- * @param baddr		Adress for the first character (-1 for cursor position).
- * @param str		String to set.
- * @param length	Length of the string (-1 for auto-detect).
- *
- * @return Negative if error or number of processed characters.
- *
- * @retval -EPERM		The keyboard is locked.
- * @retval -EOVERFLOW	The address is beyond the screen length.
- * @retval -ENOTCONN	Disconnected from host.
- *
- */
+///
+/// @brief Set string at defined adress.
+///
+/// @param hSession	Session handle.
+/// @param baddr		Adress for the first character (-1 for cursor position).
+/// @param str		String to set.
+/// @param length	Length of the string (-1 for auto-detect).
+///
+/// @return Negative if error or number of processed characters.
+///
+/// @retval -EPERM		The keyboard is locked.
+/// @retval -EOVERFLOW	The address is beyond the screen length.
+/// @retval -ENOTCONN	Disconnected from host.
+///
 LIB3270_EXPORT int lib3270_set_string_at_address(H3270 *hSession, int baddr, const unsigned char *str, int length);
 
-/**
- * @brief Insert string at current cursor position.
- *
- * @param hSession	Session handle.
- * @param str		Text to insert.
- * @param length	Length of the string (-1 for auto-detect).
- *
- * @return 0 if success, non zero if failed (sets errno).
- *
- * @retval EPERM		The keyboard is locked.
- * @retval ENOTCONN		Disconnected from host.
- *
- */
+///
+/// @brief Insert string at current cursor position.
+///
+/// @param hSession	Session handle.
+/// @param str		Text to insert.
+/// @param length	Length of the string (-1 for auto-detect).
+///
+/// @return 0 if success, non zero if failed (sets errno).
+///
+/// @retval EPERM		The keyboard is locked.
+/// @retval ENOTCONN		Disconnected from host.
+///
 LIB3270_EXPORT int lib3270_input_string(H3270 *hSession, const unsigned char *str, int length);
 
-/**
- * @brief Default print operation.
- *
- * If the terminal has selected area print them, if not, print all contents.
- *
- * @param hSession	Session Handle.
- *
- * @return 0 if ok, error code if not.
- *
- */
+///
+/// @brief Default print operation.
+///
+/// If the terminal has selected area print them, if not, print all contents.
+///
+/// @param hSession	Session Handle.
+///
+/// @return 0 if ok, error code if not.
+///
 LIB3270_EXPORT int lib3270_print(H3270 *hSession);
 
-/**
- * @brief Print terminal screen.
- *
- * @param hSession	Session Handle.
- *
- * @return 0 if ok, error code if not.
- *
- */
+///
+/// @brief Print terminal screen.
+///
+/// @param hSession	Session Handle.
+///
+/// @return 0 if ok, error code if not.
+///
 LIB3270_EXPORT int lib3270_print_all(H3270 *hSession);
 
-/**
- * @brief Print only selected area (if available).
- *
- * @param hSession	Session Handle.
- *
- * @return 0 if ok, error code if not.
- *
- */
+///
+/// @brief Print only selected area (if available).
+///
+/// @param hSession	Session Handle.
+///
+/// @return 0 if ok, error code if not.
+///
 LIB3270_EXPORT int lib3270_print_selected(H3270 *hSession);
 
-/**
- * @brief Ask the front end module to print stored copy.
- *
- * @param hSession	Session Handle.
- *
- * @return 0 if ok, error code if not.
- *
- */
+///
+/// @brief Ask the front end module to print stored copy.
+///
+/// @param hSession	Session Handle.
+///
+/// @return 0 if ok, error code if not.
+///
 LIB3270_EXPORT int lib3270_print_copy(H3270 *hSession);
 
-/**
- * @brief Save contents to file.
- *
- * @param hSession	Session Handle.
- * @param mode		Content option.
- * @param filename	File name.
- *
- * @return 0 if ok, error code if not.
- */
+///
+/// @brief Save contents to file.
+///
+/// @param hSession	Session Handle.
+/// @param mode		Content option.
+/// @param filename	File name.
+///
+/// @return 0 if ok, error code if not.
 LIB3270_EXPORT int lib3270_save(H3270 *hSession, LIB3270_CONTENT_OPTION mode, const char *filename);
 
 LIB3270_EXPORT int lib3270_save_all(H3270 *hSession, const char *filename);
 LIB3270_EXPORT int lib3270_save_selected(H3270 *hSession, const char *filename);
 LIB3270_EXPORT int lib3270_save_copy(H3270 *hSession, const char *filename);
 
-/**
- * @brief Paste from file.
- *
- * @param hSession	Session Handle.
- * @param filename	File name.
- *
- * @return 0 if ok, error code if not.
- */
+///
+/// @brief Paste from file.
+///
+/// @param hSession	Session Handle.
+/// @param filename	File name.
+///
+/// @return 0 if ok, error code if not.
 LIB3270_EXPORT int lib3270_load(H3270 *hSession, const char *filename);
 
-/**
- * @brief Get the LU name associated with the session, if there is one.
- *
- * Get the name LU associated with the session; the value is
- * internal to lib3270 and should not be changed ou freed.
- *
- * @param hSession	Session handle.
- *
- * @return The associated LU name or NULL if not available.
- *
- */
+///
+/// @brief Get the LU name associated with the session, if there is one.
+///
+/// Get the name LU associated with the session; the value is
+/// internal to lib3270 and should not be changed ou freed.
+///
+/// @param hSession	Session handle.
+///
+/// @return The associated LU name or NULL if not available.
+///
 LIB3270_EXPORT const char * lib3270_get_associated_luname(const H3270 *hSession);
 
-/**
- * @brief Set the LU names.
- *
- * @param hSession	Session handle.
- * @param lunames	Comma separated list of the LU names to set.
- *
- * @return 0 if the list was set, non zero if not (sets errno)
- *
- * @retval EISCONN	The session is online.
- * @retval EINVAL	Invalid session handle.
- *
- */
+///
+/// @brief Set the LU names.
+///
+/// @param hSession	Session handle.
+/// @param lunames	Comma separated list of the LU names to set.
+///
+/// @return 0 if the list was set, non zero if not (sets errno)
+///
+/// @retval EISCONN	The session is online.
+/// @retval EINVAL	Invalid session handle.
+///
 LIB3270_EXPORT int lib3270_set_lunames(H3270 *hSession, const char *luname);
 
 LIB3270_EXPORT const char ** lib3270_get_lunames(H3270 *hSession);
@@ -377,228 +354,209 @@ LIB3270_EXPORT int lib3270_in_e(const H3270 *h);
 LIB3270_EXPORT int lib3270_is_ready(const H3270 *h);
 LIB3270_EXPORT int lib3270_is_secure(const H3270 *h);
 
-/**
- * @brief Wait for "N" seconds keeping main loop active.
- *
- * @param seconds	Number of seconds to wait.
- *
- */
+///
+/// @brief Wait for "N" seconds keeping main loop active.
+///
+/// @param seconds	Number of seconds to wait.
+///
 LIB3270_EXPORT int lib3270_wait(H3270 *hSession, int seconds);
 
-/**
- * @brief Wait for "N" seconds or screen change; keeps main loop active.
- *
- * @param seconds	Number of seconds to wait.
- *
- */
+///
+/// @brief Wait for "N" seconds or screen change; keeps main loop active.
+///
+/// @param seconds	Number of seconds to wait.
+///
 LIB3270_EXPORT int lib3270_wait_for_update(H3270 *hSession, int seconds);
 
-/**
- * @brief Wait "N" seconds for "ready" state.
- *
- * @param seconds	Number of seconds to wait.
- *
- * @return 0 if ok, errno code if not.
- *
- */
+///
+/// @brief Wait "N" seconds for "ready" state.
+///
+/// @param seconds	Number of seconds to wait.
+///
+/// @return 0 if ok, errno code if not.
+///
 LIB3270_EXPORT int lib3270_wait_for_ready(H3270 *hSession, int seconds);
 
-/**
- * @brief Wait "N" seconds for online state.
- *
- * @param seconds	Number of seconds to wait.
- *
- * @return 0 if ok, errno code if not.
- *
- * @retval	ETIMEDOUT	Timeout waiting.
- * @retval	ENOTCONN	Not connected to host.
- * @retval	0			Session is online and in required state.
- *
- */
+///
+/// @brief Wait "N" seconds for online state.
+///
+/// @param seconds	Number of seconds to wait.
+///
+/// @return 0 if ok, errno code if not.
+///
+/// @retval	ETIMEDOUT	Timeout waiting.
+/// @retval	ENOTCONN	Not connected to host.
+/// @retval	0			Session is online and in required state.
+///
 LIB3270_EXPORT int lib3270_wait_for_cstate(H3270 *hSession, LIB3270_CSTATE cstate, int seconds);
 
-/**
- * @brief Wait "N" seconds for connected state.
- *
- * @param seconds	Number of seconds to wait.
- *
- * @return 0 if ok, errno code if not.
- *
- * @retval	ETIMEDOUT	Timeout waiting.
- * @retval	ENOTCONN	Not connected to host.
- * @retval	0			Session is online and in required state.
- *
- */
+///
+/// @brief Wait "N" seconds for connected state.
+///
+/// @param seconds	Number of seconds to wait.
+///
+/// @return 0 if ok, errno code if not.
+///
+/// @retval	ETIMEDOUT	Timeout waiting.
+/// @retval	ENOTCONN	Not connected to host.
+/// @retval	0			Session is online and in required state.
+///
 LIB3270_EXPORT int lib3270_wait_for_connected(H3270 *hSession, int seconds);
 
 
-/**
- * @brief Get selected area.
- *
- * @param h	Session Handle.
- *
- * @return selected text if available, or NULL. Release it with free()
- *
- */
+///
+/// @brief Get selected area.
+///
+/// @param h	Session Handle.
+///
+/// @return selected text if available, or NULL. Release it with free()
+///
 LIB3270_EXPORT char * lib3270_get_selected(H3270 *hSession);
 
 LIB3270_EXPORT char * lib3270_cut_selected(H3270 *hSession);
 
-/**
- * @brief Check if the terminal has selected area (allways sets errno).
- *
- * @param hSession	Session handle.
- *
- * @return Greater than zero if the terminal has selected area, 0 if not.
- *
- */
+///
+/// @brief Check if the terminal has selected area (allways sets errno).
+///
+/// @param hSession	Session handle.
+///
+/// @return Greater than zero if the terminal has selected area, 0 if not.
+///
 LIB3270_EXPORT int lib3270_get_has_selection(const H3270 *hSession);
 
-/**
- * @brief Check if the terminal has stored clipboard contents.
- *
- * @param hSession	Session handle.
- *
- * @return Greater than zero if the terminal has copy, 0 if not.
- *
- */
+///
+/// @brief Check if the terminal has stored clipboard contents.
+///
+/// @param hSession	Session handle.
+///
+/// @return Greater than zero if the terminal has copy, 0 if not.
+///
 LIB3270_EXPORT int lib3270_get_has_copy(const H3270 *hSession);
 
 LIB3270_EXPORT void lib3270_set_has_copy(H3270 *hSession, int has_copy);
 
-/**
- * @brief Find the next unprotected field.
- *
- * @param hSession	Session handle.
- * @param baddr0	Search start addr (-1 to use current cursor position).
- *
- * @return address following the unprotected attribute byte, or 0 if no nonzero-width unprotected field can be found.
- *
- */
+///
+/// @brief Find the next unprotected field.
+///
+/// @param hSession	Session handle.
+/// @param baddr0	Search start addr (-1 to use current cursor position).
+///
+/// @return address following the unprotected attribute byte, or 0 if no nonzero-width unprotected field can be found.
+///
 LIB3270_EXPORT int lib3270_get_next_unprotected(H3270 *hSession, int baddr0);
 
-/**
- * @brief Check if the screen position is protected.
- *
- * @param hSession	Session handle.
- * @param baddr0	Search start addr (-1 to use current cursor position).
- *
- * @return -1 when failed 1 if the addr is protected and 0 if not.
- *
- */
+///
+/// @brief Check if the screen position is protected.
+///
+/// @param hSession	Session handle.
+/// @param baddr0	Search start addr (-1 to use current cursor position).
+///
+/// @return -1 when failed 1 if the addr is protected and 0 if not.
+///
 LIB3270_EXPORT int lib3270_get_is_protected(const H3270 *hSession, int baddr0);
 
-/**
- * @brief Check if the screen is formatted.
- *
- * @param hSession	Session handle.
- *
- * @return -1 when failed 1 if the session is formatted and 0 if not.
- *
- * @retval -1	Failed (check errno for error code).
- * @retval  0	Screen is not formatted.
- * @retval  1	Screen is formatted.
- */
+///
+/// @brief Check if the screen is formatted.
+///
+/// @param hSession	Session handle.
+///
+/// @return -1 when failed 1 if the session is formatted and 0 if not.
+///
+/// @retval -1	Failed (check errno for error code).
+/// @retval  0	Screen is not formatted.
+/// @retval  1	Screen is formatted.
 LIB3270_EXPORT int lib3270_is_formatted(const H3270 *hSession);
 
-/**
- * @brief Get Check if the screen position is protected.
- *
- * @param h			Session Handle.
- * @param row		Desired row.
- * @param col		Desired col.
- *
- */
+///
+/// @brief Get Check if the screen position is protected.
+///
+/// @param h			Session Handle.
+/// @param row		Desired row.
+/// @param col		Desired col.
+///
 LIB3270_EXPORT int lib3270_get_is_protected_at(const H3270 *h, unsigned int row, unsigned int col);
 
-/**
- * @brief Get address of the first blank.
- *
- * Get address of the first blank after the last nonblank in the
- * field, or if the field is full, to the last character in the field.
- *
- * @param hSession	Session handle.
- * @param baddr		Field address.
- *
- * @return address of the first blank or negative if invalid.
- *
- * @retval -ENOTSUP		Screen is not formatted.
- * @retval -EPERM		Current cursor position is protected.
- */
+///
+/// @brief Get address of the first blank.
+///
+/// Get address of the first blank after the last nonblank in the
+/// field, or if the field is full, to the last character in the field.
+///
+/// @param hSession	Session handle.
+/// @param baddr		Field address.
+///
+/// @return address of the first blank or negative if invalid.
+///
+/// @retval -ENOTSUP		Screen is not formatted.
+/// @retval -EPERM		Current cursor position is protected.
 LIB3270_EXPORT int lib3270_get_field_end(H3270 *hSession, int baddr);
 
-/**
- * @brief Find the buffer address of the field attribute for a given buffer address.
- *
- * @param hSession	Session handle.
- * @param addr		Buffer address of the field.
- *
- * @return field address or negative if the screen isn't formatted (sets errno).
- *
- * @retval -ENOTCONN	Not connected to host.
- * @retval -EOVERFLOW	Invalid position.
- * @retval -ENOTSUP		Screen is not formatted.
- * @retval -ENODATA		No field at the address.
- *
- */
+///
+/// @brief Find the buffer address of the field attribute for a given buffer address.
+///
+/// @param hSession	Session handle.
+/// @param addr		Buffer address of the field.
+///
+/// @return field address or negative if the screen isn't formatted (sets errno).
+///
+/// @retval -ENOTCONN	Not connected to host.
+/// @retval -EOVERFLOW	Invalid position.
+/// @retval -ENOTSUP		Screen is not formatted.
+/// @retval -ENODATA		No field at the address.
+///
 LIB3270_EXPORT int lib3270_field_addr(const H3270 *hSession, int baddr);
 
-/**
- * @brief Get field attribute for a given buffer address.
- *
- * @param hSession	Session handle.
- * @param addr		Buffer address of the field (-1 to use the cursor address).
- *
- * @return field attribute or LIB3270_FIELD_ATTRIBUTE_INVALID when failed (sets errno).
- */
+///
+/// @brief Get field attribute for a given buffer address.
+///
+/// @param hSession	Session handle.
+/// @param addr		Buffer address of the field (-1 to use the cursor address).
+///
+/// @return field attribute or LIB3270_FIELD_ATTRIBUTE_INVALID when failed (sets errno).
 LIB3270_EXPORT LIB3270_FIELD_ATTRIBUTE lib3270_get_field_attribute(H3270 *hSession, int baddr);
 
-/**
- * @brief Get the length of the field at given buffer address.
- *
- * @param hSession	Session handle.
- * @param addr		Buffer address of the field.
- *
- * @return field length or -1 if invalid or not connected (sets errno).
- *
- */
+///
+/// @brief Get the length of the field at given buffer address.
+///
+/// @param hSession	Session handle.
+/// @param addr		Buffer address of the field.
+///
+/// @return field length or -1 if invalid or not connected (sets errno).
+///
 LIB3270_EXPORT int lib3270_field_length(H3270 *h, int baddr);
 
-/**
- * @brief Get a terminal character and attribute.
- *
- * @param h		Session Handle.
- * @param baddr	Element address ((element_row*cols)+element_col)
- * @param c		Pointer to character.
- * @param attr	Pointer to attribute.
- *
- * @return 0 if ok, -1 if fails (sets errno).
- *
- */
+///
+/// @brief Get a terminal character and attribute.
+///
+/// @param h		Session Handle.
+/// @param baddr	Element address ((element_row*cols)+element_col)
+/// @param c		Pointer to character.
+/// @param attr	Pointer to attribute.
+///
+/// @return 0 if ok, -1 if fails (sets errno).
+///
 // LIB3270_EXPORT int lib3270_get_element(H3270 *h, unsigned int baddr, unsigned char *c, unsigned short *attr);
 
-/**
- * @brief Check if the informed addr is marked as selected.
- *
- * @param h		Session Handle.
- * @param baddr	Element address ((element_row*cols)+element_col)
- *
- * @return >0 zero if element is selected, 0 if not, -1 if fails (sets errno).
- *
- */
+///
+/// @brief Check if the informed addr is marked as selected.
+///
+/// @param h		Session Handle.
+/// @param baddr	Element address ((element_row*cols)+element_col)
+///
+/// @return >0 zero if element is selected, 0 if not, -1 if fails (sets errno).
+///
 LIB3270_EXPORT int lib3270_is_selected(H3270 *hSession, unsigned int baddr);
 
-/**
- * Get field region
- *
- * @param h		Session handle.
- * @param baddr	Reference position to get the field start/stop offsets.
- * @param start	return location for start of selection, as a character offset.
- * @param end	return location for end of selection, as a character offset.
- *
- * @return Non 0 if invalid
- *
- */
+///
+/// Get field region
+///
+/// @param h		Session handle.
+/// @param baddr	Reference position to get the field start/stop offsets.
+/// @param start	return location for start of selection, as a character offset.
+/// @param end	return location for end of selection, as a character offset.
+///
+/// @return Non 0 if invalid
+///
 LIB3270_EXPORT int lib3270_get_field_bounds(H3270 *hSession, int baddr, int *start, int *end);
 
 LIB3270_EXPORT int lib3270_get_field_start(H3270 *hSession, int baddr);
@@ -611,72 +569,68 @@ LIB3270_EXPORT int			  lib3270_set_model_name(H3270 *hSession, const char *model
 
 LIB3270_EXPORT unsigned int	  lib3270_get_model_number(const H3270 *hSession);
 
-/**
- * @brief Set TN3270 model number.
- *
- * @param hSession	Session handle.
- * @param model_number	The new model number (2-5).
- *
- * @return
- */
+///
+/// @brief Set TN3270 model number.
+///
+/// @param hSession	Session handle.
+/// @param model_number	The new model number (2-5).
+///
+/// @return
 LIB3270_EXPORT int			  lib3270_set_model_number(H3270 *hSession, unsigned int model_number);
 
-/**
- *
- * @brief Set the unlock delay in milliseconds.
- *
- * When lib3270 sends the host an AID (the Enter, Clear, PF or PA actions),
- * it locks the keyboard until the host sends a reply to unlock it. Some
- * hosts unlock the keyboard before they are actually finished processing
- * the command, which can cause scripts to malfunction subtly.
- *
- * To avoid this, lib3270 implements a hack to briefly delay actually
- * unlocking the keyboard. When the unlock delay is not 0, the keyboard
- * unlock will be delayed for the number of milliseconds set by this call.
- *
- * Setting the delay to 0 disables the hack.
- *
- * @param session	lib3270 session.
- * @param delay		Delay in milliseconds.
- *
- */
+///
+///
+/// @brief Set the unlock delay in milliseconds.
+///
+/// When lib3270 sends the host an AID (the Enter, Clear, PF or PA actions),
+/// it locks the keyboard until the host sends a reply to unlock it. Some
+/// hosts unlock the keyboard before they are actually finished processing
+/// the command, which can cause scripts to malfunction subtly.
+///
+/// To avoid this, lib3270 implements a hack to briefly delay actually
+/// unlocking the keyboard. When the unlock delay is not 0, the keyboard
+/// unlock will be delayed for the number of milliseconds set by this call.
+///
+/// Setting the delay to 0 disables the hack.
+///
+/// @param session	lib3270 session.
+/// @param delay		Delay in milliseconds.
+///
 LIB3270_EXPORT int lib3270_set_unlock_delay(H3270 *session, unsigned int delay);
 LIB3270_EXPORT unsigned int lib3270_get_unlock_delay(const H3270 *session);
 
 
-/**
- * @brief Removes trailing white space from a string.
- *
- * This function doesn't allocate or reallocate any memory;
- * it modifies in place. Therefore, it cannot be used
- * on statically allocated strings.
- *
- * Reference: <https://git.gnome.org/browse/glib/tree/glib/gstrfuncs.c>
- *
- * @see chug() and strip().
- *
- * @return pointer to string.
- *
- */
+///
+/// @brief Removes trailing white space from a string.
+///
+/// This function doesn't allocate or reallocate any memory;
+/// it modifies in place. Therefore, it cannot be used
+/// on statically allocated strings.
+///
+/// Reference: <https://git.gnome.org/browse/glib/tree/glib/gstrfuncs.c>
+///
+/// @see chug() and strip().
+///
+/// @return pointer to string.
+///
 LIB3270_EXPORT char * lib3270_chomp(char *str);
 
-/**
- * @brief Remove the leading white space from the string.
- *
- * Removes leading white space from a string, by moving the rest
- * of the characters forward.
- *
- * This function doesn't allocate or reallocate any memory;
- * it modifies the string in place. Therefore, it cannot be used on
- * statically allocated strings.
- *
- * Reference: <https://git.gnome.org/browse/glib/tree/glib/gstrfuncs.c>
- *
- * @see chomp() and strip().
- *
- * @return pointer to string.
- *
- */
+///
+/// @brief Remove the leading white space from the string.
+///
+/// Removes leading white space from a string, by moving the rest
+/// of the characters forward.
+///
+/// This function doesn't allocate or reallocate any memory;
+/// it modifies the string in place. Therefore, it cannot be used on
+/// statically allocated strings.
+///
+/// Reference: <https://git.gnome.org/browse/glib/tree/glib/gstrfuncs.c>
+///
+/// @see chomp() and strip().
+///
+/// @return pointer to string.
+///
 LIB3270_EXPORT char * lib3270_chug(char *str);
 
 LIB3270_EXPORT char * lib3270_strip(char *str);
@@ -687,121 +641,112 @@ LIB3270_EXPORT char * lib3270_strdup_printf(const char *fmt, ...);
 
 LIB3270_EXPORT int lib3270_clear_operator_error(H3270 *hSession);
 
-/**
- * @brief Set the terminal color type.
- *
- * @param hSession	Session handle.
- * @param colortype	The color type for the emulator (2, 8, 16 or 0 to lib3270's default).
- *
- * @return 0 if ok, error code if failed (sets errno).
- *
- * @retval EINVAL	Invalid color type value.
- * @retval EISCONN	The session is active.
- *
- */
+///
+/// @brief Set the terminal color type.
+///
+/// @param hSession	Session handle.
+/// @param colortype	The color type for the emulator (2, 8, 16 or 0 to lib3270's default).
+///
+/// @return 0 if ok, error code if failed (sets errno).
+///
+/// @retval EINVAL	Invalid color type value.
+/// @retval EISCONN	The session is active.
+///
 LIB3270_EXPORT int lib3270_set_color_type(H3270 *hSession, unsigned int colortype);
 
 LIB3270_EXPORT unsigned int lib3270_get_color_type(const H3270 *hSession);
 
 LIB3270_EXPORT int lib3270_host_set_type_by_name(H3270 *hSession, const char *name);
 
-/**
- * @brief Run background task.
- *
- * Call task in a separate thread, keep gui main loop running until
- * the function returns.
- *
- * @param hSession	TN3270 session.
- * @param name		Task name.
- * @param callback	Function to call.
- * @param parm		Parameter to callback function.
- *
- */
+///
+/// @brief Run background task.
+///
+/// Call task in a separate thread, keep gui main loop running until
+/// the function returns.
+///
+/// @param hSession	TN3270 session.
+/// @param name		Task name.
+/// @param callback	Function to call.
+/// @param parm		Parameter to callback function.
+///
 LIB3270_EXPORT int lib3270_run_task(H3270 *hSession, const char *name, int(*callback)(H3270 *h, void *), void *parm);
 
-/**
- * @brief Build filename on application data dir.
- *
- * @return Full path for the file (release it with lib3270_free).
- *
- */
+///
+/// @brief Build filename on application data dir.
+///
+/// @return Full path for the file (release it with lib3270_free).
+///
 LIB3270_EXPORT char * lib3270_build_data_filename(const char *str, ...) LIB3270_GNUC_NULL_TERMINATED;
 
-/**
- * @brief Build filename on application configuration dir.
- *
- * @return Full path for the file (release it with lib3270_free).
- *
- */
+///
+/// @brief Build filename on application configuration dir.
+///
+/// @return Full path for the file (release it with lib3270_free).
+///
 LIB3270_EXPORT char * lib3270_build_config_filename(const char *str, ...) LIB3270_GNUC_NULL_TERMINATED;
 
-/**
- * @brief Build and search for filename.
- *
- * Build filename and search for it on current, configuration and data dirs.
- *
- * @return Full path for the file (release it with lib3270_free).
- *
- */
+///
+/// @brief Build and search for filename.
+///
+/// Build filename and search for it on current, configuration and data dirs.
+///
+/// @return Full path for the file (release it with lib3270_free).
+///
 LIB3270_EXPORT char * lib3270_build_filename(const char *str, ...) LIB3270_GNUC_NULL_TERMINATED;
 
-/**
- * @brief Wait for string at screen.
- *
- * @param hSession	TN3270 Session.
- * @param key		The string to wait for.
- * @param seconds	Maximum wait time.
- *
- * @return 0 if the string was found, error code if not (sets errno).
- *
- * @retval ENOTCONN		Not connected to host.
- * @retval ETIMEDOUT	Timeout.
- * @retval EPERM		The keyboard is locked.
- *
- */
+///
+/// @brief Wait for string at screen.
+///
+/// @param hSession	TN3270 Session.
+/// @param key		The string to wait for.
+/// @param seconds	Maximum wait time.
+///
+/// @return 0 if the string was found, error code if not (sets errno).
+///
+/// @retval ENOTCONN		Not connected to host.
+/// @retval ETIMEDOUT	Timeout.
+/// @retval EPERM		The keyboard is locked.
+///
 LIB3270_EXPORT int lib3270_wait_for_string(H3270 *hSession, const char *key, int seconds);
 
-/**
- * @brief Wait for string at position.
- *
- * @param hSession	TN3270 Session.
- * @param row		Row inside the screen.
- * @param col		Col inside the screen.
- * @param key		The string to wait for.
- * @param seconds	Maximum wait time.
- *
- * @return 0 if the string was found, error code if not (sets errno).
- *
- * @retval ENOTCONN		Not connected to host.
- * @retval EOVERFLOW	Invalid position.
- * @retval ETIMEDOUT	Timeout.
- * @retval EPERM		The keyboard is locked.
- *
- */
+///
+/// @brief Wait for string at position.
+///
+/// @param hSession	TN3270 Session.
+/// @param row		Row inside the screen.
+/// @param col		Col inside the screen.
+/// @param key		The string to wait for.
+/// @param seconds	Maximum wait time.
+///
+/// @return 0 if the string was found, error code if not (sets errno).
+///
+/// @retval ENOTCONN		Not connected to host.
+/// @retval EOVERFLOW	Invalid position.
+/// @retval ETIMEDOUT	Timeout.
+/// @retval EPERM		The keyboard is locked.
+///
 LIB3270_EXPORT int lib3270_wait_for_string_at(H3270 *hSession, unsigned int row, unsigned int col, const char *key, int seconds);
 
-/**
- * @brief Wait for string at addrress.
- *
- * @param hSession	TN3270 Session.
- * @param baddr		Start position (-1 to current cursor position).
- * @param key		The string to wait for.
- * @param seconds	Maximum wait time.
- *
- * @return 0 if the string was found, error code if not (sets errno).
- *
- * @retval ENOTCONN	Not connected to host.
- * @retval EOVERFLOW	Invalid position.
- * @retval ETIMEDOUT	Timeout.
- * @retval EPERM		The keyboard is locked.
- *
- */
+///
+/// @brief Wait for string at addrress.
+///
+/// @param hSession	TN3270 Session.
+/// @param baddr		Start position (-1 to current cursor position).
+/// @param key		The string to wait for.
+/// @param seconds	Maximum wait time.
+///
+/// @return 0 if the string was found, error code if not (sets errno).
+///
+/// @retval ENOTCONN	Not connected to host.
+/// @retval EOVERFLOW	Invalid position.
+/// @retval ETIMEDOUT	Timeout.
+/// @retval EPERM		The keyboard is locked.
+///
 LIB3270_EXPORT int lib3270_wait_for_string_at_address(H3270 *hSession, int baddr, const char *key, int seconds);
 
-/**
- * @brief Get lib3270's translation domain (for use with dgettext).
- *
- */
+///
+/// @brief Get lib3270's translation domain (for use with dgettext).
+///
 LIB3270_EXPORT const char * lib3270_get_translation_domain();
 
 /// @brief Run main loop.

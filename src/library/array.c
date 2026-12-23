@@ -26,9 +26,8 @@
  *
  */
 
-/**
- * @brief Handle text arrays.
- */
+///
+/// @brief Handle text arrays.
 
 #include <config.h>
 #include <string.h>

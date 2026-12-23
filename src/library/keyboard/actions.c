@@ -75,9 +75,8 @@ LIB3270_EXPORT int lib3270_break(H3270 *hSession) {
 	return 0;
 }
 
-/***
- * @brief ATTN key, per RFC 2355.  Sends IP, regardless.
- */
+///
+/// @brief ATTN key, per RFC 2355.  Sends IP, regardless.
 LIB3270_EXPORT int lib3270_attn(H3270 *hSession) {
 	if (!IN_3270)
 		return errno = ENOTCONN;
@@ -110,9 +109,8 @@ LIB3270_EXPORT int lib3270_nextfield(H3270 *hSession) {
 	return 0;
 }
 
-/**
- * @brief Tab backward to previous field.
- */
+///
+/// @brief Tab backward to previous field.
 LIB3270_EXPORT int lib3270_previousfield(H3270 *hSession) {
 	register int	baddr, nbaddr;
 	int		sbaddr;
@@ -153,9 +151,8 @@ LIB3270_EXPORT int lib3270_previousfield(H3270 *hSession) {
 	return 0;
 }
 
-/**
- * @brief Move to first unprotected field on screen.
- */
+///
+/// @brief Move to first unprotected field on screen.
 LIB3270_EXPORT int lib3270_firstfield(H3270 *hSession) {
 	FAIL_IF_NOT_ONLINE(hSession);
 
@@ -179,9 +176,8 @@ LIB3270_EXPORT int lib3270_firstfield(H3270 *hSession) {
 	return 0;
 }
 
-/**
- * @brief Cursor left 1 position.
- */
+///
+/// @brief Cursor left 1 position.
 static void do_left(H3270 *hSession) {
 	register int	baddr;
 
@@ -195,13 +191,12 @@ static void do_left(H3270 *hSession) {
 	cursor_move(hSession,baddr);
 }
 
-/**
- * @brief Delete char key.
- *
- * @param hSession	Session handle
- *
- * @Return "True" if succeeds, "False" otherwise.
- */
+///
+/// @brief Delete char key.
+///
+/// @param hSession	Session handle
+///
+/// @Return "True" if succeeds, "False" otherwise.
 static Boolean do_delete(H3270 *hSession) {
 	register int	baddr, end_baddr;
 	int xaddr;
@@ -305,9 +300,8 @@ LIB3270_EXPORT int lib3270_delete(H3270 *hSession) {
 	return 0;
 }
 
-/**
- * @brief 3270-style backspace.
- */
+///
+/// @brief 3270-style backspace.
 LIB3270_EXPORT int lib3270_backspace(H3270 *hSession) {
 	FAIL_IF_NOT_ONLINE(hSession);
 
@@ -336,9 +330,8 @@ LIB3270_EXPORT int lib3270_backspace(H3270 *hSession) {
 	return 0;
 }
 
-/**
- * @brief Destructive backspace, like Unix "erase".
- */
+///
+/// @brief Destructive backspace, like Unix "erase".
 static void do_erase(H3270 *hSession) {
 	int	baddr, faddr;
 
@@ -414,9 +407,8 @@ int lib3270_erase(H3270 *hSession) {
 	return 0;
 }
 
-/**
- * @brief Cursor to previous word.
- */
+///
+/// @brief Cursor to previous word.
 LIB3270_EXPORT int lib3270_previousword(H3270 *hSession) {
 	register int baddr;
 	int baddr0;

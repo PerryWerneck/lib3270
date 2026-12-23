@@ -25,10 +25,9 @@
  *
  */
 
-/**
- * @brief Implements the boolean properties.
- *
- */
+///
+/// @brief Implements the boolean properties.
+///
 
 #include <config.h>
 #include <internals.h>

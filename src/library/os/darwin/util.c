@@ -17,9 +17,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @brief Mac Utility functions.
- */
+///
+/// @brief Mac Utility functions.
 
 
 #include <config.h>

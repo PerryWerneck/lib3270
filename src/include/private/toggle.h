@@ -31,7 +31,7 @@
 
  struct lib3270_toggle_callback {
 	LIB3270_LINKED_LIST_HEAD
-	void (*func)(H3270 *, LIB3270_TOGGLE_ID, char, void *);		/**< @brief Function to call */
+	void (*func)(H3270 *, LIB3270_TOGGLE_ID, char, void *);		///< @brief Function to call
  };
 
  LIB3270_INTERNAL void initialize_toggles(H3270 *session);

@@ -33,17 +33,16 @@
 
 /*--[ Implement ]------------------------------------------------------------------------------------*/
 
-/**
- * Get field region
- *
- * @param hSession	Session handle.
- * @param baddr		Reference position to get the field start/stop offsets.
- * @param start		return location for start of selection, as a character offset.
- * @param end		return location for end of selection, as a character offset.
- *
- * @return Non zero if invalid or not connected (sets errno).
- *
- */
+///
+/// Get field region
+///
+/// @param hSession	Session handle.
+/// @param baddr		Reference position to get the field start/stop offsets.
+/// @param start		return location for start of selection, as a character offset.
+/// @param end		return location for end of selection, as a character offset.
+///
+/// @return Non zero if invalid or not connected (sets errno).
+///
 LIB3270_EXPORT int lib3270_get_field_bounds(H3270 *hSession, int baddr, int *start, int *end) {
 	int first;
 

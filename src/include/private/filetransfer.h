@@ -63,11 +63,11 @@ typedef enum _lib3270_ft_value {
 } LIB3270_FT_VALUE;
 
 typedef enum _lib3270_ft_state {
-	LIB3270_FT_STATE_NONE,			/**< No transfer in progress */
-	LIB3270_FT_STATE_AWAIT_ACK,		/**< IND$FILE sent, awaiting acknowledgement message */
-	LIB3270_FT_STATE_RUNNING,		/**< Ack received, data flowing */
-	LIB3270_FT_STATE_ABORT_WAIT,	/**< Awaiting chance to send an abort */
-	LIB3270_FT_STATE_ABORT_SENT		/**< Abort sent; awaiting response */
+	LIB3270_FT_STATE_NONE,			///< No transfer in progress
+	LIB3270_FT_STATE_AWAIT_ACK,		///< IND$FILE sent, awaiting acknowledgement message
+	LIB3270_FT_STATE_RUNNING,		///< Ack received, data flowing
+	LIB3270_FT_STATE_ABORT_WAIT,	///< Awaiting chance to send an abort
+	LIB3270_FT_STATE_ABORT_SENT		///< Abort sent; awaiting response
 } LIB3270_FT_STATE;
 
 #define LIB3270_XLATE_NBUF	4
@@ -82,10 +82,9 @@ struct lib3270_ft_callbacks {
 	void (*state_changed)(H3270 *hSession, LIB3270_FT_STATE state, const char *text, void *userdata);
 };
 
-/**
- * @brief File transfer data.
- *
- */
+///
+/// @brief File transfer data.
+///
 struct _h3270ft {
 	
 	struct lib3270_ft_callbacks	  cbk;				///< @brief Callback table - Always the first one.
@@ -158,23 +157,22 @@ typedef struct _lib3270_ft_message {
 	const char 		* description;			///< @brief Message description.
 } LIB3270_FT_MESSAGE;
 
-/**
- * @brief Create a new file transfer session.
- *
- * @param hSession
- * @param flags
- * @param local
- * @param remote
- * @param lrecl
- * @param blksize
- * @param primspace
- * @param secspace
- * @param dft
- * @param msg		Pointer to receive message text.
- *
- * @return Filetransfer session handle.
-  *
- */
+///
+/// @brief Create a new file transfer session.
+///
+/// @param hSession
+/// @param flags
+/// @param local
+/// @param remote
+/// @param lrecl
+/// @param blksize
+/// @param primspace
+/// @param secspace
+/// @param dft
+/// @param msg		Pointer to receive message text.
+///
+/// @return Filetransfer session handle.
+ ///
 LIB3270_EXPORT H3270FT						* lib3270_ft_new(H3270 *hSession, LIB3270_FT_OPTION flags, const char *local, const char *remote, int lrecl, int blksize, int primspace, int secspace, int dft, const char **msg);
 
 LIB3270_EXPORT int							  lib3270_ft_start(H3270 *hSession);
@@ -194,57 +192,52 @@ LIB3270_EXPORT int							  lib3270_ft_set_blksize(H3270 *hSession, int blksize);
 LIB3270_EXPORT int							  lib3270_ft_set_primspace(H3270 *hSession, int primspace);
 LIB3270_EXPORT int							  lib3270_ft_set_secspace(H3270 *hSession, int secspace);
 
-/**
- * @brief Update the buffersize for generating a Query Reply.
- */
+///
+/// @brief Update the buffersize for generating a Query Reply.
 LIB3270_EXPORT int							  lib3270_set_dft_buffersize(H3270 *hSession, int dft_buffersize);
 
 LIB3270_EXPORT int							  lib3270_ft_set_options(H3270 *hSession, LIB3270_FT_OPTION options);
 
-/**
- * @brief Send file.
- *
- * @param from	Origin filename
- * @param to	Destination filename
- * @param args	Null terminated file transfer options.
- *
- * @return 0 if ok, error code if not.
- *
- * @retval	EBUSY	File transfer is already active.
- *
- */
+///
+/// @brief Send file.
+///
+/// @param from	Origin filename
+/// @param to	Destination filename
+/// @param args	Null terminated file transfer options.
+///
+/// @return 0 if ok, error code if not.
+///
+/// @retval	EBUSY	File transfer is already active.
+///
 LIB3270_EXPORT int							  lib3270_send(H3270 *hSession, const char *from, const char *to, const char **args);
 
-/**
- * @brief Receive file.
- *
- * @param from	Origin filename
- * @param to	Destination filename
- * @param args	Null terminated file transfer options.
- *
- * @return 0 if ok, error code if not.
- *
- * @retval	EBUSY	File transfer is already active.
- *
- */
+///
+/// @brief Receive file.
+///
+/// @param from	Origin filename
+/// @param to	Destination filename
+/// @param args	Null terminated file transfer options.
+///
+/// @return 0 if ok, error code if not.
+///
+/// @retval	EBUSY	File transfer is already active.
+///
 LIB3270_EXPORT int							  lib3270_receive(H3270 *hSession, const char *from, const char *to, const char **args);
 
-/**
- * @brief Set all FT callbacks to default valides.
- *
- * @param hSession	TN3270 session to reset.
- *
- * @return 0 if hSession has a valid FT session, non zero if not (sets errno).
- *
- */
+///
+/// @brief Set all FT callbacks to default valides.
+///
+/// @param hSession	TN3270 session to reset.
+///
+/// @return 0 if hSession has a valid FT session, non zero if not (sets errno).
+///
 LIB3270_EXPORT int							  lib3270_reset_ft_callbacks(H3270 *hSession);
 
-/**
- * @brief Translate IND$FILE response.
- *
- * @param msg	Message received.
- *
- * @return Structure with message description and type.
- *
- */
+///
+/// @brief Translate IND$FILE response.
+///
+/// @param msg	Message received.
+///
+/// @return Structure with message description and type.
+///
 LIB3270_EXPORT const LIB3270_FT_MESSAGE * lib3270_translate_ft_message(const char *msg);

@@ -559,10 +559,9 @@ void ft_update_length(H3270FT *session) {
 
 }
 
-/**
- * Process a transfer acknowledgement.
- *
- */
+///
+/// Process a transfer acknowledgement.
+///
 void ft_running(H3270FT *ft, Boolean is_cut) {
 	ft->ft_is_cut = is_cut ? 1 : 0;
 	ft->ft_length = 0;

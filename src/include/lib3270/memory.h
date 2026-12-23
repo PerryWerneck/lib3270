@@ -44,18 +44,17 @@
  LIB3270_EXPORT void * lib3270_realloc(void *p, int len);
  LIB3270_EXPORT void * lib3270_strdup(const char *str);
 
-/**
- * @brief Alloc/Realloc memory buffer.
- *
- * Allocate/reallocate an array.
- *
- * @param elsize	Element size.
- * @param nelem		Number of elements in the array.
- * @param ptr		Pointer to the actual array.
- *
- * @return Clean buffer with size for the number of elements.
- *
- */
+///
+/// @brief Alloc/Realloc memory buffer.
+///
+/// Allocate/reallocate an array.
+///
+/// @param elsize	Element size.
+/// @param nelem		Number of elements in the array.
+/// @param ptr		Pointer to the actual array.
+///
+/// @return Clean buffer with size for the number of elements.
+///
  LIB3270_EXPORT void * lib3270_calloc(int elsize, int nelem, void *ptr);
 
 

@@ -65,15 +65,14 @@ LIB3270_EXPORT void			  lib3270_remap_clear(H3270 *hSession);
 
 LIB3270_EXPORT int			  lib3270_remap_char(H3270 *hSession, unsigned short ebc, const char *iso, lib3270_remap_scope scope);
 
-/**
- * @brief Get character code from string definition.
- *
- * @param id	The character definition (id or 0x[code]).
- *
- * @return Character code if ok, 0 if not (sets errno).
- *
- * @retval EINVAL	Invalid character id.
- */
+///
+/// @brief Get character code from string definition.
+///
+/// @param id	The character definition (id or 0x[code]).
+///
+/// @return Character code if ok, 0 if not (sets errno).
+///
+/// @retval EINVAL	Invalid character id.
 LIB3270_EXPORT unsigned short lib3270_translate_char(const char *id);
 
 typedef struct _lib3270_iconv LIB3270_ICONV;

@@ -27,10 +27,9 @@
  *
  */
 
-/**
- * @brief Implements the default event dispatcher for linux.
- *
- */
+///
+/// @brief Implements the default event dispatcher for linux.
+///
 
 #error deprecated
 
@@ -45,13 +44,12 @@
 
 /*---[ Implement ]------------------------------------------------------------------------------------------*/
 
-/**
- * @brief lib3270's default event dispatcher.
- *
- * @param hSession	TN3270 session to process.
- * @param block		If non zero, the method blocks waiting for event.
- *
- */
+///
+/// @brief lib3270's default event dispatcher.
+///
+/// @param hSession	TN3270 session to process.
+/// @param block		If non zero, the method blocks waiting for event.
+///
 int lib3270_default_event_dispatcher(H3270 *hSession, int block) {
 	int ns;
 	struct timeval now, twait, *tp;

@@ -18,12 +18,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- *	@file ft_dft.c
- *
- *	File transfer: DFT-style data processing functions.
- *
- */
+///
+/// @file ft_dft.c
+///
+/// File transfer: DFT-style data processing functions.
+///
 
 #ifdef WIN32
 #include <winsock2.h>
@@ -57,13 +56,13 @@
 
 /* Typedefs. */
 struct data_buffer {
-	char sf_length[2];			/**< SF length = 0x0023 */
-	char sf_d0;					/**< 0xD0 */
-	char sf_request_type[2];	/**< request type */
-	char compress_indic[2];		/**< 0xc080 */
-	char begin_data;			/**< 0x61 */
-	char data_length[2];		/**< Data Length in 3270 byte order+5 */
-	char data[256];				/**< The actual data */
+	char sf_length[2];			///< SF length = 0x0023
+	char sf_d0;					///< 0xD0
+	char sf_request_type[2];	///< request type
+	char compress_indic[2];		///< 0xc080
+	char begin_data;			///< 0x61
+	char data_length[2];		///< Data Length in 3270 byte order+5
+	char data[256];				///< The actual data
 };
 
 static void dft_abort(H3270 *hSession, unsigned short code, const char *fmt, ...);
@@ -76,10 +75,9 @@ static void dft_open_request(H3270 *hSession, unsigned short len, unsigned char 
 static void dft_set_cur_req(H3270 *hSession);
 static int  filter_len(char *s, register int len);
 
-/**
- * @brief Process a Transfer Data structured field from the host.
- *
- */
+///
+/// @brief Process a Transfer Data structured field from the host.
+///
 void ft_dft_data(H3270 *hSession, unsigned char *data, int GNUC_UNUSED(length)) {
 	struct data_buffer *data_bufr = (struct data_buffer *)data;
 	unsigned short data_length, data_type;
@@ -511,9 +509,8 @@ filter_len(char *s, register int len) {
 	return t - s;
 }
 
-/**
- * Processes a Read Modified command when there is upload data pending.
- */
+///
+/// Processes a Read Modified command when there is upload data pending.
 void dft_read_modified(H3270 *hSession) {
 	H3270FT	*ft = get_ft_handle(hSession);
 

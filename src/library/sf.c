@@ -19,11 +19,10 @@
  */
 
 
-/**
- *	@file sf.c
- *	@brief This module handles 3270 structured fields.
- *
- */
+///
+/// @file sf.c
+/// @brief This module handles 3270 structured fields.
+///
 
 #include <internals.h>
 #include <private/filetransfer.h>
@@ -137,9 +136,8 @@ static struct reply {
 #define NSR_ALL	(sizeof(replies)/sizeof(struct reply))
 #define NSR	(NSR_ALL - 1)
 
-/**
- * Process a 3270 Write Structured Field command
- */
+///
+/// Process a 3270 Write Structured Field command
 enum pds write_structured_field(H3270 *hSession, unsigned char buf[], int buflen) {
 	unsigned short fieldlen;
 	unsigned char *cp = buf;

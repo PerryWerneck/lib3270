@@ -18,11 +18,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- *	@file ft_cut.c
- *
- *	File transfer, data movement logic, CUT version
- */
+///
+/// @file ft_cut.c
+///
+/// File transfer, data movement logic, CUT version
 
 #include <errno.h>
 
@@ -124,13 +123,12 @@ static void cut_abort(H3270 *hSession, unsigned short code, const char *fmt, ...
 static unsigned from6(H3270 *hSession, unsigned char c);
 static int xlate_getc(H3270FT *ft);
 
-/**
- * Convert a buffer for uploading (host->local). Overwrites the buffer.
- *
- * If there is a conversion error, calls cut_abort() and returns -1.
- *
- * @return the length of the converted data.
- */
+///
+/// Convert a buffer for uploading (host->local). Overwrites the buffer.
+///
+/// If there is a conversion error, calls cut_abort() and returns -1.
+///
+/// @return the length of the converted data.
 static int upload_convert(H3270 *hSession, unsigned char *buf, int len) {
 	unsigned char	* ob0 = buf;
 	unsigned char	* ob = ob0;
@@ -198,9 +196,8 @@ retry:
 	return ob - ob0;
 }
 
-/**
- * Convert a buffer for downloading (local->host).
- */
+///
+/// Convert a buffer for downloading (local->host).
 static int download_convert(H3270FT *ft, unsigned const char *buf, unsigned len, unsigned char *xobuf) {
 	H3270 *hSession = ft->host;
 	unsigned char	* ob0 = xobuf;
@@ -437,9 +434,8 @@ static void  cut_retransmit(H3270 *hSession) {
 	cut_abort(hSession,SC_ABORT_XMIT,"%s",_("Transmission error"));
 }
 
-/**
- * @brief Convert an encoded integer.
- */
+///
+/// @brief Convert an encoded integer.
 static unsigned from6(H3270 *hSession, unsigned char c) {
 	char *p;
 
@@ -535,11 +531,10 @@ static void cut_abort(H3270 *hSession, unsigned short reason, const char *fmt, .
 	ft_aborting(ft,ft->saved_errmsg);
 }
 
-/**
- * Get the next translated character from the local file.
- *
- * @return the character (in EBCDIC), or EOF.
- */
+///
+/// Get the next translated character from the local file.
+///
+/// @return the character (in EBCDIC), or EOF.
 static int xlate_getc(H3270FT *ft) {
 	int r;
 	int c;

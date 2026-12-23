@@ -25,14 +25,13 @@
  *
  */
 
-/**
- * @file linkedlist.c
- * @brief Implementation of linked list methods.
- *
- * This file contains the functions and data structures necessary to create,
- * manipulate, and manage linked lists. It provides basic operations such as
- * insertion and deletion within a linked list.
- */
+///
+/// @file linkedlist.c
+/// @brief Implementation of linked list methods.
+///
+/// This file contains the functions and data structures necessary to create,
+/// manipulate, and manage linked lists. It provides basic operations such as
+/// insertion and deletion within a linked list.
 
 #include <config.h>
 #include <lib3270.h>

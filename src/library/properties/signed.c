@@ -25,9 +25,8 @@
  *
  */
 
-/**
- * @brief Signed int properties.
- */
+///
+/// @brief Signed int properties.
 
 #include <config.h>
 #include <internals.h>

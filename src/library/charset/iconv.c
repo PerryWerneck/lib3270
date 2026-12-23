@@ -27,11 +27,10 @@
  *
  */
 
-/**
- *	@file charset/iconv.c
- *
- *	@brief This module implements the ICONV wrapper methods.
- */
+///
+/// @file charset/iconv.c
+///
+/// @brief This module implements the ICONV wrapper methods.
 
 #include <config.h>
 #include <lib3270.h>

@@ -18,9 +18,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/***
- * @brief Global declarations for util.c.
- */
+///
+/// @brief Global declarations for util.c.
 
 LIB3270_INTERNAL char 	* ctl_see(int c);
 

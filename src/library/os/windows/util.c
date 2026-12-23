@@ -25,9 +25,8 @@
  *
  */
 
-/**
- * @brief Win32 Utility functions.
- */
+///
+/// @brief Win32 Utility functions.
 
 #include <winsock2.h>
 #include <windows.h>

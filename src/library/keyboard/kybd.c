@@ -26,9 +26,8 @@
  *
  */
 
-/**
- *	@brief This module handles the keyboard for the 3270 emulator.
- */
+///
+/// @brief This module handles the keyboard for the 3270 emulator.
 
 #pragma GCC diagnostic ignored "-Wsign-compare"
 
@@ -182,12 +181,11 @@ struct ta * new_ta(H3270 *hSession, TA_TYPE type) {
 }
 
 
-/**
- * @brief Put a "Key-aid" on the typeahead queue
- *
- * @param hSession	TN3270 Session handle.
- * @param aid_code	Key-ad code to put on typeahead.
- */
+///
+/// @brief Put a "Key-aid" on the typeahead queue
+///
+/// @param hSession	TN3270 Session handle.
+/// @param aid_code	Key-ad code to put on typeahead.
 static void enq_key(H3270 *hSession, unsigned char aid_code) {
 	struct ta *ta = new_ta(hSession, TA_TYPE_KEY_AID);
 
@@ -200,9 +198,8 @@ static void enq_key(H3270 *hSession, unsigned char aid_code) {
 }
 
 
-/**
- * @brief Put an action on the typeahead queue.
- */
+///
+/// @brief Put an action on the typeahead queue.
 void enq_ta(H3270 *hSession, void (*fn)(H3270 *, const char *, const char *), const char *parm1, const char *parm2) {
 	struct ta *ta = new_ta(hSession, TA_TYPE_DEFAULT);
 
@@ -272,10 +269,9 @@ int run_ta(H3270 *hSession) {
 	return 1;
 }
 
-/**
- * @brief Flush the typeahead queue.
- * @return whether or not anything was flushed.
- */
+///
+/// @brief Flush the typeahead queue.
+/// @return whether or not anything was flushed.
 static int flush_ta(H3270 *hSession) {
 	struct ta *ta, *next;
 	int any = 0;
@@ -500,11 +496,10 @@ LIB3270_EXPORT int lib3270_pakey(H3270 *hSession, int key) {
 	return 0;
 }
 
-/**
- * @brief Prepare for an insert of 'count' bytes.
- *
- * @return True if the insert is legal, False otherwise.
- */
+///
+/// @brief Prepare for an insert of 'count' bytes.
+///
+/// @return True if the insert is legal, False otherwise.
 static Boolean ins_prep(H3270 *hSession, int faddr, int baddr, int count) {
 	int next_faddr;
 	int xaddr;
@@ -933,9 +928,8 @@ LIB3270_EXPORT int lib3270_clear_operator_error(H3270 *hSession) {
 	return EINVAL;
 }
 
-/**
- * @brief Deferred keyboard unlock.
- */
+///
+/// @brief Deferred keyboard unlock.
 static int defer_unlock(H3270 *hSession, void GNUC_UNUSED(*userdata)) {
 	kybdlock_clear(hSession,KL_DEFERRED_UNLOCK);
 	status_reset(hSession);
@@ -944,13 +938,12 @@ static int defer_unlock(H3270 *hSession, void GNUC_UNUSED(*userdata)) {
 	return 0;
 }
 
-/**
- * @brief Reset keyboard lock.
- *
- * @param hSession	Session handle.
- * @param explicit	Explicit request from the keyboard.
- *
- */
+///
+/// @brief Reset keyboard lock.
+///
+/// @param hSession	Session handle.
+/// @param explicit	Explicit request from the keyboard.
+///
 void do_reset(H3270 *hSession, Boolean explicit) {
 	/*
 	 * If explicit (from the keyboard) and there is typeahead or
@@ -1027,11 +1020,10 @@ static int nu_word(H3270 *hSession, int baddr) {
 	return -1;
 }
 
-/**
- * Find the next word in this field
- *
- * @return Next word or -1
- */
+///
+/// Find the next word in this field
+///
+/// @return Next word or -1
 static int nt_word(H3270 *hSession, int baddr) {
 	int baddr0 = baddr;
 	unsigned char c;
@@ -1057,9 +1049,8 @@ static int nt_word(H3270 *hSession, int baddr) {
 }
 
 
-/**
- * @brief Cursor to next unprotected word.
- */
+///
+/// @brief Cursor to next unprotected word.
 LIB3270_EXPORT int lib3270_nextword(H3270 *hSession) {
 	register int	baddr;
 	unsigned char c;
@@ -1122,9 +1113,8 @@ LIB3270_EXPORT int lib3270_nextword(H3270 *hSession) {
 	return 0;
 }
 
-/**
- * @brief Cursor to first field on next line or any lines after that.
- */
+///
+/// @brief Cursor to first field on next line or any lines after that.
 LIB3270_EXPORT int lib3270_newline(H3270 *hSession) {
 	register int	baddr, faddr;
 	register unsigned char	fa;
@@ -1153,9 +1143,8 @@ LIB3270_EXPORT int lib3270_newline(H3270 *hSession) {
 	return 0;
 }
 
-/**
- * @brief DUP key
- */
+///
+/// @brief DUP key
 LIB3270_EXPORT int lib3270_dup(H3270 *hSession) {
 	FAIL_IF_NOT_ONLINE(hSession);
 
@@ -1175,9 +1164,8 @@ LIB3270_EXPORT int lib3270_dup(H3270 *hSession) {
 	return 0;
 }
 
-/**
- * @brief FM key
- */
+///
+/// @brief FM key
 LIB3270_EXPORT int lib3270_fieldmark(H3270 *hSession) {
 	FAIL_IF_NOT_ONLINE(hSession);
 
@@ -1194,12 +1182,11 @@ LIB3270_EXPORT int lib3270_fieldmark(H3270 *hSession) {
 	return 0;
 }
 
-/**
- * @brief Send an "Enter" action.
- *
- * Called when the user press the key enter.
- *
- */
+///
+/// @brief Send an "Enter" action.
+///
+/// Called when the user press the key enter.
+///
 LIB3270_EXPORT int lib3270_enter(H3270 *hSession) {
 	FAIL_IF_NOT_ONLINE(hSession);
 
@@ -1261,10 +1248,9 @@ LIB3270_EXPORT int lib3270_keyboard_clear_aid_key(H3270 *hSession) {
 	return 0;
 }
 
-/**
- * @brief Erase End Of Line Key.
- *
- */
+///
+/// @brief Erase End Of Line Key.
+///
 LIB3270_EXPORT int lib3270_eraseeol(H3270 *hSession) {
 	register int	baddr;
 	register unsigned char	fa;
@@ -1322,10 +1308,9 @@ LIB3270_EXPORT int lib3270_eraseeol(H3270 *hSession) {
 	return 0;
 }
 
-/**
- * @brief Erase End Of Field Key.
- *
- */
+///
+/// @brief Erase End Of Field Key.
+///
 LIB3270_EXPORT int lib3270_eraseeof(H3270 *hSession) {
 	register int	baddr;
 	register unsigned char	fa;
@@ -1433,15 +1418,14 @@ LIB3270_EXPORT int lib3270_eraseinput(H3270 *hSession) {
 	return 0;
 }
 
-/**
- * @brief Delete field key.
-
- * Similar to EraseEOF, but it wipes out the entire field
- * rather than just to the right of the cursor, and it leaves the cursor at
- * the front of the field.
- *
- * Which is to say, does a ^U.
- */
+///
+/// @brief Delete field key.
+///
+/// Similar to EraseEOF, but it wipes out the entire field
+/// rather than just to the right of the cursor, and it leaves the cursor at
+/// the front of the field.
+///
+/// Which is to say, does a ^U.
 LIB3270_EXPORT int lib3270_deletefield(H3270 *hSession) {
 	register int	baddr;
 	register unsigned char	fa;
@@ -1535,9 +1519,8 @@ int lib3270_get_field_end(H3270 *hSession, int baddr) {
 	return baddr;
 }
 
-/**
- * @brief PA key action for String actions.
- */
+///
+/// @brief PA key action for String actions.
 static void do_pa(H3270 *hSession, unsigned n) {
 	if (n < 1 || n > PA_SZ) {
 		popup_an_error(hSession, _( "Unknown PA key %d" ), n);
@@ -1548,9 +1531,8 @@ static void do_pa(H3270 *hSession, unsigned n) {
 
 }
 
-/**
- * @brief PF key action for String actions.
- */
+///
+/// @brief PF key action for String actions.
 static void do_pf(H3270 *hSession, unsigned n) {
 	if (n < 1 || n > PF_SZ) {
 		popup_an_error(hSession, _( "Unknown PF key %d" ), n);

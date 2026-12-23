@@ -116,20 +116,19 @@ enum dbcs_why { DBCS_FIELD, DBCS_SUBFIELD, DBCS_ATTRIBUTE };
 
 #endif /*]*/
 
-/**
- * @brief DBCS state query.
- *
- * Takes line-wrapping into account, which probably isn't done all that well.
- *
- * @return DBCS state
- *
- * @retval DBCS_NONE	Buffer position is SBCS.
- * @retval DBCS_LEFT	Buffer position is left half of a DBCS character.
- * @retval DBCS_RIGHT:	Buffer position is right half of a DBCS character.
- * @retval DBCS_SI    	Buffer position is the SI terminating a DBCS subfield (treated as DBCS_LEFT for wide cursor tests)
- * @retval DBCS_SB		Buffer position is an SBCS character after an SI (treated as DBCS_RIGHT for wide cursor tests)
- *
- */
+///
+/// @brief DBCS state query.
+///
+/// Takes line-wrapping into account, which probably isn't done all that well.
+///
+/// @return DBCS state
+///
+/// @retval DBCS_NONE	Buffer position is SBCS.
+/// @retval DBCS_LEFT	Buffer position is left half of a DBCS character.
+/// @retval DBCS_RIGHT:	Buffer position is right half of a DBCS character.
+/// @retval DBCS_SI    	Buffer position is the SI terminating a DBCS subfield (treated as DBCS_LEFT for wide cursor tests)
+/// @retval DBCS_SB		Buffer position is an SBCS character after an SI (treated as DBCS_RIGHT for wide cursor tests)
+///
 inline enum dbcs_state ctlr_dbcs_state(int baddr) {
 #if defined(X3270_DBCS)
 	return dbcs? ea_buf[baddr].db: DBCS_NONE;

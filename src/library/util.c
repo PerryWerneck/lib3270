@@ -18,9 +18,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @brief Utility functions.
- */
+///
+/// @brief Utility functions.
 
 #define _GNU_SOURCE
 
@@ -101,12 +100,12 @@ LIB3270_EXPORT char * lib3270_strdup_printf(const char *fmt, ...) {
 	return r;
 }
 
-/**
- * @brief Common helper functions to insert strings, through a template, into a new  buffer.
- *
- * @param format	A printf format string with '%s's in it.
- *
- */ /*
+///
+/// @brief Common helper functions to insert strings, through a template, into a new  buffer.
+///
+/// @param format	A printf format string with '%s's in it.
+///
+/*
 char * xs_buffer(const char *fmt, ...) {
 	va_list args;
 	char *r;
@@ -118,9 +117,8 @@ char * xs_buffer(const char *fmt, ...) {
 }  */
 
 
-/**
- *	@brief Expands a character in the manner of "cat -v".
- */
+///
+/// @brief Expands a character in the manner of "cat -v".
 char *
 ctl_see(int c) {
 	static char	buf[64];

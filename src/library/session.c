@@ -64,12 +64,11 @@ LIB3270_EXPORT void lib3270_autoptr_cleanup_H3270(H3270 **ptr) {
 	*ptr = NULL;
 }
 
-/**
- * @brief Closes a TN3270 session releasing resources.
- *
- * @param h handle of the session to close.
- *
- */
+///
+/// @brief Closes a TN3270 session releasing resources.
+///
+/// @param h handle of the session to close.
+///
 void lib3270_session_free(H3270 *h) {
 	size_t f;
 

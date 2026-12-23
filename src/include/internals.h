@@ -148,7 +148,7 @@ LIB3270_INTERNAL struct _ansictl {
 
 struct lib3270_state_callback {
 	LIB3270_LINKED_LIST_HEAD
-	void (*func)(H3270 *, int, void *);							/**< @brief Function to call */
+	void (*func)(H3270 *, int, void *);							///< @brief Function to call
 };
 
 #ifdef _WIN32
@@ -163,16 +163,15 @@ LIB3270_INTERNAL HANDLE hModule;
 /// @return Old cursor position.
 LIB3270_INTERNAL int cursor_move(H3270 *session, int baddr);
 
-/**
- * @brief Activate auto-reconnect timer.
- *
- * @param hSession	TN3270 Session handle.
- * @param msec		Time to reconnect.
- *
- * @return 0 if ok or error code if not.
- *
- * @retval EBUSY	Auto reconnect is already active.
- */
+///
+/// @brief Activate auto-reconnect timer.
+///
+/// @param hSession	TN3270 Session handle.
+/// @param msec		Time to reconnect.
+///
+/// @return 0 if ok or error code if not.
+///
+/// @retval EBUSY	Auto reconnect is already active.
 LIB3270_INTERNAL int lib3270_activate_auto_reconnect(H3270 *hSession, unsigned long msec);
 
 // LIB3270_INTERNAL void	set_ssl_state(H3270 *session, LIB3270_SSL_STATE state);
@@ -203,14 +202,13 @@ LIB3270_INTERNAL char * lib3270_file_get_contents(H3270 *hSession, const char *f
 
 
 #if defined(HAVE_LDAP) && defined (HAVE_LIBSSL)
-/**
- * @brief Download X509 CRL using LDAP backend.
- *
- * @param hSession	tn3270 session handle.
- * @param url		URL for Ldap access.
- * @param error		pointer to error message.
- *
- */
+///
+/// @brief Download X509 CRL using LDAP backend.
+///
+/// @param hSession	tn3270 session handle.
+/// @param url		URL for Ldap access.
+/// @param error		pointer to error message.
+///
 LIB3270_INTERNAL X509_CRL * lib3270_crl_get_using_ldap(H3270 *hSession, const char *url, const char **error);
 #endif // HAVE_LDAP
 

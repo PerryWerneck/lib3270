@@ -28,10 +28,9 @@
 
 #pragma GCC diagnostic ignored "-Wsign-compare"
 
-/**
- * @brief RPQNAMES structured field support.
- *
- */
+///
+/// @brief RPQNAMES structured field support.
+///
 
 #define _GNU_SOURCE
 #include <config.h>
@@ -107,8 +106,8 @@ static void rpq_dump_warnings(H3270 *hSession);
  * should match TIMESTAMP instead of TIMEZONE.
  */
 static struct rpq_keyword {
-	Boolean omit;	/**< set from X3270RPQ="kw1:kw2..." environment var */
-	int oride;		/**< displacement */
+	Boolean omit;	///< set from X3270RPQ="kw1:kw2..." environment var
+	int oride;		///< displacement
 	const Boolean allow_oride;
 	const unsigned char id;
 	const char *text;
@@ -124,9 +123,8 @@ static struct rpq_keyword {
 
 static char *x3270rpq;
 
-/**
- * @brief RPQNAMES query reply.
- */
+///
+/// @brief RPQNAMES query reply.
 void do_qr_rpqnames(H3270 *hSession) {
 #define TERM_PREFIX_SIZE 2	/* Each term has 1 byte length and 1 byte id */
 
@@ -467,9 +465,8 @@ static int get_rpq_timezone(H3270 *hSession) {
 }
 
 
-/**
- * @brief Utility function used by the RPQNAMES query reply.
- */
+///
+/// @brief Utility function used by the RPQNAMES query reply.
 static int get_rpq_user(H3270 *hSession, unsigned char buf[], const int buflen) {
 	//
 	// Text may be specified in one of two ways, but not both.

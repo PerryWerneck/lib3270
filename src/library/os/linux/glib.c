@@ -17,16 +17,15 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file glib.c
- * @brief Implements the glib main loop handler for the application.
- *
- * This file contains the glib implementation of the main loop handler, which is responsible
- * for managing the primary event loop of the application. It can utilize GLib or other
- * OS-specific internal mechanisms to handle events and dispatch them appropriately.
- *
- * @note This implementation is specific to the Linux operating system.
- */
+///
+/// @file glib.c
+/// @brief Implements the glib main loop handler for the application.
+///
+/// This file contains the glib implementation of the main loop handler, which is responsible
+/// for managing the primary event loop of the application. It can utilize GLib or other
+/// OS-specific internal mechanisms to handle events and dispatch them appropriately.
+///
+/// @note This implementation is specific to the Linux operating system.
 
  #define _GNU_SOURCE
  #include <config.h>

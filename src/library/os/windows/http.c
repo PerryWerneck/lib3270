@@ -29,10 +29,9 @@
  *
  */
 
-/**
- * @brief Implements CRL download using winhttp.
- *
- */
+///
+/// @brief Implements CRL download using winhttp.
+///
 
 #error deprecated
 

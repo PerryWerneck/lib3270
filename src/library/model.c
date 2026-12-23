@@ -83,12 +83,11 @@ int lib3270_set_oversize(H3270 *hSession, const char *value) {
 
 }
 
-/**
- * @brief Get current 3270 model.
- *
- * @param hSession selected 3270 session.
- * @return Current model number.
- */
+///
+/// @brief Get current 3270 model.
+///
+/// @param hSession selected 3270 session.
+/// @return Current model number.
 unsigned int lib3270_get_model_number(const H3270 *hSession) {
 	return hSession->model_num;
 }
@@ -101,14 +100,13 @@ const char * lib3270_get_model_name(const H3270 *hSession) {
 	return hSession->model_name;
 }
 
-/**
- * @brief Parse the model number.
- *
- * @param session	Session Handle.
- * @param m		Model number (NULL for "2").
- *
- * @return -1 (error), 0 (default), or the specified number.
- */
+///
+/// @brief Parse the model number.
+///
+/// @param session	Session Handle.
+/// @param m		Model number (NULL for "2").
+///
+/// @return -1 (error), 0 (default), or the specified number.
 static int parse_model_number(H3270 *session, const char *m) {
 	int sl;
 	int n;

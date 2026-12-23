@@ -18,9 +18,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @brief Global declarations for telnet.c.
- */
+///
+/// @brief Global declarations for telnet.c.
 
 /* Spelled-out tty control character. */
 struct ctl_char {

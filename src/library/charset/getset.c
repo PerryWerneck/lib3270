@@ -17,11 +17,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- *	@file charset/getset.c
- *
- *	@brief This module handles get/set the 3270 display/host character set.
- */
+///
+/// @file charset/getset.c
+///
+/// @brief This module handles get/set the 3270 display/host character set.
 
 #include <config.h>
 #include <private/charset.h>

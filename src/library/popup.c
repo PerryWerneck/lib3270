@@ -17,12 +17,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- *	@file popup.c
- *
- *	@brief A callback based popup dialog engine.
- *
- */
+///
+/// @file popup.c
+///
+/// @brief A callback based popup dialog engine.
+///
 
 #include <config.h>
 #include <internals.h>

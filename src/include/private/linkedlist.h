@@ -17,14 +17,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @file linkedlist.h
- * @brief Global declarations for linkedlist.c.
- *
- * This header file contains the global declarations for the linked list
- * implementation. It provides the necessary structures, function prototypes,
- * and macros for managing linked lists.
- */
+///
+/// @file linkedlist.h
+/// @brief Global declarations for linkedlist.c.
+///
+/// This header file contains the global declarations for the linked list
+/// implementation. It provides the necessary structures, function prototypes,
+/// and macros for managing linked lists.
  
 #ifndef LIB3270_LINKED_LIST_H_INCLUDED
 

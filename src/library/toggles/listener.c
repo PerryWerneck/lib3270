@@ -28,10 +28,9 @@
  */
 
 
-/**
- *	@file toggles/listener.c
- *	@brief This module handles toggle listeners.
- */
+///
+/// @file toggles/listener.c
+/// @brief This module handles toggle listeners.
 
 #include <config.h>
 #include <internals.h>

@@ -29,11 +29,10 @@
  *
  */
 
-/**
- *	@file charset/view.c
- *
- *	@brief This module shows the charset table.
- */
+///
+/// @file charset/view.c
+///
+/// @brief This module shows the charset table.
 
 #include <internals.h>
 #include <lib3270/charset.h>

@@ -25,7 +25,7 @@
 
 struct lib3270_action_callback {
 	LIB3270_LINKED_LIST_HEAD
-	void (*func)(H3270 *, void *);							/**< @brief Function to call */
+	void (*func)(H3270 *, void *);							///< @brief Function to call
 };
 
 /*---[ Implement ]------------------------------------------------------------------------------------------------------------*/

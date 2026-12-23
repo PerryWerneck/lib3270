@@ -27,12 +27,11 @@
  *
  */
 
-/**
- * @brief TN3270 API linux definitions.
- *
- * @author perry.werneck@gmail.com
- *
- */
+///
+/// @brief TN3270 API linux definitions.
+///
+/// @author perry.werneck@gmail.com
+///
 
 #ifndef LIB3270_OS_H_INCLUDED
 

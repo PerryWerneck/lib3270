@@ -416,12 +416,12 @@
 	unsigned int			  saved_wide_mode			: 1;
 
 	unsigned int			  saved_altbuffer			: 1;
-	unsigned int			  ansi_reset				: 1;	/**< @brief Non zero if the ansi_reset() was called in this session */
+	unsigned int			  ansi_reset				: 1;	///< @brief Non zero if the ansi_reset() was called in this session
 
 	int      				  ansi_ch;
 	int						  cs_to_change;
 
-	/** @brief ANSI Character sets. */
+	/// @brief ANSI Character sets.
 	enum lib3270_ansi_cs {
 		LIB3270_ANSI_CS_G0 = 0,
 		LIB3270_ANSI_CS_G1 = 1,
@@ -430,7 +430,7 @@
 	}						  cset;
 	enum lib3270_ansi_cs	  saved_cset;
 
-	/** @brief Character set designations. */
+	/// @brief Character set designations.
 	enum lib3270_ansi_csd {
 		LIB3270_ANSI_CSD_LD = 0,
 		LIB3270_ANSI_CSD_UK = 1,

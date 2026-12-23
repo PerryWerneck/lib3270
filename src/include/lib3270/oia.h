@@ -37,10 +37,10 @@ extern "C" {
 /// • Column 1 ([4]): Indicates an active physical/logical connection to a 3174/3274-style Control Unit (or TCP/IP host emulating one).
 /// • Column 2 (A or B): Indicates the protocol mode (in TN3270 emulators, A = standard TN3270, B = TN3270E; on physical hardware, it denoted coax port group A or B).
 /// • Column 3 (∎, N, S, or ?): Indicates the session ownership/state:
-///		• ∎ (solid rectangle): Active 3270 host application session (LU-LU mode).
-///		• S or stick figure (🧍): SSCP-LU (system services / VTAM) session.
-///		• N: NVT (ASCII/line) mode.
-///		• ?: Unbound (connected to the server, but not yet bound to an LU
+/// • ∎ (solid rectangle): Active 3270 host application session (LU-LU mode).
+/// • S or stick figure (🧍): SSCP-LU (system services / VTAM) session.
+/// • N: NVT (ASCII/line) mode.
+/// • ?: Unbound (connected to the server, but not yet bound to an LU
 ///
 /// @see LIB3270_MESSAGE
 typedef enum _lib3270_oia {

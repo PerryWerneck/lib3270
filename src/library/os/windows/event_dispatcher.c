@@ -17,10 +17,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @brief Implements the default event dispatcher for windows.
- *
- */
+///
+/// @brief Implements the default event dispatcher for windows.
+///
 
 #error deprecated
 
@@ -44,13 +43,12 @@ static void ms_ts(unsigned long long *u) {
 	*u /= 10000ULL;
 }
 
-/**
- * @brief lib3270's default event dispatcher.
- *
- * @param hSession	TN3270 session to process.
- * @param block		If non zero, the method blocks waiting for event.
- *
- */
+///
+/// @brief lib3270's default event dispatcher.
+///
+/// @param hSession	TN3270 session to process.
+/// @param block		If non zero, the method blocks waiting for event.
+///
 int lib3270_default_event_dispatcher(H3270 *hSession, int block) {
 	unsigned long long now;
 	int maxSock;

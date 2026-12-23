@@ -25,9 +25,8 @@
  *
  */
 
-/**
- * @brief Linux Utility functions.
- */
+///
+/// @brief Linux Utility functions.
 
 
 #include <config.h>

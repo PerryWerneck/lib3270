@@ -18,12 +18,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- *	@file screen.c
- *
- *	@brief A callback based 3270 Terminal Emulator Screen drawing
- *
- */
+///
+/// @file screen.c
+///
+/// @brief A callback based 3270 Terminal Emulator Screen drawing
+///
 
 #include <internals.h>
 #include <signal.h>
@@ -79,12 +78,11 @@ LIB3270_EXPORT int lib3270_is_selected(H3270 *hSession, unsigned int baddr) {
 	return (hSession->text[baddr].attr & LIB3270_ATTR_SELECTED) != 0;
 }
 
-/**
- * Initialize the screen.
- *
- * @return 0 if ok, non zero if not
- *
- */
+///
+/// Initialize the screen.
+///
+/// @return 0 if ok, non zero if not
+///
 int screen_init(H3270 *session) {
 
 	debug("%s",__FUNCTION__);
@@ -610,14 +608,13 @@ LIB3270_EXPORT LIB3270_MESSAGE lib3270_get_lock_status(const H3270 *hSession) {
 
 }
 
-/**
- * Check if terminal is ready for actions.
- *
- * @param h	Session handle.
- *
- * @return Non zero if terminal is ready for commands.
- *
- */
+///
+/// Check if terminal is ready for actions.
+///
+/// @param h	Session handle.
+///
+/// @return Non zero if terminal is ready for commands.
+///
 LIB3270_EXPORT int lib3270_is_ready(const H3270 *hSession) {
 	return lib3270_get_lock_status(hSession) == LIB3270_MESSAGE_NONE;
 }

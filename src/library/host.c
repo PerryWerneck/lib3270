@@ -26,9 +26,8 @@
  *
  */
 
-/**
- * @brief Handle connect and disconnect from hosts, and state changes on the host connection.
- */
+///
+/// @brief Handle connect and disconnect from hosts, and state changes on the host connection.
 
 #pragma GCC diagnostic ignored "-Wsign-compare"
 
@@ -94,16 +93,15 @@ static int check_for_auto_reconnect(H3270 *hSession, void GNUC_UNUSED(*userdata)
 	return 0;
 }
 
-/**
- * @brief Activate auto-reconnect timer.
- *
- * @param hSession	TN3270 Session handle.
- * @param msec		Time to reconnect.
- *
- * @return 0 if ok or error code if not.
- *
- * @retval EBUSY	Auto reconnect is already active.
- */
+///
+/// @brief Activate auto-reconnect timer.
+///
+/// @param hSession	TN3270 Session handle.
+/// @param msec		Time to reconnect.
+///
+/// @return 0 if ok or error code if not.
+///
+/// @retval EBUSY	Auto reconnect is already active.
 int lib3270_activate_auto_reconnect(H3270 *hSession, unsigned long msec) {
 
 	if(hSession->auto_reconnect_inprogress)

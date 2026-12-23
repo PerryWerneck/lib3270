@@ -18,10 +18,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * @brief Implements the action table.
- *
- */
+///
+/// @brief Implements the action table.
+///
 
 #include <internals.h>
 #include <lib3270/trace.h>
@@ -132,10 +131,9 @@ DEFINE_ACTION_ADAPTER(lib3270_screen_display_charset)
 
 #undef DEFINE_ACTION_ADAPTER
 
-/**
- * @brief Get LIB3270 action table;
- *
- */
+///
+/// @brief Get LIB3270 action table;
+///
 const LIB3270_ACTION * lib3270_get_actions() {
 
 	static const LIB3270_ACTION actions[] = {

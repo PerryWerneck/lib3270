@@ -26,9 +26,8 @@
  *
  */
 
-/**
- *	@brief This module handles cursor moves.
- */
+///
+/// @brief This module handles cursor moves.
 
 #include <internals.h>
 #include <lib3270/trace.h>

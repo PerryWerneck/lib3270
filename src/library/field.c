@@ -26,12 +26,11 @@
  #include <private/screen.h>
  #include <lib3270/cursor.h>
 
-/**
- * @brief Get field address.
- *
- * @return Negative on error(sets errno) or field address.
- *
- */
+///
+/// @brief Get field address.
+///
+/// @return Negative on error(sets errno) or field address.
+///
  LIB3270_EXPORT int lib3270_get_field_start(H3270 *hSession, int baddr) {
 	int sbaddr;
 
@@ -153,15 +152,14 @@
 
  }
 
-/**
- * @brief Get the length of the field at given buffer address.
- *
- * @param hSession	Session handle.
- * @param addr		Buffer address of the field.
- *
- * @return field length or negative if invalid or not connected (sets errno).
- *
- */
+///
+/// @brief Get the length of the field at given buffer address.
+///
+/// @param hSession	Session handle.
+/// @param addr		Buffer address of the field.
+///
+/// @return field length or negative if invalid or not connected (sets errno).
+///
  int lib3270_field_length(H3270 *hSession, int baddr) {
 	int saddr;
 	int addr;
@@ -184,12 +182,11 @@
 
  }
 
-/**
- * @brief Find the field attribute for the given buffer address.
- *
- * @return Field attribute.
- *
- */
+///
+/// @brief Find the field attribute for the given buffer address.
+///
+/// @return Field attribute.
+///
  unsigned char get_field_attribute(H3270 *hSession, int baddr) {
 	baddr = lib3270_field_addr(hSession,baddr);
 	if(baddr < 0)
@@ -197,15 +194,14 @@
 	return hSession->ea_buf[baddr].fa;
  }
 
-/**
- * @brief Find the next unprotected field.
- *
- * @param hSession	Session handle.
- * @param baddr0	Search start addr (-1 to use current cursor position).
- *
- * @return address following the unprotected attribute byte, or 0 if no nonzero-width unprotected field can be found, negative if failed.
- *
- */
+///
+/// @brief Find the next unprotected field.
+///
+/// @param hSession	Session handle.
+/// @param baddr0	Search start addr (-1 to use current cursor position).
+///
+/// @return address following the unprotected attribute byte, or 0 if no nonzero-width unprotected field can be found, negative if failed.
+///
  LIB3270_EXPORT int lib3270_get_next_unprotected(H3270 *hSession, int baddr0) {
 	register int baddr, nbaddr;
 

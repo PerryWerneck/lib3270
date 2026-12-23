@@ -18,10 +18,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- *	@file 3270ds.h
- *	@brief Header file for the 3270 Data Stream Protocol.
- */
+///
+/// @file 3270ds.h
+/// @brief Header file for the 3270 Data Stream Protocol.
 
 /* 3270 commands */
 #define CMD_W		0x01	/* write */
@@ -138,7 +137,7 @@
 #define INC_BA(ba)		{ (ba) = ((ba) + 1) % (hSession->view.cols * hSession->view.rows); }
 #define DEC_BA(ba)		{ (ba) = (ba) ? (ba - 1) : (((int) (hSession->view.cols*hSession->view.rows)) - 1); }
 
-/** Field attributes. */
+/// Field attributes.
 #define FA_PRINTABLE		0xc0	///< @brief these make the character "printable" */
 #define FA_PROTECT			0x20	///< @brief unprotected (0) / protected (1) */
 #define FA_NUMERIC			0x10	///< @brief alphanumeric (0) /numeric (1) */

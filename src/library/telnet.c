@@ -29,9 +29,8 @@
 #pragma GCC diagnostic ignored "-Wimplicit-fallthrough"
 
 
-/**
- * @brief Initializes and manages a telnet socket to the given IBM host.
- */
+///
+/// @brief Initializes and manages a telnet socket to the given IBM host.
 
 #if defined(_WIN32)
 #include <winsock2.h>
@@ -392,14 +391,13 @@ static int net_connected(H3270 *hSession) {
 }
 
 
-/**
- * Set up telnet options.
- *
- * Called just after a sucessfull connect to setup tn3270 state.
- *
- * @param hSession	3270 session to setup.
- *
- */
+///
+/// Set up telnet options.
+///
+/// Called just after a sucessfull connect to setup tn3270 state.
+///
+/// @param hSession	3270 session to setup.
+///
  void setup_session(H3270 *hSession) {
 	(void) memset((char *) hSession->myopts, 0, sizeof(hSession->myopts));
 	(void) memset((char *) hSession->hisopts, 0, sizeof(hSession->hisopts));
@@ -450,7 +448,7 @@ static void connection_complete(H3270 *session) {
 */
 
 /*
-///	@brief Disconnect from host.
+/// @brief Disconnect from host.
 void net_disconnect(H3270 *hSession) {
 	if(hSession->xio.write) {
 		hSession->poll.remove(hSession, hSession->xio.write);
@@ -622,10 +620,9 @@ void net_input(H3270 *hSession, int GNUC_UNUSED(fd), LIB3270_IO_FLAG GNUC_UNUSED
 }
 */
 
-/**
- *	@brief Put a 16-bit value in a buffer.
- *	@return The number of bytes required.
- */
+///
+/// @brief Put a 16-bit value in a buffer.
+/// @return The number of bytes required.
 static int set16(char *buf, int n) {
 	char *b0 = buf;
 
@@ -667,9 +664,9 @@ static void next_lu(H3270 *hSession) {
 }
 
 ///
-///	@brief Telnet finite-state machine.
+/// @brief Telnet finite-state machine.
 ///
-///	@return 0 for okay, -1 for errors.
+/// @return 0 for okay, -1 for errors.
 ///
 static int telnet_fsm(H3270 *hSession, unsigned char c) {
 #if defined(X3270_ANSI) /*[*/
@@ -1468,21 +1465,20 @@ void net_exception(H3270 *session, int GNUC_UNUSED(fd), LIB3270_IO_FLAG GNUC_UNU
 }
 */
 
-/**
- *	@brief send a 3270 record
- *
- * Flavors of Network Output:
- *
- * 3270 mode
- *
- *  ANSI mode; call each other in turn
- *	net_sendc	net_cookout for 1 byte
- *	net_sends	net_cookout for a null-terminated string
- *	net_cookout	send user data with cooked-mode processing, ANSI mode
- *	net_cookedout	send user data, ANSI mode, already cooked
- *	net_rawout	send telnet protocol data, ANSI mode
- *
- */
+///
+/// @brief send a 3270 record
+///
+/// Flavors of Network Output:
+///
+/// 3270 mode
+///
+///  ANSI mode; call each other in turn
+/// net_sendc	net_cookout for 1 byte
+/// net_sends	net_cookout for a null-terminated string
+/// net_cookout	send user data with cooked-mode processing, ANSI mode
+/// net_cookedout	send user data, ANSI mode, already cooked
+/// net_rawout	send telnet protocol data, ANSI mode
+///
 
 /*
 LIB3270_INTERNAL int lib3270_sock_send(H3270 *hSession, unsigned const char *buf, int len) {
@@ -1536,9 +1532,8 @@ static void net_rawout(H3270 *hSession, unsigned const char *buf, size_t len) {
 
 #if defined(X3270_ANSI)
 
-/**
- * @brief Send user data out in ANSI mode, without cooked-mode processing.
- */
+///
+/// @brief Send user data out in ANSI mode, without cooked-mode processing.
 static void net_cookedout(H3270 *hSession, const char *buf, int len) {
 
 	if (lib3270_get_toggle(hSession,LIB3270_TOGGLE_DS_TRACE)) {
@@ -1553,9 +1548,8 @@ static void net_cookedout(H3270 *hSession, const char *buf, int len) {
 	net_rawout(hSession,(unsigned const char *) buf, len);
 }
 
-/***
- * @brief Send output in ANSI mode, including cooked-mode processing if appropriate.
- */
+///
+/// @brief Send output in ANSI mode, including cooked-mode processing if appropriate.
 static void net_cookout(H3270 *hSession, const char *buf, int len) {
 
 	if (!IN_ANSI || (hSession->kybdlock & KL_AWAITING_FIRST))
@@ -1609,9 +1603,8 @@ static void net_cookout(H3270 *hSession, const char *buf, int len) {
 		net_cookedout(hSession, buf, len);
 }
 
-/**
- * @brief Cooked mode input processing.
- */
+///
+/// @brief Cooked mode input processing.
 
 static void cooked_init(H3270 *hSession) {
 	if (hSession->lbuf == (unsigned char *)NULL)
@@ -1842,12 +1835,11 @@ LIB3270_EXPORT const char * lib3270_state_get_name(const LIB3270_STATE state) {
 }
 
 
-/**
- * Check for switches between NVT, SSCP-LU and 3270 modes.
- *
- * @param hSession	Session handle.
- *
- */
+///
+/// Check for switches between NVT, SSCP-LU and 3270 modes.
+///
+/// @param hSession	Session handle.
+///
 static void check_in3270(H3270 *hSession) {
 	LIB3270_CSTATE new_cstate = LIB3270_NOT_CONNECTED;
 
@@ -1943,15 +1935,14 @@ static void store3270in(H3270 *hSession, unsigned char c) {
 	*hSession->ibptr++ = c;
 }
 
-/**
- * Ensure that <n> more characters will fit in the 3270 output buffer.
- *
- * Allocates the buffer in BUFSIZ chunks.
- * Allocates hidden space at the front of the buffer for TN3270E.
- *
- * @param hSession	3270 session handle.
- * @param n			Number of characters to set.
- */
+///
+/// Ensure that <n> more characters will fit in the 3270 output buffer.
+///
+/// Allocates the buffer in BUFSIZ chunks.
+/// Allocates hidden space at the front of the buffer for TN3270E.
+///
+/// @param hSession	3270 session handle.
+/// @param n			Number of characters to set.
 void space3270out(H3270 *hSession, int n) {
 	unsigned nc = 0;	/* amount of data currently in obuf */
 	unsigned more = 0;
@@ -1972,10 +1963,9 @@ void space3270out(H3270 *hSession, int n) {
 }
 
 
-/**
- *	Set the session variable 'linemode', which says whether we are in
- *	character-by-character mode or line mode.
- */
+///
+/// Set the session variable 'linemode', which says whether we are in
+/// character-by-character mode or line mode.
 static void check_linemode(H3270 *hSession, Boolean init) {
 	int wasline = hSession->linemode;
 
@@ -2119,17 +2109,16 @@ void trace_netdata(H3270 *hSession, char direction, unsigned const char *buf, in
 #endif // X3270_TRACE
 
 
-/**
- * Send 3270 output over the network.
- *
- * Send 3270 output over the network:
- *	- Prepend TN3270E header
- *	- Expand IAC to IAC IAC
- *	- Append IAC EOR
- *
- * @param hSession Session handle
- *
- */
+///
+/// Send 3270 output over the network.
+///
+/// Send 3270 output over the network:
+/// - Prepend TN3270E header
+/// - Expand IAC to IAC IAC
+/// - Append IAC EOR
+///
+/// @param hSession Session handle
+///
 void net_output(H3270 *hSession) {
 	static unsigned char *xobuf = NULL;
 	static int xobuf_len = 0;
@@ -2270,13 +2259,12 @@ net_add_eor(unsigned char *buf, int len) {
 
 
 #if defined(X3270_ANSI) /*[*/
-/**
- * Send a character of user data over the network in ANSI mode.
- *
- * @param hSession	Session handle.
- * @param c			Character to send.
- *
- */
+///
+/// Send a character of user data over the network in ANSI mode.
+///
+/// @param hSession	Session handle.
+/// @param c			Character to send.
+///
 void
 net_sendc(H3270 *hSession, char c) {
 	if (c == '\r' && !hSession->linemode) {
@@ -2287,34 +2275,30 @@ net_sendc(H3270 *hSession, char c) {
 	}
 }
 
-/**
- * Send a null-terminated string of user data in ANSI mode.
- *
- * @param hSession	Session handle.
- * @param s			String to send.
- */
+///
+/// Send a null-terminated string of user data in ANSI mode.
+///
+/// @param hSession	Session handle.
+/// @param s			String to send.
 void net_sends(H3270 *hSession,const char *s) {
 	net_cookout(hSession, s, strlen(s));
 }
 
-/**
- * Sends the ERASE character in ANSI mode.
- *
- */
+///
+/// Sends the ERASE character in ANSI mode.
+///
 void net_send_erase(H3270 *hSession) {
 	net_cookout(hSession, &ansictl.verase, 1);
 }
 
-/**
- *	Sends the KILL character in ANSI mode.
- */
+///
+/// Sends the KILL character in ANSI mode.
 void net_send_kill(H3270 *hSession) {
 	net_cookout(hSession, &ansictl.vkill, 1);
 }
 
-/**
- * Sends the WERASE character in ANSI mode.
- */
+///
+/// Sends the WERASE character in ANSI mode.
 void net_send_werase(H3270 *hSession) {
 	net_cookout(hSession, &ansictl.vwerase, 1);
 }

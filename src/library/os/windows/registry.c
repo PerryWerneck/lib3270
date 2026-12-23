@@ -25,9 +25,8 @@
  *
  */
 
-/**
- * @brief Win32 Registry functions.
- */
+///
+/// @brief Win32 Registry functions.
 
 #include <config.h>
 #include <winsock2.h>

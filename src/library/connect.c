@@ -33,7 +33,7 @@
 
 #include <internals.h>
 
-// #include "telnetc.h"
+// #include <private/telnet.h>
 #include <private/host.h>
 #include <private/status.h>
 #include <errno.h>

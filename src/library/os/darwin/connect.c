@@ -43,7 +43,7 @@
 
 #include <private/host.h>
 #include <private/trace.h>
-#include "telnetc.h"
+#include <private/telnet.h>
 #include <private/screen.h>
 #include <private/util.h>
 

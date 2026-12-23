@@ -53,7 +53,7 @@
 #include <private/popup.h>
 #include "sf.h"
 #include <private/status.h>
-#include "telnetc.h"
+#include <private/telnet.h>
 #include <private/trace.h>
 #include <lib3270/memory.h>
 #include <private/keyboard.h>

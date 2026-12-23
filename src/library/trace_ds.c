@@ -42,7 +42,7 @@
 #include <private/3270ds.h>
 #include <private/ctlr.h>
 #include <private/popup.h>
-#include "telnetc.h"
+#include <private/telnet.h>
 #include <private/trace.h>
 #include <private/util.h>
 #include <lib3270/toggle.h>

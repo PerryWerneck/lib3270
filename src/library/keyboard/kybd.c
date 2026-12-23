@@ -65,7 +65,7 @@ struct ta;
 #include <private/screen.h>
 #include <private/status.h>
 #include <private/session.h>
-#include "telnetc.h"
+#include <private/telnet.h>
 #include <private/toggle.h>
 #include <private/trace.h>
 #include <private/pointer.h>

@@ -59,7 +59,7 @@ struct ta;
 #include <private/popup.h>
 #include <private/screen.h>
 #include <private/status.h>
-#include "telnetc.h"
+#include <private/telnet.h>
 #include <private/toggle.h>
 #include <private/trace.h>
 #include <private/keyboard.h>

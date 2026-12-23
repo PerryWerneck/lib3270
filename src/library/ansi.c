@@ -46,8 +46,8 @@
 
 #include <private/ansi.h>
 #include <private/ctlr.h>
-#include <private/host.h>
-#include "telnetc.h"
+// #include <private/host.h>
+#include <private/telnet.h>
 #include <private/trace.h>
 
 #define MB_MAX	LIB3270_MB_MAX

@@ -18,8 +18,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-///
 /// @brief Global declarations for telnet.c.
+
+#include <config.h>
 
 /* Spelled-out tty control character. */
 struct ctl_char {
@@ -30,6 +31,7 @@ struct ctl_char {
 /// @brief Send telnet AO.
 LIB3270_INTERNAL void net_abort(H3270 *hSession);
 
+/// @brief Add IAC EOR to a buffer.
 LIB3270_INTERNAL void net_add_eor(unsigned char *buf, int len);
 
 /// @brief Send telnet break, which is used to implement 3270 ATTN.
@@ -38,6 +40,16 @@ LIB3270_INTERNAL void net_break(H3270 *hSession);
 /// @brief Send telnet IP.
 LIB3270_INTERNAL void net_interrupt(H3270 *hSession);
 
+///
+/// @brief Send 3270 output over the network.
+///
+/// Send 3270 output over the network:
+/// - Prepend TN3270E header
+/// - Expand IAC to IAC IAC
+/// - Append IAC EOR
+///
+/// @param hSession Session handle
+///
 LIB3270_INTERNAL void net_output(H3270 *hSession);
 
 /// @brief Send a character of user data over the network in ANSI mode.

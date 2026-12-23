@@ -90,7 +90,7 @@
 //#include "resolverc.h"
 #include <private/status.h>
 // #include "tablesc.h"
-#include "telnetc.h"
+#include <private/telnet.h>
 #include <private/trace.h>
 #include <private/util.h>
 #include "w3miscc.h"
@@ -1983,17 +1983,6 @@ void trace_netdata(H3270 *hSession, char direction, unsigned const char *buf, in
 }
 #endif // X3270_TRACE
 
-
-///
-/// Send 3270 output over the network.
-///
-/// Send 3270 output over the network:
-/// - Prepend TN3270E header
-/// - Expand IAC to IAC IAC
-/// - Append IAC EOR
-///
-/// @param hSession Session handle
-///
 void net_output(H3270 *hSession) {
 	static unsigned char *xobuf = NULL;
 	static int xobuf_len = 0;
@@ -2122,11 +2111,7 @@ static void tn3270e_nak(H3270 *hSession, enum pds rv) {
 #endif /*]*/
 
 #if defined(X3270_TRACE) /*[*/
-/*
- * Add IAC EOR to a buffer.
- */
-void
-net_add_eor(unsigned char *buf, int len) {
+void net_add_eor(unsigned char *buf, int len) {
 	buf[len++] = IAC;
 	buf[len++] = EOR;
 }
@@ -2211,14 +2196,3 @@ void net_abort(H3270 *hSession) {
 	}
 }
 #endif /*]*/
-
-/* Return the local address for the socket. */
-
-/*
-int net_getsockname(const H3270 *session, void *buf, int *len)
-{
-	if (session->connection.sock < 0)
-		return -1;
-	return getsockname(session->connection.sock, buf, (socklen_t *)(void *)len);
-}
-*/

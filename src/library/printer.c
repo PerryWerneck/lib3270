@@ -69,7 +69,7 @@
 #include "savec.h"
 
 #include "tablesc.h"
-#include "telnetc.h"
+#include <private/telnet.h>
 #include <private/trace.h>
 #include <private/util.h>
 #include "w3miscc.h"

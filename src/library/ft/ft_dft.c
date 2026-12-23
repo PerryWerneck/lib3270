@@ -40,7 +40,7 @@
 #include "ft_dft_ds.h"
 #include "ft_dftc.h"
 #include "ftc.h"
-#include "telnetc.h"
+#include <private/telnet.h>
 #include <private/trace.h>
 #include <private/util.h>
 #include <private/log.h>

@@ -51,7 +51,6 @@
 #include <private/ansi.h>
 #include <private/ctlr.h>
 #include <private/popup.h>
-#include "screenc.h"
 #include <private/trace.h>
 #include <private/session.h>
 #include <private/toggle.h>

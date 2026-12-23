@@ -51,14 +51,9 @@
 #include <private/host.h>
 #include "kybdc.h"
 #include <private/popup.h>
-// #include "screenc.h"
 #include <private/session.h>
-
-// #include <private/status.h>
-// #include "telnetc.h"
 #include <private/toggle.h>
 #include <private/trace.h>
-// #include <private/util.h>
 
 #if defined(X3270_DBCS) /*[*/
 #include "widec.h"

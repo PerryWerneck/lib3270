@@ -48,7 +48,6 @@
 #include <private/ansi.h>
 #include <private/ctlr.h>
 #include <private/host.h>
-#include "screenc.h"
 #include "telnetc.h"
 #include <private/trace.h>
 #if defined(X3270_DBCS) /*[*/

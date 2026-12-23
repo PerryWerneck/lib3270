@@ -52,22 +52,18 @@ struct ta;
 
 #include <fcntl.h>
 #include <private/3270ds.h>
-//#include "resources.h"
-
 #include <private/ansi.h>
 #include <private/ctlr.h>
 #include "ftc.h"
 #include <private/host.h>
 #include "kybdc.h"
 #include <private/popup.h>
-// #include "screenc.h"
 #include <private/screen.h>
 #include <private/status.h>
 #include "telnetc.h"
 #include <private/toggle.h>
 #include <private/trace.h>
 #include <private/input.h>
-////#include "utf8c.h"
 #include <private/util.h>
 #if defined(X3270_DBCS) /*[*/
 #include "widec.h"

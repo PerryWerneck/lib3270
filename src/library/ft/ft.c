@@ -47,10 +47,6 @@
 #include <private/host.h>
 #include "kybdc.h"
 #include <private/popup.h>
-// #include "screenc.h"
-// #include "tablesc.h"
-// #include "telnetc.h"
-// #include <private/util.h>
 #include <private/trace.h>
 #include <lib3270/keyboard.h>
 

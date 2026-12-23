@@ -47,7 +47,6 @@
 #include <private/ansi.h>
 #include <private/toggle.h>
 #include <private/screen.h>
-#include "screenc.h"
 #include <private/ctlr.h>
 #include "ftc.h"
 #include <private/3270ds.h>

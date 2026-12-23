@@ -44,7 +44,6 @@
 #endif
 
 #include "kybdc.h"
-#include "screenc.h"
 #include "seec.h"
 #include "sf.h"
 #include "telnetc.h"

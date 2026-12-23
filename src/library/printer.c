@@ -68,10 +68,6 @@
 #include "printc.h"
 #include "savec.h"
 
-#if defined(C3270)
-#include "screenc.h"
-#endif
-
 #include "tablesc.h"
 #include "telnetc.h"
 #include <private/trace.h>

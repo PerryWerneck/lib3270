@@ -53,13 +53,11 @@
 #include <private/host.h>
 #include "kybdc.h"
 #include <private/popup.h>
-#include "screenc.h"
 #include "seec.h"
 #include "sf.h"
 #include <private/status.h>
 #include "telnetc.h"
 #include <private/trace.h>
-#include "screenc.h"
 #include <lib3270/memory.h>
 #include <private/input.h>
 

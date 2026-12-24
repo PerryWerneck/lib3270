@@ -378,13 +378,6 @@ static int process(struct action_script_context *context) {
 		return 0;
 	}
 
-#ifdef DEBUG
-	{
-		lib3270_autoptr(char) text = lib3270_get_string_at_address(context->parent.hSession, 0, -1, "\n");
-		debug("Current screen:\n%s\n", text);
-	}
-#endif
-
 	// Run command in context->txtptr
 
 	size_t szLine = strlen(context->txtptr);

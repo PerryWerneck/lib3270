@@ -244,7 +244,6 @@ static int do_screen_update(H3270 *hSession, const lib3270_screen_contents *cont
 }
 
 static void screen_changed(H3270 *hSession, int bstart, int bend) {
-	debug("%s",__FUNCTION__);
 	screen_enumerate_contents(
 		hSession, 
 		&hSession->charset,
@@ -253,6 +252,13 @@ static void screen_changed(H3270 *hSession, int bstart, int bend) {
 		do_screen_update,
 		NULL
 	);
+
+#ifdef DEBUG
+	{
+		lib3270_autoptr(char) text = lib3270_get_string_at_address(hSession,0,-1,"\n");
+		debug("%s(%d,%d):\n%s\n",__FUNCTION__,bstart,bend,text);
+	}
+#endif
 }
 
 ///

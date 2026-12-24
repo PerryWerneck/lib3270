@@ -322,7 +322,7 @@
 		// Wait
 		int nSocks = poll(fds, sockets, poll_timeout);
 
-		debug("%s: nsocks=%d",__FUNCTION__,nSocks);
+		debug("%s: nsocks=%d script=%s",__FUNCTION__,nSocks,(hSession->script ? hSession->script->name : "None"));
 
 		// Process socks.
 		if(nSocks == 0) {

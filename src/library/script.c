@@ -512,6 +512,15 @@ static void wait_for_text(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE state, wa
 
 	} else {
 
+		debug("%s: Found '%s' Starting=%s formatted = %s kybdlock=%s in_3270=%s",
+			__FUNCTION__,
+			(const char *)(context+1),
+			(hSession->starting ? "yes" : "no"),
+			(hSession->formatted ? "yes" : "no"), 
+			(hSession->kybdlock ? "yes" : "no"), 
+			(lib3270_in_3270(hSession) ? "yes" : "no")
+		);
+
 		lib3270_script_resume(context->script);
 
 	}
@@ -520,11 +529,14 @@ static void wait_for_text(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE state, wa
 
 LIB3270_EXPORT int lib3270_script_wait_for_text(lib3270_script *script, const char *text) {
 
+	debug("%s(%s)",__FUNCTION__,text);
+
 	if(!script->process) {
 		return EINVAL;
 	}
 
-	if(lib3270_screen_find_string(script->hSession,-1,-1,text)) {
+	if(lib3270_is_ready(script->hSession) && lib3270_screen_find_string(script->hSession,-1,-1,text) >= 0) {
+		debug("%s: found '%s'",__FUNCTION__,text);
 		return 0;
 	}
 

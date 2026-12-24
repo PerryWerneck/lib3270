@@ -161,6 +161,17 @@
 
  }
 
+ static int test_backspace(H3270 *hSession) {
+ 	lib3270_session_run_script_text(
+		hSession,
+		"test.script",
+		"connect\nwait(Logon ===>)\ninput(abcdefghijklmnop)\n"
+	);
+	run(hSession);
+	lib3270_session_disconnect(hSession);
+	return 0;
+ }
+
  static int test_select(H3270 *hSession) {
 
 	lib3270_unselect(hSession);
@@ -174,11 +185,12 @@
 		const char *name;
 		int (*exec)(H3270 *);
 	} testcases[] = {
-		{ "pattern", show_pattern},
-		{ "charset", show_charset},
-		{ "connect", test_connect},
-		{ "select", test_select},
-		{ "script", test_script}
+		{ "pattern", 	show_pattern	},
+		{ "charset", 	show_charset	},
+		{ "connect", 	test_connect	},
+		{ "select", 	test_select		},
+		{ "script", 	test_script		},
+		{ "backspace",	test_backspace	}
 	};
 
 	size_t arg;

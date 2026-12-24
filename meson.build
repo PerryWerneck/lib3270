@@ -679,3 +679,11 @@ if gtk_doc.allowed() and gobject.found() and get_option('default_library') != 's
   endif
 endif
 
+#
+# Doxygen
+#
+doxygen = find_program('doxygen', required: get_option('doxygen'))
+if doxygen.found()
+  subdir('docs')
+endif
+

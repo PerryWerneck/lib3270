@@ -1,0 +1,80 @@
+# Doxygen configuration for the lib3270 C API.
+# Meson fills in the paths and version before Doxygen runs.
+
+DOXYFILE_ENCODING      = UTF-8
+PROJECT_NAME           = "@PACKAGE_NAME@"
+PROJECT_NUMBER         = @PACKAGE_VERSION@
+PROJECT_BRIEF          = "@PACKAGE_DESCRIPTION@"
+OUTPUT_DIRECTORY       = @OUTPUT_DIRECTORY@
+OUTPUT_LANGUAGE        = English
+BRIEF_MEMBER_DESC      = YES
+REPEAT_BRIEF           = YES
+ALWAYS_DETAILED_SEC    = NO
+FULL_PATH_NAMES        = YES
+STRIP_FROM_PATH        = @TOP_SRCDIR@
+JAVADOC_AUTOBRIEF      = NO
+OPTIMIZE_OUTPUT_FOR_C  = YES
+TYPEDEF_HIDES_STRUCT   = YES
+MARKDOWN_SUPPORT       = YES
+EXTRACT_ALL            = NO
+EXTRACT_PRIVATE        = NO
+EXTRACT_STATIC         = NO
+HIDE_UNDOC_MEMBERS     = YES
+HIDE_UNDOC_CLASSES     = YES
+WARN_IF_UNDOCUMENTED   = NO
+WARN_IF_DOC_ERROR      = YES
+WARN_NO_PARAMDOC       = NO
+WARN_FORMAT            = "$file:$line: $text"
+WARN_LOGFILE           = @OUTPUT_DIRECTORY@/doxygen.log
+QUIET                  = YES
+INPUT                  = @TOP_SRCDIR@/README.md \
+                         @TOP_SRCDIR@/docs/actions.md \
+                         @TOP_SRCDIR@/docs/properties.md \
+                         @TOP_SRCDIR@/docs/scripts.md \
+                         @TOP_SRCDIR@/src/include/lib3270.h \
+                         @TOP_SRCDIR@/src/include/lib3270 \
+                         @OS_HEADER@
+INPUT_ENCODING         = UTF-8
+FILE_PATTERNS          = *.h *.md
+RECURSIVE              = YES
+# gtk-doc publishes glib.h. GLib's type macros do not expand into
+# declarations Doxygen can read.
+EXCLUDE                = @TOP_SRCDIR@/src/include/lib3270/glib.h
+EXCLUDE_PATTERNS       = *.h.1
+USE_MDFILE_AS_MAINPAGE = @TOP_SRCDIR@/README.md
+EXTENSION_MAPPING      = h=C
+FILTER_PATTERNS        = *.h="@SH@ @FILTER_SCRIPT@"
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = YES
+EXPAND_ONLY_PREDEF     = YES
+SKIP_FUNCTION_MACROS   = NO
+INCLUDE_PATH           = @TOP_SRCDIR@/src/include \
+                         @TOP_SRCDIR@/src/include/@HOST_SYSTEM@
+PREDEFINED             = LIB3270_EXPORT= \
+                         LIB3270_INTERNAL= \
+                         "LIB3270_DEPRECATED(x)=x" \
+                         "LIB3270_GNUC_FORMAT(s,f)=" \
+                         LIB3270_GNUC_NULL_TERMINATED= \
+                         "LIB3270_PROPERTY_HEAD=const char *name; const char *label; const char *icon; const char *summary; const char *description; const char *(*status)(const H3270 *);" \
+                         "__attribute__(x)=" \
+                         "__declspec(x)="
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+GENERATE_TREEVIEW      = YES
+SEARCHENGINE           = YES
+HTML_COLORSTYLE_HUE    = 220
+HTML_COLORSTYLE_SAT    = 100
+HTML_COLORSTYLE_GAMMA  = 80
+GENERATE_LATEX         = NO
+GENERATE_MAN           = NO
+GENERATE_XML           = NO
+GENERATE_RTF           = NO
+VERBATIM_HEADERS       = YES
+SOURCE_BROWSER         = NO
+HAVE_DOT               = @HAVE_DOT@
+CALL_GRAPH             = NO
+CALLER_GRAPH           = NO
+INCLUDE_GRAPH          = YES
+INCLUDED_BY_GRAPH      = YES
+DIRECTORY_GRAPH        = NO
+DOT_GRAPH_MAX_NODES    = 50

@@ -1958,19 +1958,25 @@ void ctlr_clear(H3270 *session, Boolean can_snap) {
 		session->trace_skipping = 0;
 	}
 
+	// Check for redraw
+	size_t length = (((size_t)session->view.rows) * ((size_t) session->view.cols));
+	Boolean need_redraw = False;
+
+	for(size_t ix = 0; ix < length;ix++) {
+		if(session->ea_buf[ix].cc || session->ea_buf[ix].fa || session->ea_buf[ix].fg || session->ea_buf[ix].bg || session->ea_buf[ix].gr || session->ea_buf[ix].cs || session->ea_buf[ix].ic || session->ea_buf[ix].db) {
+			need_redraw = True;
+			break;
+		}
+	}
+
 	// Clear the screen.
 	(void) memset(
 	    (char *)session->ea_buf,
 	    0,
-	    ((size_t)session->view.rows) * ((size_t) session->view.cols) * sizeof(struct lib3270_ea)
+	    (length * sizeof(struct lib3270_ea))
 	);
 
-	cursor_move(session,0);
 	session->buffer_addr = 0;
-
-	if(!lib3270_get_toggle(session,LIB3270_TOGGLE_KEEP_SELECTED)) {
-		lib3270_unselect(session);
-	}
 
 	set_formatted(session,0);
 	session->default_fg = 0;
@@ -1979,7 +1985,17 @@ void ctlr_clear(H3270 *session, Boolean can_snap) {
 	session->default_ic = 0;
 
 	session->sscp_start = 0;
-	session->cbk.screen_erase(session);
+
+	if(!lib3270_get_toggle(session,LIB3270_TOGGLE_KEEP_SELECTED)) {
+		lib3270_unselect(session);
+	}
+
+	if(need_redraw) {
+		session->cbk.screen_erase(session);
+	}
+
+	cursor_move(session,0);
+
 }
 
 ///

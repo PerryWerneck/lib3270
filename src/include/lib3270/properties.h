@@ -53,6 +53,10 @@ extern "C" {
 	const char * description; \
 	const char * (*status)(const H3270 *);
 
+	// TODO: Add method to convert to/from string on every property (for scripts).
+	// char * (*get_string)(const H3270 *hSession);
+	// int (*set_string)(H3270 *hSession, const char *value);
+
 /// @brief The fields common to every property. Cast a typed descriptor to this to read them.
 typedef struct _lib3270_property {
 	LIB3270_PROPERTY_HEAD

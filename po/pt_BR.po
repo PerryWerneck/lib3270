@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pw3270 5.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 17:11-0300\n"
+"POT-Creation-Date: 2026-12-24 11:28-0300\n"
 "PO-Revision-Date: 2023-04-21 08:40-0300\n"
 "Last-Translator: Perry Werneck <perry.werneck@gmail.com>\n"
 "Language-Team: Brazilian Portuguese <perry.werneck@gmail.com>\n"
@@ -1136,27 +1136,27 @@ msgstr "PA %d desconhecida"
 msgid "Unknown PF key %d"
 msgstr "PF %d desconhecida"
 
-#: src/library/keyboard/kybd.c:1788
+#: src/library/keyboard/kybd.c:1797
 #, c-format
 msgid "%s: Vertical tab not supported"
 msgstr "%s: Tabulação vertical não é suportada"
 
-#: src/library/keyboard/kybd.c:1845
+#: src/library/keyboard/kybd.c:1854
 #, c-format
 msgid "%s: Unknown character after \\p"
 msgstr "%s: Caractere desconhecido depois de \\p"
 
-#: src/library/keyboard/kybd.c:1862
+#: src/library/keyboard/kybd.c:1871
 #, c-format
 msgid "%s: Unknown character after \\pf"
 msgstr "%s: Caractere desconhecido depois de \\pf"
 
-#: src/library/keyboard/kybd.c:1889
+#: src/library/keyboard/kybd.c:1898
 #, c-format
 msgid "%s: Unknown character after \\pa"
 msgstr "%s: Caractere desconhecido depois de \\pa"
 
-#: src/library/keyboard/kybd.c:1918
+#: src/library/keyboard/kybd.c:1927
 #, c-format
 msgid "%s: Missing hex digits after \\x"
 msgstr "%s: Faltando dígitos hexadecimais após \\x"
@@ -2784,32 +2784,32 @@ msgstr ""
 msgid "The active network handler doesnt implements an except() call"
 msgstr ""
 
-#: src/library/script.c:63
+#: src/library/script.c:64
 #, fuzzy
 msgid "Error initializing script"
 msgstr "Erro na chamada vasprintf"
 
-#: src/library/script.c:64
+#: src/library/script.c:65
 #, fuzzy
 msgid "Unable to initialize script engine"
 msgstr "Erro ao inicializar operação CURL"
 
-#: src/library/script.c:94 src/library/script.c:115 src/library/script.c:135
+#: src/library/script.c:101 src/library/script.c:120 src/library/script.c:138
 #, fuzzy
 msgid "Error loading script"
 msgstr "Erro lendo CRL"
 
-#: src/library/script.c:95
+#: src/library/script.c:102
 #, fuzzy
 msgid "Unable load script file"
 msgstr "Não foi possível ler do arquivo"
 
-#: src/library/script.c:116
+#: src/library/script.c:121
 #, fuzzy
 msgid "Unable to load script file"
 msgstr "Não foi possível ler do arquivo"
 
-#: src/library/script.c:136
+#: src/library/script.c:139
 #, fuzzy
 msgid "Unable to map script file"
 msgstr "Não foi possível ler do arquivo"
@@ -2856,34 +2856,34 @@ msgstr "Ação falhou"
 msgid "Unable to search on screen contents"
 msgstr "Não é possível conectar em servidores seguros"
 
-#: src/library/session.c:191
+#: src/library/session.c:186
 msgid "Can't print"
 msgstr "Não é possível imprimir"
 
-#: src/library/session.c:191
+#: src/library/session.c:186
 msgid "Unable to print"
 msgstr "Incapaz de imprimir"
 
-#: src/library/session.c:199
+#: src/library/session.c:194
 #, fuzzy, c-format
 msgid "Cant save '%s'"
 msgstr "Não foi possível salvar arquivo %s"
 
-#: src/library/session.c:203 src/library/session.c:221
+#: src/library/session.c:198 src/library/session.c:216
 #, fuzzy
 msgid "Unsupported call"
 msgstr "Unsupported RPQ term"
 
-#: src/library/session.c:205
+#: src/library/session.c:200
 msgid "The save operation is not supported by this session."
 msgstr ""
 
-#: src/library/session.c:217
+#: src/library/session.c:212
 #, fuzzy, c-format
 msgid "Cant load '%s'"
 msgstr "Não foi possível carregar %s"
 
-#: src/library/session.c:223
+#: src/library/session.c:218
 msgid "The load operation is not supported by this session."
 msgstr ""
 
@@ -3436,18 +3436,18 @@ msgid ""
 "your system configuration."
 msgstr ""
 
-#: src/library/script_action.c:311 src/library/script_action.c:327
-#: src/library/script_action.c:515
+#: src/library/script_action.c:316 src/library/script_action.c:332
+#: src/library/script_action.c:521
 #, fuzzy
 msgid "Invalid action"
 msgstr "Ação recortar inválida"
 
-#: src/library/script_action.c:312
+#: src/library/script_action.c:317
 #, fuzzy
 msgid "Unable to disconnect from host"
 msgstr "Não é possível conectar em servidores seguros"
 
-#: src/library/script_action.c:328
+#: src/library/script_action.c:333
 #, fuzzy
 msgid "Unable to reconnect"
 msgstr "Não é possível conectar em servidores seguros"
@@ -3462,22 +3462,22 @@ msgstr "Apagar campos"
 msgid "Unable to input text"
 msgstr "Incapaz de colar texto"
 
-#: src/library/script_action.c:509
+#: src/library/script_action.c:515
 #, c-format
 msgid "The action '%s' is not available"
 msgstr ""
 
-#: src/library/script_action.c:516
+#: src/library/script_action.c:522
 #, fuzzy
 msgid "Unable to handle script action"
 msgstr "Incapaz de colar texto"
 
-#: src/library/script_action.c:538
+#: src/library/script_action.c:544
 #, fuzzy, c-format
 msgid "The action '%s(%s)' failed"
 msgstr "Operação falhou"
 
-#: src/library/script_action.c:545
+#: src/library/script_action.c:551
 #, fuzzy
 msgid "Requested action has failed"
 msgstr "Operação falhou"

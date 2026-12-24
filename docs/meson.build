@@ -68,20 +68,14 @@ else
   doxygen_sources += files('../src/include/linux/lib3270/os.h')
 endif
 
-# A stamp, not the html directory: ninja does not notice edits inside a
-# directory output, so a changed header would not rebuild the reference.
+# Doxygen writes the HTML tree at this target's output. Installing the
+# directory places it at ${prefix}/share/doc/lib3270/html.
 custom_target(
   'doxygen',
   input: doxygen_sources,
-  output: 'doxygen.stamp',
-  command: [
-    sh, '-c',
-    '"$1" "$2" && touch "$3"',
-    'doxygen',
-    doxygen,
-    doxyfile,
-    '@OUTPUT@',
-  ],
-  build_by_default: false,
+  output: 'html',
+  command: [doxygen, doxyfile],
   console: true,
+  install: true,
+  install_dir: get_option('datadir') / 'doc' / meson.project_name(),
 )

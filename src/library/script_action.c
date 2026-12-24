@@ -72,16 +72,15 @@ struct action_script_context
 static int set_text(struct action_script_context *context, const char *text, unsigned int length) {
 
 	// Load file removing comments and unnecessary spaces
-	char *buffer = lib3270_malloc(length + 1);
+	char *buffer = lib3270_malloc(length << 1);
 	char *dst = buffer;
-	enum
-	{
+	enum {
 		SEARCHING_FOR_START,
 		SKIPPING,
 		COPYING
 	} mode = SEARCHING_FOR_START;
 
-	char *eol = NULL;
+	char *eol = NULL; // Last valid character on current line (end of line)
 	for (size_t src = 0; src < length; src++) {
 		if (text[src] == '\n') {
 
@@ -131,9 +130,15 @@ static int set_text(struct action_script_context *context, const char *text, uns
 		}
 	}
 	*(dst++) = 0;
-	debug("Text length will be set to %u bytes", (unsigned int)(dst - buffer));
-	context->text = lib3270_realloc(buffer, dst - buffer);
-	debug("Text stored at %p on context %p", context->text, context);
+	*(dst++) = 0;
+	*(dst++) = 0;
+	
+	{
+		size_t sztest = ((size_t) (dst - buffer)) + 1;
+		debug("Text length will be set to %u", (unsigned int) sztest);
+		context->text = lib3270_realloc(buffer,sztest);
+		debug("Text stored at %p on context %p", context->text, context);
+	}
 
 #ifdef DEBUG
 	{

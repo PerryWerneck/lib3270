@@ -255,8 +255,23 @@ static void screen_changed(H3270 *hSession, int bstart, int bend) {
 
 #ifdef DEBUG
 	{
-		lib3270_autoptr(char) text = lib3270_get_string_at_address(hSession,0,-1,"\n");
-		debug("%s(%d,%d):\n%s\n",__FUNCTION__,bstart,bend,text);
+		size_t maxlen = (hSession->view.rows * hSession->view.cols);
+	
+		printf("%s(%d,%d):\n",__FUNCTION__,bstart,bend);
+		if(bstart != 0) {
+			lib3270_autoptr(char) text = lib3270_get_string_at_address(hSession,0,bstart,"\n");
+			printf("\x1b[32m%s\x1b[0m",text);
+		}
+		{
+			lib3270_autoptr(char) text = lib3270_get_string_at_address(hSession,bstart,bend-bstart,"\n");
+			printf("\x1b[31m%s\x1b[0m",text);
+		}
+		if(bend != maxlen) {
+			lib3270_autoptr(char) text = lib3270_get_string_at_address(hSession,bend,maxlen-bend,"\n");
+			printf("\x1b[32m%s\x1b[0m",text);
+		}
+
+		printf("\n");
 	}
 #endif
 }

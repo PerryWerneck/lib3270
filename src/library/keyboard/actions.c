@@ -198,32 +198,31 @@ static void do_left(H3270 *hSession) {
 ///
 /// @Return "True" if succeeds, "False" otherwise.
 static Boolean do_delete(H3270 *hSession) {
-	register int	baddr, end_baddr;
+	register int baddr, end_baddr, bstart, bend;
 	int xaddr;
-	register unsigned char	fa;
+	register unsigned char fa;
 	int ndel;
 	register int i;
 
 	baddr = hSession->cursor_addr;
 
-	/* Can't delete a field attribute. */
+	// Can't delete a field attribute.
 	fa = get_field_attribute(hSession,baddr);
 	if (FA_IS_PROTECTED(fa) || hSession->ea_buf[baddr].fa) {
 		operator_error(hSession,KL_OERR_PROTECTED);
+		errno = EPERM;
 		return False;
 	}
 
 	if (hSession->ea_buf[baddr].cc == EBC_so || hSession->ea_buf[baddr].cc == EBC_si) {
-		/*
-		 * Can't delete SO or SI, unless it's adjacent to its
-		 * opposite.
-		 */
+		// Can't delete SO or SI, unless it's adjacent to its opposite.
 		xaddr = baddr;
 		INC_BA(xaddr);
 		if (hSession->ea_buf[xaddr].cc == SOSI(hSession->ea_buf[baddr].cc)) {
 			ndel = 2;
 		} else {
 			operator_error(hSession,KL_OERR_PROTECTED);
+			errno = EPERM;
 			return False;
 		}
 	} else if (IS_DBCS(hSession->ea_buf[baddr].db)) {
@@ -233,7 +232,7 @@ static Boolean do_delete(H3270 *hSession) {
 	} else
 		ndel = 1;
 
-	/* find next fa */
+	// find next fa
 	if (hSession->formatted) {
 		end_baddr = baddr;
 		do {
@@ -248,27 +247,34 @@ static Boolean do_delete(H3270 *hSession) {
 		end_baddr = baddr + (hSession->view.cols - (baddr % hSession->view.cols)) - 1;
 	}
 
-	/* Shift the remainder of the field left. */
+	// Shift the remainder of the field left.
 	if (end_baddr > baddr) {
 		ctlr_bcopy(hSession,baddr + ndel, baddr, end_baddr - (baddr + ndel) + 1, 0);
+		bstart = baddr;
+		bend = end_baddr + ndel;
 	} else if (end_baddr != baddr) {
-		/* XXX: Need to verify this. */
+		// TODO: Need to verify this.
 		ctlr_bcopy(hSession,baddr + ndel, baddr,((hSession->view.rows * hSession->view.cols) - 1) - (baddr + ndel) + 1, 0);
 		ctlr_bcopy(hSession,0, (hSession->view.rows * hSession->view.cols) - ndel, ndel, 0);
 		ctlr_bcopy(hSession,ndel, 0, end_baddr - ndel + 1, 0);
+		bstart = end_baddr;
+		bend = baddr+ndel;
 	}
 
-	/* NULL fill at the end. */
+	// NULL fill at the end.
 	for (i = 0; i < ndel; i++)
 		ctlr_add(hSession,end_baddr - i, EBC_null, 0);
 
-	/* Set the MDT for this field. */
+	// Set the MDT for this field.
 	mdt_set(hSession,hSession->cursor_addr);
 
 #ifdef X3270_DBCS
 	/* Patch up the DBCS state for display. */
 	(void) ctlr_dbcs_postprocess(hSession);
 #endif // X3270_DBCS
+
+	// Update screen
+	hSession->cbk.screen_changed(hSession,bstart,bend);
 
 	return True;
 }
@@ -287,8 +293,9 @@ LIB3270_EXPORT int lib3270_delete(H3270 *hSession) {
 	}
 #endif /*]*/
 
-	if (!do_delete(hSession))
-		return 0;
+	if (!do_delete(hSession)) {
+		return errno;
+	}
 	if (hSession->reverse) {
 		int baddr = hSession->cursor_addr;
 
@@ -296,7 +303,6 @@ LIB3270_EXPORT int lib3270_delete(H3270 *hSession) {
 		if (!hSession->ea_buf[baddr].fa)
 			cursor_move(hSession,baddr);
 	}
-	hSession->cbk.screen_display(hSession);
 	return 0;
 }
 
@@ -315,14 +321,14 @@ LIB3270_EXPORT int lib3270_backspace(H3270 *hSession) {
 		return 0;
 	}
 #endif /*]*/
-	if (hSession->reverse)
-		(void) do_delete(hSession);
-	else if (!hSession->flipped)
+	if (hSession->reverse) {
+		if(do_delete(hSession)) {
+			return errno;
+		}
+	} else if (!hSession->flipped) {
 		do_left(hSession);
-	else {
-		register int	baddr;
-
-		baddr = hSession->cursor_addr;
+	} else {
+		register int baddr = hSession->cursor_addr;
 		DEC_BA(baddr);
 		cursor_move(hSession,baddr);
 	}
@@ -331,6 +337,7 @@ LIB3270_EXPORT int lib3270_backspace(H3270 *hSession) {
 
 ///
 /// @brief Destructive backspace, like Unix "erase".
+///
 static void do_erase(H3270 *hSession) {
 	int	baddr, faddr;
 
@@ -346,21 +353,17 @@ static void do_erase(H3270 *hSession) {
 
 	do_left(hSession);
 
-	/*
-	 * If we are now on an SI, move left again.
-	 */
+	// If we are now on an SI, move left again.
 	if (hSession->ea_buf[hSession->cursor_addr].cc == EBC_si) {
 		baddr = hSession->cursor_addr;
 		DEC_BA(baddr);
 		cursor_move(hSession,baddr);
 	}
 
-	/*
-	 * If we landed on the right-hand side of a DBCS character, move to the
-	 * left-hand side.
-	 * This ensures that if this is the end of a DBCS subfield, we will
-	 * land on the SI, instead of on the character following.
-	 */
+	// If we landed on the right-hand side of a DBCS character, move to the
+	// left-hand side.
+	// This ensures that if this is the end of a DBCS subfield, we will
+	// land on the SI, instead of on the character following.
 #ifdef X3270_DBCS
 	enum dbcs_state d = ctlr_dbcs_state(hSession->cursor_addr);
 	if (IS_RIGHT(d)) {
@@ -371,18 +374,19 @@ static void do_erase(H3270 *hSession) {
 #endif // X3270_DBCS
 
 	/// Try to delete this character.
-	if (!do_delete(hSession))
+	if (!do_delete(hSession)) {
 		return;
+	}
 
-	/*
-	 * If we've just erased the last character of a DBCS subfield, erase
-	 * the SO/SI pair as well.
-	 */
+	//
+	// If we've just erased the last character of a DBCS subfield, erase
+	// the SO/SI pair as well.
+	//
 	baddr = hSession->cursor_addr;
 	DEC_BA(baddr);
 	if (hSession->ea_buf[baddr].cc == EBC_so && hSession->ea_buf[hSession->cursor_addr].cc == EBC_si) {
-		cursor_move(hSession,baddr);
 		(void) do_delete(hSession);
+		cursor_move(hSession,baddr);
 	}
 }
 

@@ -161,11 +161,11 @@
 
  }
 
- static int test_backspace(H3270 *hSession) {
+ static int test_erase(H3270 *hSession) {
  	lib3270_session_run_script_text(
 		hSession,
 		"test.script",
-		"connect\nwait(Logon ===>)\ninput(abcdefghijklmnop\\b\\b\\b\\b\\bX)\nbackspace"
+		"connect\nwait(Logon ===>)\ninput(abcdefghijklmnop\\b\\b\\b\\b\\bX)\nerase"
 	);
 	run(hSession);
 	lib3270_session_disconnect(hSession);
@@ -190,7 +190,7 @@
 		{ "connect", 	test_connect	},
 		{ "select", 	test_select		},
 		{ "script", 	test_script		},
-		{ "backspace",	test_backspace	}
+		{ "erase",		test_erase		}
 	};
 
 	size_t arg;

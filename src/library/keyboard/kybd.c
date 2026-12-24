@@ -1744,7 +1744,7 @@ LIB3270_EXPORT const char * lib3270_keyboard_emulate_input(H3270 *hSession, cons
 				break;
 
 			case 'B':
-				lib3270_backspace(hSession);
+				lib3270_erase(hSession);
 				input++;
 				skipped = False;
 				state = BASE;

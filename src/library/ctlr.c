@@ -2141,12 +2141,13 @@ void ctlr_wrapping_memmove(H3270 *hSession, int baddr_to, int baddr_from, int co
 ///
 /// @param hSession	Session handle
 void ctlr_bcopy(H3270 *hSession, int baddr_from, int baddr_to, int count, int GNUC_UNUSED(move_ea)) {
-	/* Move the characters. */
+	// Move the characters.
+	debug("Moving %d characters from %d to %d",count,baddr_from,baddr_to);
 	if (memcmp((char *) &hSession->ea_buf[baddr_from],(char *) &hSession->ea_buf[baddr_to],count * sizeof(struct lib3270_ea))) {
 		(void) memmove(&hSession->ea_buf[baddr_to], &hSession->ea_buf[baddr_from],count * sizeof(struct lib3270_ea));
 		REGION_CHANGED(hSession,baddr_to, baddr_to + count);
 	}
-	/* XXX: What about move_ea? */
+	// XXX: What about move_ea?
 }
 
 #if defined(X3270_ANSI) /*[*/

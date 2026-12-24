@@ -154,7 +154,7 @@
 
  static int test_script(H3270 *hSession) {
 
-	lib3270_session_run_script(hSession,"testscripts/mvs-admin.script");;
+	lib3270_session_run_script_file(hSession,"testscripts/mvs-admin.script");;
 	run(hSession);
 	lib3270_session_disconnect(hSession);
 	return 0;

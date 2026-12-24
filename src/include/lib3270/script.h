@@ -19,6 +19,7 @@
 
 #pragma once
 #include <lib3270/defs.h>
+#include <stddef.h>
 
 #ifdef __cplusplus
 extern "C"
@@ -64,6 +65,7 @@ extern "C"
 	} lib3270_script;
 
 	LIB3270_EXPORT lib3270_script * lib3270_script_new(H3270 *hSession, const char *filename);
+	LIB3270_EXPORT lib3270_script * lib3270_script_new_from_text(H3270 *hSession, const char *name, const char *text, size_t len);
 
 	/// @brief Pause script, stop calling 'iterate'
 	LIB3270_EXPORT int lib3270_script_pause(lib3270_script *script);
@@ -103,12 +105,15 @@ extern "C"
 
 	LIB3270_EXPORT int lib3270_script_free(lib3270_script *script);
 
+	LIB3270_EXPORT int lib3270_script_run(lib3270_script *script);
+
 	/// @brief Run script.
 	/// @param hSession The associated session.
 	/// @param filename The script filename.
 	/// @return 0 if ok, non zero if failed.
-	LIB3270_EXPORT int lib3270_session_run_script(H3270 *hSession, const char *filename);
+	LIB3270_EXPORT int lib3270_session_run_script_file(H3270 *hSession, const char *filename);
 
+	LIB3270_EXPORT int lib3270_session_run_script_text(H3270 *hSession, const char *filename, const char *text);
 
 #ifdef __cplusplus
 }

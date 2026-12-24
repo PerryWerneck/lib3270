@@ -314,7 +314,7 @@ static int autologin(H3270 *hSession) {
 		const char *script_name = getenv("LIB3270_AUTOLOGIN_SCRIPT");
 		if(script_name) {
 			trace_event(hSession,"Requesting autologin ('%s')\n",script_name);
-			lib3270_session_run_script(hSession,script_name);
+			lib3270_session_run_script_file(hSession,script_name);
 			return 0;
 		}
 	}

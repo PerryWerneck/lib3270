@@ -615,12 +615,12 @@ static enum lib3270_ansi_state ansi_insert_chars(H3270 *hSession, int nn, int GN
 	if (nn > mc)
 		nn = mc;
 
-	/* Move the surviving chars right */
+	// Move the surviving chars right
 	ns = mc - nn;
 	if (ns)
 		ctlr_bcopy(hSession,hSession->cursor_addr, hSession->cursor_addr + nn, ns, 1);
 
-	/* Clear the middle of the line */
+	// Clear the middle of the line
 	ctlr_aclear(hSession, hSession->cursor_addr, nn, 1);
 	return DATA;
 }
@@ -724,7 +724,7 @@ ansi_insert_lines(H3270 *hSession, int nn, int GNUC_UNUSED(ig2)) {
 	int mr = hSession->scroll_bottom - rr;		/* rows left at and below this one */
 	int ns;										/* rows that are shifting */
 
-	/* If outside of the scrolling region, do nothing */
+	// If outside of the scrolling region, do nothing
 	if (rr < hSession->scroll_top - 1 || rr >= hSession->scroll_bottom)
 		return DATA;
 
@@ -733,7 +733,7 @@ ansi_insert_lines(H3270 *hSession, int nn, int GNUC_UNUSED(ig2)) {
 	if (nn > mr)
 		nn = mr;
 
-	/* Move the victims down */
+	// Move the victims down
 	ns = mr - nn;
 	if (ns)
 		ctlr_bcopy(hSession,rr * hSession->view.cols, (rr + nn) * hSession->view.cols, ns * hSession->view.cols, 1);

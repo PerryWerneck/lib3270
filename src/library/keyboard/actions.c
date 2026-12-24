@@ -326,7 +326,6 @@ LIB3270_EXPORT int lib3270_backspace(H3270 *hSession) {
 		DEC_BA(baddr);
 		cursor_move(hSession,baddr);
 	}
-	hSession->cbk.screen_display(hSession);
 	return 0;
 }
 
@@ -371,9 +370,7 @@ static void do_erase(H3270 *hSession) {
 	}
 #endif // X3270_DBCS
 
-	/*
-	 * Try to delete this character.
-	 */
+	/// Try to delete this character.
 	if (!do_delete(hSession))
 		return;
 
@@ -387,7 +384,6 @@ static void do_erase(H3270 *hSession) {
 		cursor_move(hSession,baddr);
 		(void) do_delete(hSession);
 	}
-	hSession->cbk.screen_display(hSession);
 }
 
 int lib3270_erase(H3270 *hSession) {

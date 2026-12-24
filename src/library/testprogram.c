@@ -165,7 +165,7 @@
  	lib3270_session_run_script_text(
 		hSession,
 		"test.script",
-		"connect\nwait(Logon ===>)\ninput(abcdefghijklmnop)\n"
+		"connect\nwait(Logon ===>)\ninput(abcdefghijklmnop\\b\\b\\b\\b\\bX)\nbackspace"
 	);
 	run(hSession);
 	lib3270_session_disconnect(hSession);

@@ -1737,6 +1737,13 @@ LIB3270_EXPORT const char * lib3270_keyboard_emulate_input(H3270 *hSession, cons
 				state = BASE;
 				break;
 
+			case 'B':
+				lib3270_backspace(hSession);
+				input++;
+				skipped = False;
+				state = BASE;
+				break;
+
 			case 'f':
 				lib3270_keyboard_clear_aid_key(hSession);
 				input++;
@@ -1949,7 +1956,7 @@ LIB3270_EXPORT const char * lib3270_keyboard_emulate_input(H3270 *hSession, cons
 
 		case XGE:	// have seen ESC
 			switch (*input) {
-			case ';':	/* FM */
+			case ';':	// FM
 				key_Character(hSession, EBC_fm, False, True, &skipped);
 				input++;
 				break;

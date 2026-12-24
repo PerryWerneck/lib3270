@@ -36,6 +36,7 @@ extern "C"
 
 	/// @brief Closes a TN3270 session releasing resources.
 	/// @param hSession handle of the session to close.
+	///
 	LIB3270_EXPORT void lib3270_session_free(H3270 *hSession);
 
 	/// @brief Associate user data with 3270 session.

@@ -252,17 +252,18 @@ int screen_enumerate_chars(H3270 *hSession, const lib3270_charset *charset, int 
 
 	int		baddr;
 	int		rc = 0;
+	size_t	last_char = (hSession->view.rows * hSession->view.cols) -1;
 
 	if(bstart < 0) {
 		bstart = 0;
 	}
 
-	if(bend < 0) {
-		bend = lib3270_screen_get_length(hSession);
+	if(bend < 0 || bend > last_char) {
+		bend = last_char;
 	}
 
 	if(bstart > bend) {
-		return EINVAL;
+		return errno = EINVAL;
 	}
 
 	lib3270_screen_contents out;
@@ -271,7 +272,7 @@ int screen_enumerate_chars(H3270 *hSession, const lib3270_charset *charset, int 
 	out.fa = get_field_attribute(hSession,bstart);
 	out.attr = calc_attrs(hSession, bstart, bstart, out.fa);
 
-	for(baddr = bstart; baddr < bend && !rc; baddr++) {
+	for(baddr = bstart; baddr <= bend && !rc; baddr++) {
 
 		out.baddr = baddr;
 
@@ -369,17 +370,18 @@ int screen_enumerate_contents(H3270 *hSession, const lib3270_charset *charset, i
 	char 	buffer[LINE_BUFFER_LEN];
 	int		fa_addr;
 	int		rc = 0;
+	size_t	last_char = (hSession->view.rows * hSession->view.cols) -1;
 
 	if(bstart < 0) {
 		bstart = 0;
 	}
 
-	if(bend < 0) {
-		bend = lib3270_screen_get_length(hSession);
+	if(bend < 0 || bend > last_char) {
+		bend = last_char;
 	}
 
 	if(bstart > bend) {
-		return EINVAL;
+		return errno = EINVAL;
 	}
 
 	lib3270_screen_contents out;
@@ -394,7 +396,7 @@ int screen_enumerate_contents(H3270 *hSession, const lib3270_charset *charset, i
 
 	fa_addr = field_addr(hSession,bstart); // may be -1, that's okay
 
-	for(baddr = bstart; baddr < bend; baddr++) {
+	for(baddr = bstart; baddr <= bend; baddr++) {
 
 		if(out.length && (baddr % ((unsigned short) hSession->view.cols)) == 0 ) {
 			rc = send_buffer(hSession,&out,callback,userdata);

@@ -367,8 +367,7 @@ static int process(struct action_script_context *context) {
 
 	debug("%s(%p)", __FUNCTION__, context);
 
-	if (!*context->txtptr)
-	{
+	if (!(*context->txtptr || context->input.text)) {
 		debug("%s: Script complete", __FUNCTION__);
 		lib3270_script_free((lib3270_script *)context);
 		return 0;
@@ -397,7 +396,7 @@ static int process(struct action_script_context *context) {
 		arg = "";
 	}
 
-	trace_script(context->parent.hSession, "Running %s('%s')\n", action, arg);
+	trace_script(context->parent.hSession, "Enqueueing %s('%s')\n", action, arg);
 
 	if (context->input.text) {
 
@@ -405,6 +404,9 @@ static int process(struct action_script_context *context) {
 		if (lib3270_keyboard_is_unlocked(context->parent.hSession)) {
 
 			// Keyboard is available, do input
+			debug("Keyboard unlocked, inputing '%s'",context->input.ptr);
+			trace_script(context->parent.hSession, "Inputting '%s'\n", context->input.ptr);
+
 			context->input.ptr = (char *)lib3270_keyboard_emulate_input(
 				context->parent.hSession,
 				context->input.ptr,
@@ -440,12 +442,16 @@ static int process(struct action_script_context *context) {
 		} else {
 
 			// Keyboard is unavailable, wait.
+			debug("Keyboard is locked, waiting to input '%s'",context->input.ptr);
+			trace_script(context->parent.hSession, "Waiting to input '%s'\n", context->input.ptr);
+
 			static const LIB3270_ACTION action = {
 				.name = "input",
 				.type = LIB3270_ACTION_TYPE_GENERIC,
 				.activate = action_dummy,
 				.group = LIB3270_ACTION_GROUP_LOCK_STATE,
-				.activatable = lib3270_keyboard_is_unlocked};
+				.activatable = lib3270_keyboard_is_unlocked
+			};
 
 			return wait_for_activatable(context, &action);
 		}
@@ -454,15 +460,17 @@ static int process(struct action_script_context *context) {
 
 	} else if (!strcasecmp(action, "input")) {
 
-		debug("Running %s('%s')", action, arg);
+		debug("Running %s('%s') [internal]", action, arg);
 
 		// It's an input, copy 'arg' to input.buffer, reset ptr.
 		if (context->input.text) {
+			debug("%s: Invalid state, context->input.text has values",__FUNCTION__);
 			return EINVAL;
 		}
 
 		context->input.text = lib3270_strdup(arg);
 		context->input.ptr = context->input.text;
+		debug("Input text set to '%s'",context->input.text);
 
 		next(context);
 		return 0; // Run input in next iteration

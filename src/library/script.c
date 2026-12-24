@@ -473,12 +473,12 @@ static void wait_for_text(H3270 *hSession, LIB3270_KEYBOARD_LOCK_STATE state, wa
 		return;
 	}
 
-#ifdef DEBUG
-	{
-		lib3270_autoptr(char) text = lib3270_get_string_at_address(context->script->hSession, 0, -1, "\n");
-		debug("Searching '%s' on:\n%s\n", (const char *)(context+1), text);
-	}
-#endif
+// #ifdef DEBUG
+// 	{
+// 		lib3270_autoptr(char) text = lib3270_get_string_at_address(context->script->hSession, 0, -1, "\n");
+// 		debug("Searching '%s' on:\n%s\n", (const char *)(context+1), text);
+// 	}
+// #endif
 
 	if(lib3270_script_check_for_trigger(context->script)) {
 		return;

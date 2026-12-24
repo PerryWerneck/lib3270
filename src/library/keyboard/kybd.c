@@ -1590,6 +1590,8 @@ LIB3270_EXPORT const char * lib3270_keyboard_emulate_input(H3270 *hSession, cons
 	int nc = 0;
 	enum iaction ia = pasting ? IA_PASTE : IA_STRING;
 	int orig_addr = hSession->cursor_addr;
+	int bstart = hSession->cursor_addr;
+	int bend = hSession->cursor_addr;
 	int orig_col = BA_TO_COL(hSession->cursor_addr);
 	Boolean skipped = False;
 
@@ -1611,6 +1613,10 @@ LIB3270_EXPORT const char * lib3270_keyboard_emulate_input(H3270 *hSession, cons
 			return NULL;
 		}
 
+		if(hSession->cursor_addr > bend) {
+			bend = hSession->cursor_addr;
+		}
+
 		if (pasting && IN_3270) {
 
 			// Check for cursor wrap to top of screen.
@@ -1618,7 +1624,7 @@ LIB3270_EXPORT const char * lib3270_keyboard_emulate_input(H3270 *hSession, cons
 				errno = EOVERFLOW;
 				hSession->cbk.screen_changed(
 					hSession,
-					orig_addr,
+					bstart,
 					hSession->view.rows*hSession->view.cols
 				);
 				return input;
@@ -1629,8 +1635,8 @@ LIB3270_EXPORT const char * lib3270_keyboard_emulate_input(H3270 *hSession, cons
 				if (!remargin(hSession,orig_col)) {
 					hSession->cbk.screen_changed(
 						hSession,
-						orig_addr,
-						hSession->cursor_addr
+						bstart,
+						bend
 					);
 					return input;
 				}
@@ -2015,8 +2021,8 @@ LIB3270_EXPORT const char * lib3270_keyboard_emulate_input(H3270 *hSession, cons
 
 	hSession->cbk.screen_changed(
 		hSession,
-		orig_addr,
-		hSession->cursor_addr
+		bstart,
+		bend
 	);
 	return input;
 

@@ -509,7 +509,7 @@ int screen_enumerate_contents(H3270 *hSession, const lib3270_charset *charset, i
 void screen_update(H3270 *hSession, int bstart, int bend) {
 
 	debug("%s",__FUNCTION__);
-	hSession->cbk.screen_changed(hSession,bstart,bend);
+	screen_changed(hSession,bstart,bend);
 
 	debug("Starting=%s formatted = %s kybdlock=%s in_3270=%s",
 		(hSession->starting ? "yes" : "no"),

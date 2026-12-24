@@ -274,7 +274,7 @@ static Boolean do_delete(H3270 *hSession) {
 #endif // X3270_DBCS
 
 	// Update screen
-	hSession->cbk.screen_changed(hSession,bstart,bend);
+	screen_changed(hSession,bstart,bend);
 
 	return True;
 }

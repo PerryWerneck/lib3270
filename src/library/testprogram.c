@@ -172,6 +172,17 @@
 	return 0;
  }
 
+ static int test_input(H3270 *hSession) {
+ 	lib3270_session_run_script_text(
+		hSession,
+		"test.script",
+		"connect\nwait(Logon ===>)\ninput(a)"
+	);
+	run(hSession);
+	lib3270_session_disconnect(hSession);
+	return 0;
+ }
+
  static int test_select(H3270 *hSession) {
 
 	lib3270_unselect(hSession);
@@ -190,7 +201,8 @@
 		{ "connect", 	test_connect	},
 		{ "select", 	test_select		},
 		{ "script", 	test_script		},
-		{ "erase",		test_erase		}
+		{ "erase",		test_erase		},
+		{ "input",		test_input		}
 	};
 
 	size_t arg;

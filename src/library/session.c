@@ -228,28 +228,28 @@ static int load(H3270 *session, const char GNUC_UNUSED(*filename)) {
 	return errno = ENOTSUP;
 }
 
-static void screen_display(H3270 *hSession) {
-	hSession->cbk.screen_changed(hSession,0,hSession->view.rows*hSession->view.cols);
+static void display(H3270 *hSession) {
+	hSession->cbk.screen_changed(hSession,0,(hSession->view.rows*hSession->view.cols)-1);
 }
 
-static void screen_erase(H3270 *hSession) {
+static void erase(H3270 *hSession) {
 	debug("%s",__FUNCTION__);
 	hSession->cbk.screen_display(hSession);
 }
 
-static int do_screen_update(H3270 *hSession, const lib3270_screen_contents *contents, void *) {
-	// debug("row=%02d col=%03d |%s|",(int) contents->row, (int) contents->col, contents->asc);
+static int do_update_region(H3270 *hSession, const lib3270_screen_contents *contents, void *) {
+	debug("row=%02d col=%03d len=%02d |%s|",(int) contents->row, (int) contents->col, (int) contents->length, contents->asc);
 	hSession->cbk.screen_update(hSession,contents);
 	return 0;
 }
 
-static void screen_changed(H3270 *hSession, int bstart, int bend) {
+static void update_region(H3270 *hSession, int bstart, int bend) {
 	screen_enumerate_contents(
 		hSession, 
 		&hSession->charset,
 		bstart, 
 		bend, 
-		do_screen_update,
+		do_update_region,
 		NULL
 	);
 
@@ -267,7 +267,7 @@ static void screen_changed(H3270 *hSession, int bstart, int bend) {
 			printf("\x1b[31m%s\x1b[0m",text);
 		}
 		if(bend != maxlen) {
-			lib3270_autoptr(char) text = lib3270_get_string_at_address(hSession,bend,maxlen-bend,"\n");
+			lib3270_autoptr(char) text = lib3270_get_string_at_address(hSession,bend+1,maxlen-bend,"\n");
 			printf("\x1b[32m%s\x1b[0m",text);
 		}
 
@@ -402,9 +402,9 @@ void lib3270_session_reset_callbacks(H3270 *hSession) {
 
 	// Screen
 	hSession->cbk.screen_update				= nop_void;
-	hSession->cbk.screen_erase				= screen_erase;
-	hSession->cbk.screen_changed			= screen_changed;
-	hSession->cbk.screen_display			= screen_display;
+	hSession->cbk.screen_erase				= erase;
+	hSession->cbk.screen_changed			= update_region;
+	hSession->cbk.screen_display			= display;
 
 	// Selection
 	hSession->cbk.selection_changed			= selection_changed;

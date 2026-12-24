@@ -578,4 +578,16 @@ __attribute__((always_inline)) inline void session_resume(H3270 *hSession) {
 	hSession->mainloop.post(hSession,callback,parm,parmlen);
  }
  
+ /// @brief Notify UI about changed region.
+ /// @param hSession The TN3270 Session.
+ /// @param from FIrst modified address.
+ /// @param to Last modified address.
+ __attribute__((always_inline)) inline void screen_changed(H3270 *hSession, int from, int to) {
+	hSession->cbk.screen_changed(hSession,from,to);
+ }
 
+ /// @brief Ask UI to redraw the entire screen.
+ /// @param hSession The TN3270 Session.
+ __attribute__((always_inline)) inline void screen_display(H3270 *hSession) {
+	hSession->cbk.screen_display(hSession);
+ }

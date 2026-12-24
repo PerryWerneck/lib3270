@@ -1622,18 +1622,14 @@ LIB3270_EXPORT const char * lib3270_keyboard_emulate_input(H3270 *hSession, cons
 			// Check for cursor wrap to top of screen.
 			if (hSession->cursor_addr < orig_addr) {
 				errno = EOVERFLOW;
-				hSession->cbk.screen_changed(
-					hSession,
-					bstart,
-					hSession->view.rows*hSession->view.cols
-				);
+				screen_display(hSession); // FIX-ME: Draw only the changed region.
 				return input;
 			}
 
 			// Jump cursor over left margin.
 			if (lib3270_get_toggle(hSession,LIB3270_TOGGLE_MARGINED_PASTE) && BA_TO_COL(hSession->cursor_addr) < orig_col) {
 				if (!remargin(hSession,orig_col)) {
-					hSession->cbk.screen_changed(
+					screen_changed(
 						hSession,
 						bstart,
 						bend
@@ -1678,7 +1674,7 @@ LIB3270_EXPORT const char * lib3270_keyboard_emulate_input(H3270 *hSession, cons
 					input++;
 					skipped = False;
 					if (IN_3270) {
-						hSession->cbk.screen_changed(
+						screen_changed(
 							hSession,
 							orig_addr,
 							hSession->cursor_addr
@@ -1766,7 +1762,7 @@ LIB3270_EXPORT const char * lib3270_keyboard_emulate_input(H3270 *hSession, cons
 				skipped = False;
 				state = BASE;
 				if (IN_3270) {
-					hSession->cbk.screen_changed(
+					screen_changed(
 						hSession,
 						orig_addr,
 						hSession->cursor_addr
@@ -1880,7 +1876,7 @@ LIB3270_EXPORT const char * lib3270_keyboard_emulate_input(H3270 *hSession, cons
 				do_pf(hSession,literal);
 				skipped = False;
 				if (IN_3270) {
-					hSession->cbk.screen_changed(
+					screen_changed(
 						hSession,
 						orig_addr,
 						hSession->cursor_addr
@@ -1907,7 +1903,7 @@ LIB3270_EXPORT const char * lib3270_keyboard_emulate_input(H3270 *hSession, cons
 				do_pa(hSession, literal);
 				skipped = False;
 				if (IN_3270) {
-					hSession->cbk.screen_changed(
+					screen_changed(
 						hSession,
 						orig_addr,
 						hSession->cursor_addr
@@ -2019,7 +2015,7 @@ LIB3270_EXPORT const char * lib3270_keyboard_emulate_input(H3270 *hSession, cons
 		break;
 	}
 
-	hSession->cbk.screen_changed(
+	screen_changed(
 		hSession,
 		bstart,
 		bend

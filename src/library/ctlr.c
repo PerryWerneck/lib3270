@@ -83,7 +83,7 @@ static const unsigned char code_table[64] = {
 #define IsBlank(c)	((c == EBC_null) || (c == EBC_space))
 // #define ALL_CHANGED(h)	if(lib3270_in_ansi(h)) (h)->cbk.screen_changed(h,0,(h)->view.rows*(h)->view.cols);
 // #define REGION_CHANGED(h, f, l) if(lib3270_in_ansi(h)) (h)->cbk.screen_changed(h,f,l)
-#define ONE_CHANGED(h,n)	if(lib3270_in_ansi(h)) (h)->cbk.screen_changed(h,n,n);
+// #define ONE_CHANGED(h,n)	if(lib3270_in_ansi(h)) (h)->cbk.screen_changed(h,n,n);
 
 #define DECODE_BADDR(c1, c2) \
 	((((c1) & 0xC0) == 0x00) ? \
@@ -100,11 +100,20 @@ static const unsigned char code_table[64] = {
 	} \
     }
 
-__attribute__((always_inline)) inline void ALL_CHANGED(H3270 *hSession) {
+__attribute__((always_inline)) static inline void ONE_CHANGED(H3270 *hSession,int baddr) {
+	debug("%s(%d)",__FUNCTION__,baddr);
+	if(lib3270_in_ansi(hSession)) {
+		hSession->cbk.screen_changed(hSession,baddr,baddr);
+	} 
+}
+
+__attribute__((always_inline)) static inline void ALL_CHANGED(H3270 *hSession) {
+	debug("%s",__FUNCTION__);
 	hSession->cbk.screen_display(hSession);
 }
 
-__attribute__((always_inline)) inline void REGION_CHANGED(H3270 *hSession, int baddr_from, int baddr_to) {
+__attribute__((always_inline)) static inline void REGION_CHANGED(H3270 *hSession, int baddr_from, int baddr_to) {
+	debug("%s(%d,%d)",__FUNCTION__,baddr_from,baddr_to);
 	hSession->cbk.screen_changed(hSession, baddr_from, baddr_to);
 }
 
@@ -777,8 +786,6 @@ void ctlr_erase_all_unprotected(H3270 *hSession) {
 	ALL_CHANGED(hSession);
 }
 
-///
-/// @brief Process a 3270 Write command.
 enum pds ctlr_write(H3270 *hSession, unsigned char buf[], int buflen, Boolean erase) {
 	register unsigned char	*cp;
 	register int	baddr;
@@ -2045,17 +2052,12 @@ void ctlr_add(H3270 *hSession, int baddr, unsigned char c, unsigned char cs) {
 	}
 }
 
-/*
- * Set a field attribute in the 3270 buffer.
- */
 void ctlr_add_fa(H3270 *hSession, int baddr, unsigned char fa, unsigned char cs) {
-	/* Put a null in the display buffer. */
+	// Put a null in the display buffer.
 	ctlr_add(hSession, baddr, EBC_null, cs);
 
-	/*
-	 * Store the new attribute, setting the 'printable' bits so that the
-	 * value will be non-zero.
-	 */
+	// Store the new attribute, setting the 'printable' bits so that the
+	// value will be non-zero.
 	hSession->ea_buf[baddr].fa = FA_PRINTABLE | (fa & FA_MASK);
 }
 

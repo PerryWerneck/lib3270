@@ -54,6 +54,7 @@ LIB3270_INTERNAL void ctlr_add_bg(H3270 *hSession, int baddr, unsigned char colo
 /// @brief Change the character set for a field in the 3270 buffer.
 LIB3270_INTERNAL void ctlr_add_cs(H3270 *hSession, int baddr, unsigned char cs);
 
+/// @brief Set a field attribute in the 3270 buffer.
 LIB3270_INTERNAL void ctlr_add_fa(H3270 *hSession, int baddr, unsigned char fa, unsigned char cs);
 
 /// @brief Change the foreground color for a character in the 3270 buffer.
@@ -90,7 +91,9 @@ LIB3270_INTERNAL void ctlr_scroll(H3270 *hSession);
 /// @brief Wrapping bersion of ctlr_bcopy.
 LIB3270_INTERNAL void ctlr_wrapping_memmove(H3270 *session, int baddr_to, int baddr_from, int count);
 
+/// @brief Process a 3270 Write command.
 LIB3270_INTERNAL enum pds ctlr_write(H3270 *hSession, unsigned char buf[], int buflen, Boolean erase);
+
 LIB3270_INTERNAL void ctlr_write_sscp_lu(H3270 *session, unsigned char buf[], int buflen);
 LIB3270_INTERNAL void mdt_clear(H3270 *hSession, int baddr);
 LIB3270_INTERNAL void mdt_set(H3270 *hSession, int baddr);

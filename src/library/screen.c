@@ -581,21 +581,31 @@ void status_oerr(H3270 *session, int error_type) {
 
 }
 
-void status_reset(H3270 *session) {
+void status_reset(H3270 *hSession) {
 
-	if (session->kybdlock & KL_ENTER_INHIBIT) {
+	if (hSession->kybdlock & KL_ENTER_INHIBIT) {
 		debug("%s: KL_ENTER_INHIBIT",__FUNCTION__);
-		message_changed(session,LIB3270_MESSAGE_INHIBIT);
-	} else if (session->kybdlock & KL_DEFERRED_UNLOCK) {
+		message_changed(hSession,LIB3270_MESSAGE_INHIBIT);
+	} else if (hSession->kybdlock & KL_DEFERRED_UNLOCK) {
 		debug("%s: KL_DEFERRED_UNLOCK",__FUNCTION__);
-		message_changed(session,LIB3270_MESSAGE_X);
-	} else {
+		message_changed(hSession,LIB3270_MESSAGE_X);
+	} else if( !(hSession->kybdlock & KL_NOT_CONNECTED)) {
 		debug("%s: LIB3270_MESSAGE_NONE",__FUNCTION__);
-		pointer_unlocked(session);
-		message_changed(session,LIB3270_MESSAGE_NONE);
+		pointer_unlocked(hSession);
+		message_changed(hSession,LIB3270_MESSAGE_NONE);
 	}
 
-	session->cbk.screen_display(session);
+	debug("%s: pending changes: %d %d",__FUNCTION__,hSession->pending.from_addr,hSession->pending.to_addr);
+	
+	if(hSession->pending.from_addr != -1){
+		hSession->cbk.screen_changed(
+			hSession,
+			hSession->pending.from_addr,
+			hSession->pending.to_addr
+		);
+		hSession->pending.from_addr = hSession->pending.to_addr = -1;
+	}
+//	hSession->cbk.screen_display(hSession);
 
 }
 

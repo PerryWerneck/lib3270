@@ -258,6 +258,12 @@
 		unsigned int		  cols;
 	} view;
 
+	// Pending updates
+	struct {
+		int from_addr;
+		int to_addr;
+	} pending;
+
 	int						  cursor_addr;
 	int						  buffer_addr;
 	char					  flipped;

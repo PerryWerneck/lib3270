@@ -504,6 +504,8 @@ static void session_init(H3270 *hSession, const char *model, const char *display
 	hSession->host_type				= LIB3270_HOSTTYPE_DEFAULT;
 	hSession->colors				= 16;
 	hSession->m3279					= 1;
+	hSession->pending.from_addr		= -1;
+	hSession->pending.to_addr		= -1;
 
 	lib3270_set_unlock_delay(hSession,UNLOCK_MS);
 

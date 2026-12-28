@@ -44,6 +44,7 @@
 #include <stdlib.h>
 #include <private/3270ds.h>
 #include <private/screen.h>
+#include <private/session.h>
 
 #include <private/ctlr.h>
 #include "ftc.h"
@@ -100,27 +101,43 @@ static const unsigned char code_table[64] = {
 	} \
     }
 
-__attribute__((always_inline)) static inline void ONE_CHANGED(H3270 *hSession,int baddr) {
+static void ONE_CHANGED(H3270 *hSession,int baddr) {
 	debug("%s(%d)",__FUNCTION__,baddr);
 	if(lib3270_in_ansi(hSession)) {
 		hSession->cbk.screen_changed(hSession,baddr,baddr);
-	} 
+	} else if(hSession->pending.from_addr < 0) {
+		hSession->pending.from_addr = hSession->pending.to_addr = baddr;
+	} else if(baddr < hSession->pending.from_addr) {
+		hSession->pending.from_addr = baddr;
+	} else if(baddr > hSession->pending.to_addr) {
+		hSession->pending.to_addr = baddr;
+	}
 }
 
-__attribute__((always_inline)) static inline void ALL_CHANGED(H3270 *hSession) {
+static void ALL_CHANGED(H3270 *hSession) {
 	debug("%s",__FUNCTION__);
+	hSession->pending.from_addr = hSession->pending.to_addr = -1;
 	hSession->cbk.screen_display(hSession);
 }
 
-__attribute__((always_inline)) static inline void REGION_CHANGED(H3270 *hSession, int baddr_from, int baddr_to) {
+static void REGION_CHANGED(H3270 *hSession, int baddr_from, int baddr_to) {
 	debug("%s(%d,%d)",__FUNCTION__,baddr_from,baddr_to);
+
+	if(hSession->pending.from_addr != -1 && hSession->pending.from_addr < baddr_from) {
+		baddr_from = hSession->pending.from_addr;
+	}
+
+	if(hSession->pending.to_addr != -1 && hSession->pending.to_addr > baddr_to) {
+		baddr_to = hSession->pending.to_addr;
+	}
+
+	hSession->pending.from_addr = hSession->pending.to_addr = -1;
 	hSession->cbk.screen_changed(hSession, baddr_from, baddr_to);
 }
 
-///
 /// @brief Initialize the emulated 3270 hardware.
 void ctlr_init(H3270 *session, unsigned GNUC_UNUSED(cmask)) {
-	/* Register callback routines. */
+	// Register callback routines.
 	lib3270_register_state_change(session,LIB3270_STATE_HALF_CONNECT, ctlr_half_connect, 0);
 	lib3270_register_state_change(session,LIB3270_STATE_CONNECT, ctlr_connect, 0);
 	lib3270_register_state_change(session,LIB3270_STATE_3270_MODE, ctlr_connect, 0);
@@ -128,22 +145,24 @@ void ctlr_init(H3270 *session, unsigned GNUC_UNUSED(cmask)) {
 
 ///
 /// @brief Reinitialize the emulated 3270 hardware on model change
-void ctlr_model_changed(H3270 *session) {
+void ctlr_model_changed(H3270 *hSession) {
 	// Allocate buffers
 	struct lib3270_ea *tmp;
-	size_t sz = (session->max.rows * session->max.cols);
+	size_t sz = (hSession->max.rows * hSession->max.cols);
 
-	session->buffer[0] = tmp = lib3270_calloc(sizeof(struct lib3270_ea), sz+1, session->buffer[0]);
-	session->ea_buf = tmp + 1;
+	hSession->buffer[0] = tmp = lib3270_calloc(sizeof(struct lib3270_ea), sz+1, hSession->buffer[0]);
+	hSession->ea_buf = tmp + 1;
 
-	session->buffer[1] = tmp = lib3270_calloc(sizeof(struct lib3270_ea),sz+1,session->buffer[1]);
-	session->aea_buf = tmp + 1;
+	hSession->buffer[1] = tmp = lib3270_calloc(sizeof(struct lib3270_ea),sz+1,hSession->buffer[1]);
+	hSession->aea_buf = tmp + 1;
 
-	session->text 		= lib3270_calloc(sizeof(struct lib3270_text),sz,session->text);
-	session->zero_buf	= lib3270_calloc(sizeof(struct lib3270_ea),sz,session->zero_buf);
+	hSession->text 		= lib3270_calloc(sizeof(struct lib3270_text),sz,hSession->text);
+	hSession->zero_buf	= lib3270_calloc(sizeof(struct lib3270_ea),sz,hSession->zero_buf);
 
-	session->cursor_addr = 0;
-	session->buffer_addr = 0;
+	hSession->cursor_addr = 0;
+	hSession->buffer_addr = 0;
+	hSession->pending.from_addr = hSession->pending.to_addr = -1;
+
 }
 
 void ctlr_set_rows_cols(H3270 *session, int mn, int ovc, int ovr) {

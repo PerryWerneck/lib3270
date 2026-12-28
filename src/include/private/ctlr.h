@@ -43,6 +43,8 @@ enum pds {
 	PDS_BAD_ADDR = -2	/* command contained a bad address */
 };
 
+/// @brief Erase a region of the 3270 buffer, optionally clearing extended attributes as well.
+/// @param hSession	Session handle
 LIB3270_INTERNAL void ctlr_aclear(H3270 *session, int baddr, int count, int clear_ea);
 
 /// @brief Change a character in the 3270 buffer, removes any field attribute defined at that location.
@@ -63,6 +65,7 @@ LIB3270_INTERNAL void ctlr_add_fg(H3270 *hSession, int baddr, unsigned char colo
 /// @brief Change the graphic rendition of a character in the 3270 buffer.
 LIB3270_INTERNAL void ctlr_add_gr(H3270 *hSession, int baddr, unsigned char gr);
 
+/// @brief Swap the regular and alternate screen buffers
 LIB3270_INTERNAL void ctlr_altbuffer(H3270 *session, int alt);
 
 /// @brief Tell me if there is any data on the screen.
@@ -86,6 +89,10 @@ LIB3270_INTERNAL void ctlr_init(H3270 *session, unsigned cmask);
 LIB3270_INTERNAL void ctlr_read_buffer(H3270 *session, unsigned char aid_byte);
 LIB3270_INTERNAL void ctlr_read_modified(H3270 *hSession, unsigned char aid_byte, Boolean all);
 LIB3270_INTERNAL void ctlr_model_changed(H3270 *session);
+
+/// @brief Scroll the screen 1 row.
+/// This could be accomplished with ctlr_bcopy() and ctlr_aclear(), but this
+/// operation is common enough to warrant a separate path.
 LIB3270_INTERNAL void ctlr_scroll(H3270 *hSession);
 
 /// @brief Wrapping bersion of ctlr_bcopy.
@@ -96,6 +103,8 @@ LIB3270_INTERNAL enum pds ctlr_write(H3270 *hSession, unsigned char buf[], int b
 
 LIB3270_INTERNAL void ctlr_write_sscp_lu(H3270 *session, unsigned char buf[], int buflen);
 LIB3270_INTERNAL void mdt_clear(H3270 *hSession, int baddr);
+
+/// @brief Set or clear the MDT on an attribute
 LIB3270_INTERNAL void mdt_set(H3270 *hSession, int baddr);
 
 LIB3270_INTERNAL enum pds process_ds(H3270 *hSession, unsigned char *buf, int buflen);

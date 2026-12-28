@@ -2038,10 +2038,10 @@ void ctlr_add(H3270 *hSession, int baddr, unsigned char c, unsigned char cs) {
 
 	if(hSession->ea_buf[baddr].fa || ((oc = hSession->ea_buf[baddr].cc) != c || hSession->ea_buf[baddr].cs != cs)) {
 		if (hSession->trace_primed && !IsBlank(oc)) {
-#if defined(X3270_TRACE) /*[*/
+#if defined(X3270_TRACE)
 			if (lib3270_get_toggle(hSession,LIB3270_TOGGLE_SCREEN_TRACE))
 				trace_screen(hSession);
-#endif /*]*/
+#endif
 			hSession->trace_primed = 0;
 		}
 
@@ -2059,14 +2059,11 @@ void ctlr_add_fa(H3270 *hSession, int baddr, unsigned char fa, unsigned char cs)
 	// Store the new attribute, setting the 'printable' bits so that the
 	// value will be non-zero.
 	hSession->ea_buf[baddr].fa = FA_PRINTABLE | (fa & FA_MASK);
+	ONE_CHANGED(hSession,baddr);
 }
 
 void ctlr_add_cs(H3270 *hSession, int baddr, unsigned char cs) {
 	if (hSession->ea_buf[baddr].cs != cs) {
-		/*
-		if (SELECTED(baddr))
-			unselect(baddr, 1);
-		*/
 		hSession->ea_buf[baddr].cs = cs;
 		ONE_CHANGED(hSession,baddr);
 	}
@@ -2152,11 +2149,6 @@ void ctlr_bcopy(H3270 *hSession, int baddr_from, int baddr_to, int count, int GN
 }
 
 #if defined(X3270_ANSI) /*[*/
-///
-/// @brief Erase a region of the 3270 buffer, optionally clearing extended attributes as well.
-///
-/// @param hSession	Session handle
-///
 void ctlr_aclear(H3270 *hSession, int baddr, int count, int GNUC_UNUSED(clear_ea)) {
 	if (memcmp((char *) &hSession->ea_buf[baddr], (char *) hSession->zero_buf,
 	           count * sizeof(struct lib3270_ea))) {
@@ -2167,11 +2159,6 @@ void ctlr_aclear(H3270 *hSession, int baddr, int count, int GNUC_UNUSED(clear_ea
 	/* XXX: What about clear_ea? */
 }
 
-///
-/// @brief Scroll the screen 1 row.
-///
-/// This could be accomplished with ctlr_bcopy() and ctlr_aclear(), but this
-/// operation is common enough to warrant a separate path.
 void ctlr_scroll(H3270 *hSession) {
 	int qty = (hSession->view.rows - 1) * hSession->view.cols;
 
@@ -2186,13 +2173,11 @@ void ctlr_scroll(H3270 *hSession) {
 	/* Clear the last line. */
 	(void) memset((char *) &hSession->ea_buf[qty], 0, hSession->view.cols * sizeof(struct lib3270_ea));
 
-	hSession->cbk.screen_display(hSession);
+	ALL_CHANGED(hSession);
 
 }
 #endif /*]*/
 
-///
-/// @brief Swap the regular and alternate screen buffers
 void ctlr_altbuffer(H3270 *session, int alt) {
 
 	if (alt != session->is_altbuffer) {
@@ -2210,8 +2195,6 @@ void ctlr_altbuffer(H3270 *session, int alt) {
 	}
 }
 
-///
-/// @brief Set or clear the MDT on an attribute
 void mdt_set(H3270 *hSession, int baddr) {
 	int faddr;
 

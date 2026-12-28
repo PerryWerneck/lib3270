@@ -89,8 +89,7 @@ enum Tn3270SessionProperties {
  * @message_changed: The program message changed. Chain up so the property notification is emitted.
  * @selection_changed: The selection range changed. Chain up so the property notification is emitted.
  * @display: The screen should be redrawn.
- * @erase: The screen was erased.
- * @changed: A region of the screen changed.
+ * @screen_erase: The screen was erased.
  * @set_timer: The session became busy or idle. Chain up so the property notification is emitted.
  * @ring_bell: The terminal bell rang.
  *
@@ -134,9 +133,8 @@ struct _Tn3270SessionClass {
 	void (*message_changed)(Tn3270Session *hSession, LIB3270_MESSAGE id, const char *message);
 	void (*selection_changed)(Tn3270Session *session, int start, int end);
 
-	void (*display)(Tn3270Session *session);
-	void (*erase)(Tn3270Session *session);
-	void (*changed)(Tn3270Session *session, int offset, int len);
+	void (*screen_display)(Tn3270Session *session);
+	void (*screen_erase)(Tn3270Session *session);
 	void (*cursor_move)(Tn3270Session *session, unsigned short row, unsigned short col);
 
 	void (*set_timer)(Tn3270Session *session, gboolean busy);

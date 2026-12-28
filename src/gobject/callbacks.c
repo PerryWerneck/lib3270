@@ -85,11 +85,11 @@
 	TN3270_SESSION_GET_CLASS(self)->set_timer(self,on);
  }
 
- static void handle_changed(H3270 *session, int offset, int len)
+ static void handle_changed(H3270 *session, int from, int to)
  {
-	Tn3270Session *self = (Tn3270Session *) lib3270_session_get_userdata(session);
-	TN3270_SESSION_GET_CLASS(self)->changed(self,offset,len);
- }
+	// TODO: Enumerate contents and emit signal 'changed' for every block.
+
+}
 
  static void handle_selection_changed(H3270 *session, int start, int end)
  {
@@ -106,13 +106,13 @@
  static	void handle_erase(H3270 *session)
  {
  	Tn3270Session *self = (Tn3270Session *) lib3270_session_get_userdata(session);
-	TN3270_SESSION_GET_CLASS(self)->erase(self);
+	TN3270_SESSION_GET_CLASS(self)->screen_erase(self);
  }
 
  static	void handle_display(H3270 *session)
  {
  	Tn3270Session *self = (Tn3270Session *) lib3270_session_get_userdata(session);
-	TN3270_SESSION_GET_CLASS(self)->display(self);
+	TN3270_SESSION_GET_CLASS(self)->screen_display(self);
  }
 
  static void handle_ring_bell(H3270 *session, int id) {
@@ -156,12 +156,12 @@
 	notify(session,TN3270_SESSION_GET_CLASS(session)->properties.specs[TN3270_SESSION_PROPERTY_SSL_STATE]);
  }
 
- static void set_timer(Tn3270Session *session, gboolean busy)
+ static void set_timer(Tn3270Session *session, gboolean)
  {
 	notify(session,TN3270_SESSION_GET_CLASS(session)->properties.timer);
  }
 
- static void selection_changed(Tn3270Session *session, int start, int end)
+ static void selection_changed(Tn3270Session *session, int, int)
  {
 	notify(session,TN3270_SESSION_GET_CLASS(session)->properties.specs[TN3270_SESSION_PROPERTY_HAS_SELECTION]);
  }
@@ -176,11 +176,23 @@
 	g_message("Ring bell %d",id);
  }
 
- static void nop_void() {
- }
+//  static void nop_void() {
+//  }
 
  static	void cursor_move(Tn3270Session *session, unsigned short, unsigned short) {
 	notify(session,TN3270_SESSION_GET_CLASS(session)->properties.specs[TN3270_SESSION_PROPERTY_CURSOR_ADDRESS]);
+ }
+	
+ static void screen_display(Tn3270Session *session) {
+
+	// The default handler for display/erase is redraw the entire canvas
+	H3270 *hSession = tn3270_session_get_h3270(G_OBJECT(session));
+	handle_changed(
+		hSession,
+		0,
+		lib3270_screen_get_length(hSession)
+	);
+
  }
 
  void tn3270_session_class_setup_callbacks(Tn3270SessionClass *klass)
@@ -193,11 +205,10 @@
  	klass->ssl_changed = ssl_changed;
 	klass->cursor_move = cursor_move;
 	klass->set_timer = set_timer;
-	klass->changed = (void *) nop_void;
 	klass->selection_changed = selection_changed;
 	klass->message_changed = message_changed;
-	klass->display = (void *) nop_void;
-	klass->erase = (void *) nop_void;
+	klass->screen_display = screen_display;
+	klass->screen_erase = screen_display; // The default handler for erase is redraw the entire canvas.
 	klass->ring_bell = ring_bell;
  }
 
@@ -282,9 +293,9 @@
 	cbk->update_model = handle_model_changed;
 	cbk->update_url = handle_url_changed;
 	cbk->set_timer = handle_set_timer;
-	cbk->changed = handle_changed;
 	cbk->selection_changed = handle_selection_changed;
 	cbk->program_message = handle_message_changed;
+	cbk->screen_changed = handle_changed;
 	cbk->screen_erase = handle_erase;
 	cbk->screen_display = handle_display;
 	cbk->ring_bell = handle_ring_bell;

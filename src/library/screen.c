@@ -682,7 +682,7 @@ void set_viewsize(H3270 *session, unsigned int rows, unsigned int cols) {
 
 }
 
-static void status_connect(H3270 *hSession, int connected, void GNUC_UNUSED(*dunno)) {
+static void status_connect(H3270 *hSession, int connected, void *) {
 	LIB3270_MESSAGE id = LIB3270_MESSAGE_USER;
 
 	ctlr_erase(hSession,1);

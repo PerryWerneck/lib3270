@@ -198,7 +198,7 @@ static void do_left(H3270 *hSession) {
 ///
 /// @Return "True" if succeeds, "False" otherwise.
 static Boolean do_delete(H3270 *hSession) {
-	register int baddr, end_baddr, bstart, bend;
+	register int baddr, end_baddr;
 	int xaddr;
 	register unsigned char fa;
 	int ndel;
@@ -250,15 +250,11 @@ static Boolean do_delete(H3270 *hSession) {
 	// Shift the remainder of the field left.
 	if (end_baddr > baddr) {
 		ctlr_bcopy(hSession,baddr + ndel, baddr, end_baddr - (baddr + ndel) + 1, 0);
-		bstart = baddr;
-		bend = end_baddr + ndel;
 	} else if (end_baddr != baddr) {
 		// TODO: Need to verify this.
 		ctlr_bcopy(hSession,baddr + ndel, baddr,((hSession->view.rows * hSession->view.cols) - 1) - (baddr + ndel) + 1, 0);
 		ctlr_bcopy(hSession,0, (hSession->view.rows * hSession->view.cols) - ndel, ndel, 0);
 		ctlr_bcopy(hSession,ndel, 0, end_baddr - ndel + 1, 0);
-		bstart = end_baddr;
-		bend = baddr+ndel;
 	}
 
 	// NULL fill at the end.
@@ -272,9 +268,6 @@ static Boolean do_delete(H3270 *hSession) {
 	/* Patch up the DBCS state for display. */
 	(void) ctlr_dbcs_postprocess(hSession);
 #endif // X3270_DBCS
-
-	// Update screen
-	screen_changed(hSession,bstart,bend);
 
 	return True;
 }

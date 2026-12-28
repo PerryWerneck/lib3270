@@ -233,7 +233,9 @@ static void display(H3270 *hSession) {
 
 static void erase(H3270 *hSession) {
 	debug("%s",__FUNCTION__);
+#ifndef DEBUG
 	hSession->cbk.screen_display(hSession);
+#endif
 }
 
 static int do_update_region(H3270 *hSession, const lib3270_screen_contents *contents, void *) {
@@ -447,7 +449,6 @@ void lib3270_session_reset_callbacks(H3270 *hSession) {
 	hSession->cbk.update_toggle				= nop_void;
 	hSession->cbk.set_selection 			= nop_void;
 	hSession->cbk.ctlr_done					= nop_void;
-	hSession->cbk.changed					= nop_void;
 	hSession->cbk.update_ssl				= nop_void;
 	hSession->cbk.set_width					= nop_void;
 	hSession->cbk.autologin					= autologin;

@@ -81,9 +81,9 @@ static const unsigned char code_table[64] = {
 };
 
 #define IsBlank(c)	((c == EBC_null) || (c == EBC_space))
-#define ALL_CHANGED(h)	if(lib3270_in_ansi(h)) (h)->cbk.changed(h,0,(h)->view.rows*(h)->view.cols);
-#define REGION_CHANGED(h, f, l) if(lib3270_in_ansi(h)) (h)->cbk.changed(h,f,l)
-#define ONE_CHANGED(h,n)	if(lib3270_in_ansi(h)) (h)->cbk.changed(h,n,n+1);
+// #define ALL_CHANGED(h)	if(lib3270_in_ansi(h)) (h)->cbk.screen_changed(h,0,(h)->view.rows*(h)->view.cols);
+// #define REGION_CHANGED(h, f, l) if(lib3270_in_ansi(h)) (h)->cbk.screen_changed(h,f,l)
+#define ONE_CHANGED(h,n)	if(lib3270_in_ansi(h)) (h)->cbk.screen_changed(h,n,n);
 
 #define DECODE_BADDR(c1, c2) \
 	((((c1) & 0xC0) == 0x00) ? \
@@ -99,6 +99,14 @@ static const unsigned char code_table[64] = {
 		*(ptr)++ = code_table[(addr) & 0x3F]; \
 	} \
     }
+
+__attribute__((always_inline)) inline void ALL_CHANGED(H3270 *hSession) {
+	hSession->cbk.screen_display(hSession);
+}
+
+__attribute__((always_inline)) inline void REGION_CHANGED(H3270 *hSession, int baddr_from, int baddr_to) {
+	hSession->cbk.screen_changed(hSession, baddr_from, baddr_to);
+}
 
 ///
 /// @brief Initialize the emulated 3270 hardware.
@@ -1921,15 +1929,17 @@ int ctlr_dbcs_postprocess(H3270 *hSession) {
 #endif /*]*/
 
 void ps_process(H3270 *hSession) {
+
 	while(run_ta(hSession));
 
-	screen_update(hSession,0,hSession->view.rows * hSession->view.cols);
+	// TODO: Check if it's really necessary.
+	// hSession->cbk.screen_display(hSession);
 
-	/* Process file transfers. */
-	if (lib3270_get_ft_state(hSession) != LIB3270_FT_STATE_NONE &&		/* transfer in progress */
-	        hSession->formatted &&          								/* screen is formatted */
-	        !hSession->screen_alt &&        								/* 24x80 screen */
-	        !hSession->kybdlock &&                							/* keyboard not locked */
+	// Process file transfers.
+	if (lib3270_get_ft_state(hSession) != LIB3270_FT_STATE_NONE &&			// transfer in progress */
+	        hSession->formatted &&          								// screen is formatted
+	        !hSession->screen_alt &&        								// 24x80 screen
+	        !hSession->kybdlock &&                							// keyboard not locked
 	        /* magic field */
 	        hSession->ea_buf[1919].fa && FA_IS_SKIP(hSession->ea_buf[1919].fa)) {
 		ft_cut_data(hSession);
@@ -2016,9 +2026,6 @@ static void ctlr_blanks(H3270 *session) {
 	ALL_CHANGED(session);
 }
 
-///
-/// @brief Change a character in the 3270 buffer, removes any field attribute defined at that location.
-///
 void ctlr_add(H3270 *hSession, int baddr, unsigned char c, unsigned char cs) {
 	unsigned char oc = 0;
 
@@ -2052,11 +2059,7 @@ void ctlr_add_fa(H3270 *hSession, int baddr, unsigned char fa, unsigned char cs)
 	hSession->ea_buf[baddr].fa = FA_PRINTABLE | (fa & FA_MASK);
 }
 
-/*
- * Change the character set for a field in the 3270 buffer.
- */
-void
-ctlr_add_cs(H3270 *hSession, int baddr, unsigned char cs) {
+void ctlr_add_cs(H3270 *hSession, int baddr, unsigned char cs) {
 	if (hSession->ea_buf[baddr].cs != cs) {
 		/*
 		if (SELECTED(baddr))
@@ -2067,9 +2070,6 @@ ctlr_add_cs(H3270 *hSession, int baddr, unsigned char cs) {
 	}
 }
 
-/*
- * Change the graphic rendition of a character in the 3270 buffer.
- */
 void ctlr_add_gr(H3270 *hSession, int baddr, unsigned char gr) {
 	if (hSession->ea_buf[baddr].gr != gr) {
 		hSession->ea_buf[baddr].gr = gr;
@@ -2077,9 +2077,6 @@ void ctlr_add_gr(H3270 *hSession, int baddr, unsigned char gr) {
 	}
 }
 
-/*
- * Change the foreground color for a character in the 3270 buffer.
- */
 void ctlr_add_fg(H3270 *hSession, int baddr, unsigned char color) {
 	if (!hSession->m3279)
 		return;
@@ -2093,9 +2090,6 @@ void ctlr_add_fg(H3270 *hSession, int baddr, unsigned char color) {
 	}
 }
 
-/*
- * Change the background color for a character in the 3270 buffer.
- */
 void ctlr_add_bg(H3270 *hSession, int baddr, unsigned char color) {
 	if (!hSession->m3279)
 		return;
@@ -2109,14 +2103,11 @@ void ctlr_add_bg(H3270 *hSession, int baddr, unsigned char color) {
 	}
 }
 
-/*
- * Change the input control bit for a character in the 3270 buffer.
- */
+/// @brief Change the input control bit for a character in the 3270 buffer.
 static void ctlr_add_ic(H3270 *hSession, int baddr, unsigned char ic) {
 	hSession->ea_buf[baddr].ic = ic;
 }
 
-///
 /// @brief Wrapping bersion of ctlr_bcopy.
 void ctlr_wrapping_memmove(H3270 *hSession, int baddr_to, int baddr_from, int count) {
 	/*
@@ -2148,14 +2139,6 @@ void ctlr_wrapping_memmove(H3270 *hSession, int baddr_to, int baddr_from, int co
 	}
 }
 
-///
-/// @brief Copy a block of characters in the 3270 buffer.
-///
-/// Copy a block of characters in the 3270 buffer, optionally including all of
-/// the extended attributes.  (The character set, which is actually kept in the
-/// extended attributes, is considered part of the characters here.)
-///
-/// @param hSession	Session handle
 void ctlr_bcopy(H3270 *hSession, int baddr_from, int baddr_to, int count, int GNUC_UNUSED(move_ea)) {
 	// Move the characters.
 	debug("Moving %d characters from %d to %d",count,baddr_from,baddr_to);
@@ -2222,11 +2205,6 @@ void ctlr_altbuffer(H3270 *session, int alt) {
 
 		ALL_CHANGED(session);
 
-		/*
-		 * There may be blinkers on the alternate screen; schedule one
-		 * iteration just in case.
-		 */
-//		blink_start();
 	}
 }
 

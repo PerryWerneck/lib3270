@@ -194,6 +194,7 @@ LIB3270_INTERNAL void kybd_connect(H3270 *session, int connected, void *dunno);
 LIB3270_INTERNAL void kybd_in3270(H3270 *session, int in3270, void *dunno);
 
 /// @brief Execute an action from the typeahead queue.
+/// @return 1 if an action was executed.
 LIB3270_INTERNAL int run_ta(H3270 *hSession);
 
 LIB3270_INTERNAL struct ta * new_ta(H3270 *hSession, enum _ta_type type);

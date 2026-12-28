@@ -44,17 +44,37 @@ enum pds {
 };
 
 LIB3270_INTERNAL void ctlr_aclear(H3270 *session, int baddr, int count, int clear_ea);
+
+/// @brief Change a character in the 3270 buffer, removes any field attribute defined at that location.
 LIB3270_INTERNAL void ctlr_add(H3270 *hSession, int baddr, unsigned char c, unsigned char cs);
+
+/// @brief Change the background color for a character in the 3270 buffer.
 LIB3270_INTERNAL void ctlr_add_bg(H3270 *hSession, int baddr, unsigned char color);
+
+/// @brief Change the character set for a field in the 3270 buffer.
 LIB3270_INTERNAL void ctlr_add_cs(H3270 *hSession, int baddr, unsigned char cs);
+
 LIB3270_INTERNAL void ctlr_add_fa(H3270 *hSession, int baddr, unsigned char fa, unsigned char cs);
+
+/// @brief Change the foreground color for a character in the 3270 buffer.
 LIB3270_INTERNAL void ctlr_add_fg(H3270 *hSession, int baddr, unsigned char color);
+
+/// @brief Change the graphic rendition of a character in the 3270 buffer.
 LIB3270_INTERNAL void ctlr_add_gr(H3270 *hSession, int baddr, unsigned char gr);
+
 LIB3270_INTERNAL void ctlr_altbuffer(H3270 *session, int alt);
 
 /// @brief Tell me if there is any data on the screen.
 LIB3270_INTERNAL int  ctlr_any_data(H3270 *session);
 
+///
+/// @brief Copy a block of characters in the 3270 buffer.
+///
+/// Copy a block of characters in the 3270 buffer, optionally including all of
+/// the extended attributes.  (The character set, which is actually kept in the
+/// extended attributes, is considered part of the characters here.)
+///
+/// @param hSession	Session handle
 LIB3270_INTERNAL void ctlr_bcopy(H3270 *hSession, int baddr_from, int baddr_to, int count, int move_ea);
 
 /// @brief Clear the text (non-status) portion of the display.  Also resets the cursor and buffer addresses and extended attributes.
@@ -66,7 +86,10 @@ LIB3270_INTERNAL void ctlr_read_buffer(H3270 *session, unsigned char aid_byte);
 LIB3270_INTERNAL void ctlr_read_modified(H3270 *hSession, unsigned char aid_byte, Boolean all);
 LIB3270_INTERNAL void ctlr_model_changed(H3270 *session);
 LIB3270_INTERNAL void ctlr_scroll(H3270 *hSession);
+
+/// @brief Wrapping bersion of ctlr_bcopy.
 LIB3270_INTERNAL void ctlr_wrapping_memmove(H3270 *session, int baddr_to, int baddr_from, int count);
+
 LIB3270_INTERNAL enum pds ctlr_write(H3270 *hSession, unsigned char buf[], int buflen, Boolean erase);
 LIB3270_INTERNAL void ctlr_write_sscp_lu(H3270 *session, unsigned char buf[], int buflen);
 LIB3270_INTERNAL void mdt_clear(H3270 *hSession, int baddr);

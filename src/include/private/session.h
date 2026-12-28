@@ -579,4 +579,14 @@ __attribute__((always_inline)) inline void session_resume(H3270 *hSession) {
 	hSession->mainloop.post(hSession,callback,parm,parmlen);
  }
  
- 
+ /// @brief Draw queued updates
+__attribute__((always_inline)) inline void render_pending(H3270 *hSession) {
+	if(hSession->pending.from_addr != -1){
+		hSession->cbk.screen_changed(
+			hSession,
+			hSession->pending.from_addr,
+			hSession->pending.to_addr
+		);
+		hSession->pending.from_addr = hSession->pending.to_addr = -1;
+	}
+}

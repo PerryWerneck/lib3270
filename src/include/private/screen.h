@@ -103,3 +103,4 @@ LIB3270_INTERNAL void set_viewsize(H3270 *session, unsigned int rows, unsigned i
 /// @param from First modified address.
 /// @param to Last modified address.
 LIB3270_INTERNAL void screen_changed(H3270 *hSession, int from, int to);
+

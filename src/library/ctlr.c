@@ -1940,9 +1940,6 @@ void ps_process(H3270 *hSession) {
 
 	while(run_ta(hSession));
 
-	// TODO: Check if it's really necessary.
-	// hSession->cbk.screen_display(hSession);
-
 	// Process file transfers.
 	if (lib3270_get_ft_state(hSession) != LIB3270_FT_STATE_NONE &&			// transfer in progress */
 	        hSession->formatted &&          								// screen is formatted

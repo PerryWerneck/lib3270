@@ -605,7 +605,6 @@ void status_reset(H3270 *hSession) {
 		);
 		hSession->pending.from_addr = hSession->pending.to_addr = -1;
 	}
-//	hSession->cbk.screen_display(hSession);
 
 }
 

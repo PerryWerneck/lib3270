@@ -1590,8 +1590,6 @@ LIB3270_EXPORT const char * lib3270_keyboard_emulate_input(H3270 *hSession, cons
 	int nc = 0;
 	enum iaction ia = pasting ? IA_PASTE : IA_STRING;
 	int orig_addr = hSession->cursor_addr;
-	int bstart = hSession->cursor_addr;
-	int bend = hSession->cursor_addr;
 	int orig_col = BA_TO_COL(hSession->cursor_addr);
 	Boolean skipped = False;
 
@@ -1610,11 +1608,8 @@ LIB3270_EXPORT const char * lib3270_keyboard_emulate_input(H3270 *hSession, cons
 		if (hSession->kybdlock) {
 			trace_event(hSession,"  keyboard locked, string dropped\n");
 			errno = EPERM;
+			render_pending(hSession);
 			return NULL;
-		}
-
-		if(hSession->cursor_addr > bend) {
-			bend = hSession->cursor_addr;
 		}
 
 		if (pasting && IN_3270) {
@@ -1622,18 +1617,14 @@ LIB3270_EXPORT const char * lib3270_keyboard_emulate_input(H3270 *hSession, cons
 			// Check for cursor wrap to top of screen.
 			if (hSession->cursor_addr < orig_addr) {
 				errno = EOVERFLOW;
-				lib3270_screen_display(hSession); // FIX-ME: Draw only the changed region.
+				render_pending(hSession);
 				return input;
 			}
 
 			// Jump cursor over left margin.
 			if (lib3270_get_toggle(hSession,LIB3270_TOGGLE_MARGINED_PASTE) && BA_TO_COL(hSession->cursor_addr) < orig_col) {
 				if (!remargin(hSession,orig_col)) {
-					screen_changed(
-						hSession,
-						bstart,
-						bend
-					);
+					render_pending(hSession);
 					return input;
 				}
 				skipped = True;
@@ -1674,11 +1665,7 @@ LIB3270_EXPORT const char * lib3270_keyboard_emulate_input(H3270 *hSession, cons
 					input++;
 					skipped = False;
 					if (IN_3270) {
-						screen_changed(
-							hSession,
-							orig_addr,
-							hSession->cursor_addr
-						);
+						render_pending(hSession);
 						return input;
 					}
 				}
@@ -1762,11 +1749,7 @@ LIB3270_EXPORT const char * lib3270_keyboard_emulate_input(H3270 *hSession, cons
 				skipped = False;
 				state = BASE;
 				if (IN_3270) {
-					screen_changed(
-						hSession,
-						orig_addr,
-						hSession->cursor_addr
-					);
+					render_pending(hSession);
 					return input;
 				}
 				break;
@@ -2015,11 +1998,7 @@ LIB3270_EXPORT const char * lib3270_keyboard_emulate_input(H3270 *hSession, cons
 		break;
 	}
 
-	screen_changed(
-		hSession,
-		bstart,
-		bend
-	);
+	render_pending(hSession);
 	return input;
 
 }

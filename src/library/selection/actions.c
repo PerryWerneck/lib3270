@@ -42,8 +42,8 @@ LIB3270_EXPORT int lib3270_unselect(H3270 *hSession) {
 		int end = 0;
 
 		for(baddr = 0; baddr < ((int) (hSession->view.rows * hSession->view.cols)); baddr++) {
-			if(hSession->text[baddr].attr & LIB3270_ATTR_SELECTED) {
-				hSession->text[baddr].attr &= ~LIB3270_ATTR_SELECTED;
+			if(hSession->ea_buf[baddr].selected) {
+				hSession->ea_buf[baddr].selected = 0;
 				if(start == -1) {
 					start = baddr;
 				}

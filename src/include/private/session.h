@@ -65,11 +65,6 @@
 	void (*finalize)(const H3270 *session, struct _lib3270_log_context *context);
  };
 
- struct lib3270_text {
-	const char *chr;		///< @brief ASCII character
-	unsigned short attr;	///< @brief Converted character attribute (color & etc)
- };
-
  /// @brief Extended attributes
  struct lib3270_ea {
 	unsigned char cc;		///< @brief EBCDIC or ASCII character code
@@ -80,6 +75,7 @@
 	unsigned char cs;		///< @brief character set (GE flag, or 0..2)
 	unsigned char ic;		///< @brief input control (DBCS)
 	unsigned char db;		///< @brief DBCS state
+	unsigned char selected;	///< @brief Selection state.
  };
 
  struct _h3270 {
@@ -274,7 +270,6 @@
 	void 					* buffer[2];			///< @brief Internal buffers
 	struct lib3270_ea  		* ea_buf;				///< @brief 3270 device buffer. ea_buf[-1] is the dummy default field attribute
 	struct lib3270_ea		* aea_buf;				///< @brief alternate 3270 extended attribute buffer
-	struct lib3270_text		* text;					///< @brief Converted 3270 chars
 
 	// host.c
 	char	 				  std_ds_host;

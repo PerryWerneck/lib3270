@@ -155,8 +155,6 @@ void ctlr_model_changed(H3270 *hSession) {
 
 	hSession->buffer[1] = tmp = lib3270_calloc(sizeof(struct lib3270_ea),sz+1,hSession->buffer[1]);
 	hSession->aea_buf = tmp + 1;
-
-	hSession->text 		= lib3270_calloc(sizeof(struct lib3270_text),sz,hSession->text);
 	hSession->zero_buf	= lib3270_calloc(sizeof(struct lib3270_ea),sz,hSession->zero_buf);
 
 	hSession->cursor_addr = 0;
@@ -1999,7 +1997,7 @@ void ctlr_clear(H3270 *session, Boolean can_snap) {
 	Boolean need_redraw = False;
 
 	for(size_t ix = 0; ix < length;ix++) {
-		if(session->ea_buf[ix].cc || session->ea_buf[ix].fa || session->ea_buf[ix].fg || session->ea_buf[ix].bg || session->ea_buf[ix].gr || session->ea_buf[ix].cs || session->ea_buf[ix].ic || session->ea_buf[ix].db) {
+		if(session->ea_buf[ix].cc || session->ea_buf[ix].fa || session->ea_buf[ix].fg || session->ea_buf[ix].bg || session->ea_buf[ix].gr || session->ea_buf[ix].cs || session->ea_buf[ix].selected || session->ea_buf[ix].ic || session->ea_buf[ix].db) {
 			need_redraw = True;
 			break;
 		}

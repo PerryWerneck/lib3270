@@ -93,5 +93,7 @@ LIB3270_INTERNAL int screen_enumerate_chars(H3270 *hSession, const lib3270_chars
 /// @return field address (can be -1)
 LIB3270_INTERNAL int field_addr(const H3270 *hSession, int baddr);
 
+/// Initialize the screen.
+/// @return 0 if ok, non zero if not
 LIB3270_INTERNAL int screen_init(H3270 *session);
 LIB3270_INTERNAL void set_viewsize(H3270 *session, unsigned int rows, unsigned int cols);

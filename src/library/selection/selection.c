@@ -86,8 +86,8 @@ static void update_selected_rectangle(H3270 *session) {
 	baddr = 0;
 	for(row=0; row < ((int) session->view.rows); row++) {
 		for(col = 0; col < ((int) session->view.cols); col++) {
-			if(!(row >= p[0].row && row <= p[1].row && col >= p[0].col && col <= p[1].col) && (session->text[baddr].attr & LIB3270_ATTR_SELECTED)) {
-				session->text[baddr].attr &= ~LIB3270_ATTR_SELECTED;
+			if(!(row >= p[0].row && row <= p[1].row && col >= p[0].col && col <= p[1].col) && session->ea_buf[baddr].selected) {
+				session->ea_buf[baddr].selected = 1;
 				if(update_start == -1) {
 					update_start = baddr;
 				}
@@ -101,8 +101,8 @@ static void update_selected_rectangle(H3270 *session) {
 	baddr = 0;
 	for(row=0; row < ((int) session->view.rows); row++) {
 		for(col = 0; col < ((int) session->view.cols); col++) {
-			if((row >= p[0].row && row <= p[1].row && col >= p[0].col && col <= p[1].col) && !(session->text[baddr].attr & LIB3270_ATTR_SELECTED)) {
-				session->text[baddr].attr |= LIB3270_ATTR_SELECTED;
+			if((row >= p[0].row && row <= p[1].row && col >= p[0].col && col <= p[1].col) && !session->ea_buf[baddr].selected) {
+				session->ea_buf[baddr].selected = 1;
 				if(update_start == -1) {
 					update_start = baddr;
 				}
@@ -130,8 +130,8 @@ static void update_selected_region(H3270 *session) {
 
 	// First remove unselected areas
 	for(baddr = 0; baddr < begin; baddr++) {
-		if(session->text[baddr].attr & LIB3270_ATTR_SELECTED) {
-			session->text[baddr].attr &= ~LIB3270_ATTR_SELECTED;
+		if(session->ea_buf[baddr].selected) {
+			session->ea_buf[baddr].selected = 1;
 			if(update_start == -1) {
 				update_start = baddr;
 			}
@@ -140,8 +140,8 @@ static void update_selected_region(H3270 *session) {
 	}
 
 	for(baddr = end+1; baddr < len; baddr++) {
-		if(session->text[baddr].attr & LIB3270_ATTR_SELECTED) {
-			session->text[baddr].attr &= ~LIB3270_ATTR_SELECTED;
+		if(session->ea_buf[baddr].selected) {
+			session->ea_buf[baddr].selected = 1;
 				if(update_start == -1) {
 					update_start = baddr;
 				}
@@ -151,8 +151,8 @@ static void update_selected_region(H3270 *session) {
 
 	// Then draw the selected ones
 	for(baddr = begin; baddr <= end; baddr++) {
-		if(!(session->text[baddr].attr & LIB3270_ATTR_SELECTED)) {
-			session->text[baddr].attr |= LIB3270_ATTR_SELECTED;
+		if(!session->ea_buf[baddr].selected) {
+			session->ea_buf[baddr].selected = 1;
 			if(update_start == -1) {
 				update_start = baddr;
 			}
@@ -215,7 +215,7 @@ LIB3270_EXPORT unsigned char lib3270_get_selection_flags(H3270 *hSession, int ba
 	int row,col;
 	unsigned char rc = 0;
 
-	if(!(lib3270_is_connected(hSession) && (hSession->text[baddr].attr & LIB3270_ATTR_SELECTED)))
+	if(!(lib3270_is_connected(hSession) && hSession->ea_buf[baddr].selected))
 		return rc;
 
 	row = baddr / hSession->view.cols;
@@ -225,22 +225,22 @@ LIB3270_EXPORT unsigned char lib3270_get_selection_flags(H3270 *hSession, int ba
 	if( (hSession->select.start % hSession->view.cols) == (hSession->select.end % hSession->view.cols) ) {
 		rc |= SELECTION_SINGLE_COL;
 	} else {
-		if( (col == 0) || !(hSession->text[baddr-1].attr & LIB3270_ATTR_SELECTED) )
+		if( (col == 0) || !hSession->ea_buf[baddr-1].selected )
 			rc |= SELECTION_LEFT;
 
 		/// FIXME: It should test if baddr is the last element before the +1.
 
-		if( (col == ((int) hSession->view.cols)) || !(hSession->text[baddr+1].attr & LIB3270_ATTR_SELECTED) )
+		if( (col == ((int) hSession->view.cols)) || !hSession->ea_buf[baddr+1].selected )
 			rc |= SELECTION_RIGHT;
 	}
 
 	if( (hSession->select.start / hSession->view.cols) == (hSession->select.end / hSession->view.cols) ) {
 		rc |= SELECTION_SINGLE_ROW;
 	} else {
-		if( (row == 0) || !(hSession->text[baddr-hSession->view.cols].attr & LIB3270_ATTR_SELECTED) )
+		if( (row == 0) || !hSession->ea_buf[baddr-hSession->view.cols].selected)
 			rc |= SELECTION_TOP;
 
-		if( (row == ((int) hSession->view.rows)) || !(hSession->text[baddr+hSession->view.cols].attr & LIB3270_ATTR_SELECTED) )
+		if( (row == ((int) hSession->view.rows)) || !hSession->ea_buf[baddr+hSession->view.cols].selected )
 			rc |= SELECTION_BOTTOM;
 	}
 
@@ -263,8 +263,12 @@ LIB3270_EXPORT char * lib3270_get_region(H3270 *h, int start_pos, int end_pos, u
 
 	for(baddr=start_pos; baddr<end_pos; baddr++) {
 
-		if(all || h->text[baddr].attr & LIB3270_ATTR_SELECTED)
-			text = append_string(text,h->text[baddr].chr);
+		if(all || h->ea_buf[baddr].selected) {
+			text = append_string(
+				text,
+				h->charset.ebc2asc(h->charset.context,h->ea_buf[baddr].cc)
+			);
+		}
 
 		if((baddr%h->view.cols) == 0 && text && text[0])
 			text = append_string(text,"\n");
@@ -475,7 +479,7 @@ LIB3270_EXPORT int lib3270_get_selection_rectangle(H3270 *hSession, unsigned int
 
 	for(r=0; r < hSession->view.rows; r++) {
 		for(c = 0; c < hSession->view.cols; c++) {
-			if(hSession->text[baddr].attr & LIB3270_ATTR_SELECTED) {
+			if(hSession->ea_buf[baddr].selected) {
 				count++;
 
 				if(c < minCol)
@@ -527,8 +531,7 @@ LIB3270_EXPORT int lib3270_erase_selected(H3270 *hSession) {
 			fa = hSession->ea_buf[baddr].fa;
 		}
 
-		if( (hSession->text[baddr].attr & LIB3270_ATTR_SELECTED) && !FA_IS_PROTECTED(fa)) {
-			hSession->text[baddr].chr = " ";
+		if( hSession->ea_buf[baddr].selected && !FA_IS_PROTECTED(fa)) {
 			hSession->ea_buf[baddr].cc = EBC_null;
 			hSession->ea_buf[baddr].cs = 0;
 			if(update_start == -1) {
@@ -542,5 +545,5 @@ LIB3270_EXPORT int lib3270_erase_selected(H3270 *hSession) {
 		hSession->cbk.selection_changed(hSession,update_start,update_end);
 	}
 
-	return -1;
+	return 0;
 }

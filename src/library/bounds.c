@@ -67,32 +67,36 @@ LIB3270_EXPORT int lib3270_get_field_bounds(H3270 *hSession, int baddr, int *sta
 }
 
 LIB3270_EXPORT int lib3270_get_word_bounds(H3270 *session, int baddr, int *start, int *end) {
-	int pos;
+	
+	// TODO: Refactor using ebcdic spaces
+	return errno = ENOTSUP;
+	
+	// int pos;
 
-	if(baddr < 0)
-		baddr = lib3270_cursor_get_address(session);
+	// if(baddr < 0)
+	// 	baddr = lib3270_cursor_get_address(session);
 
-	if(baddr > (int) lib3270_screen_get_length(session)) {
-		return errno = EINVAL;
-	}
+	// if(baddr > (int) lib3270_screen_get_length(session)) {
+	// 	return errno = EINVAL;
+	// }
 
-	if(!lib3270_is_connected(session))
-		return errno = ENOTCONN;
+	// if(!lib3270_is_connected(session))
+	// 	return errno = ENOTCONN;
 
-	if(start) {
-		for(pos = baddr; pos > 0 && !isspace(session->text[pos].chr); pos--);
+	// if(start) {
+	// 	for(pos = baddr; pos > 0 && !isspace(session->text[pos].chr); pos--);
 
-		*start = pos > 0 ? pos+1 : 0;
-	}
+	// 	*start = pos > 0 ? pos+1 : 0;
+	// }
 
-	if(end) {
-		int maxlen = session->view.rows * session->view.cols;
-		for(pos = baddr; pos < maxlen && !isspace(session->text[pos].chr); pos++);
+	// if(end) {
+	// 	int maxlen = session->view.rows * session->view.cols;
+	// 	for(pos = baddr; pos < maxlen && !isspace(session->text[pos].chr); pos++);
 
-		*end = pos < maxlen ? pos-1 : maxlen;
-	}
+	// 	*end = pos < maxlen ? pos-1 : maxlen;
+	// }
 
-	return 0;
+	// return 0;
 }
 
 

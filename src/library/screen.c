@@ -70,19 +70,14 @@ static unsigned short color_from_fa(H3270 *hSession, unsigned char fa);
 LIB3270_EXPORT int lib3270_is_selected(H3270 *hSession, unsigned int baddr) {
 	FAIL_IF_NOT_ONLINE(hSession);
 
-	if(!hSession->text || baddr > (hSession->view.rows * hSession->view.cols)) {
+	if(baddr > (hSession->view.rows * hSession->view.cols)) {
 		errno = EOVERFLOW;
 		return -1;
 	}
 
-	return (hSession->text[baddr].attr & LIB3270_ATTR_SELECTED) != 0;
+	return (hSession->ea_buf[baddr].selected) != 0;
 }
 
-///
-/// Initialize the screen.
-///
-/// @return 0 if ok, non zero if not
-///
 int screen_init(H3270 *session) {
 
 	debug("%s",__FUNCTION__);
@@ -348,8 +343,6 @@ static void add_to_buffer(H3270 *hSession, lib3270_screen_contents *out, int bad
 	// Add to buffer
 	memcpy((void *) (out->asc+out->length),(void *) value,len);
 	out->length += len;
-
-	hSession->text[baddr].chr  = value;
 
 }
 

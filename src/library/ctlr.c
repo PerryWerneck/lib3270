@@ -83,7 +83,7 @@ static const unsigned char code_table[64] = {
 
 #define IsBlank(c)	((c == EBC_null) || (c == EBC_space))
 // #define ALL_CHANGED(h)	if(lib3270_in_ansi(h)) (h)->cbk.screen_changed(h,0,(h)->view.rows*(h)->view.cols);
-// #define REGION_CHANGED(h, f, l) if(lib3270_in_ansi(h)) (h)->cbk.screen_changed(h,f,l)
+// #define screen_changed(h, f, l) if(lib3270_in_ansi(h)) (h)->cbk.screen_changed(h,f,l)
 // #define ONE_CHANGED(h,n)	if(lib3270_in_ansi(h)) (h)->cbk.screen_changed(h,n,n);
 
 #define DECODE_BADDR(c1, c2) \
@@ -102,7 +102,7 @@ static const unsigned char code_table[64] = {
     }
 
 static void ONE_CHANGED(H3270 *hSession,int baddr) {
-	debug("%s(%d)",__FUNCTION__,baddr);
+	debug("-------------------- %s(%d)",__FUNCTION__,baddr);
 	if(lib3270_in_ansi(hSession)) {
 		hSession->cbk.screen_changed(hSession,baddr,baddr);
 	} else if(hSession->pending.from_addr < 0) {
@@ -114,25 +114,9 @@ static void ONE_CHANGED(H3270 *hSession,int baddr) {
 	}
 }
 
-static void ALL_CHANGED(H3270 *hSession) {
-	debug("%s",__FUNCTION__);
-	hSession->pending.from_addr = hSession->pending.to_addr = -1;
-	hSession->cbk.screen_display(hSession);
-}
-
-static void REGION_CHANGED(H3270 *hSession, int baddr_from, int baddr_to) {
-	debug("%s(%d,%d)",__FUNCTION__,baddr_from,baddr_to);
-
-	if(hSession->pending.from_addr != -1 && hSession->pending.from_addr < baddr_from) {
-		baddr_from = hSession->pending.from_addr;
-	}
-
-	if(hSession->pending.to_addr != -1 && hSession->pending.to_addr > baddr_to) {
-		baddr_to = hSession->pending.to_addr;
-	}
-
-	hSession->pending.from_addr = hSession->pending.to_addr = -1;
-	hSession->cbk.screen_changed(hSession, baddr_from, baddr_to);
+static void screen_erase(H3270 *hSession) {
+	hSession->pending.from_addr = hSession->pending.to_addr = -1;	// Discard changes
+	hSession->cbk.screen_erase(hSession);	// and erase screen
 }
 
 /// @brief Initialize the emulated 3270 hardware.
@@ -330,7 +314,7 @@ void ctlr_erase(H3270 *session, int alt) {
 	}
 
 	session->screen_alt = alt;
-	session->cbk.screen_erase(session);
+	screen_erase(session);
 
 }
 
@@ -800,7 +784,7 @@ void ctlr_erase_all_unprotected(H3270 *hSession) {
 	}
 	hSession->aid = AID_NO;
 	do_reset(hSession,False);
-	ALL_CHANGED(hSession);
+	lib3270_screen_display(hSession);
 }
 
 enum pds ctlr_write(H3270 *hSession, unsigned char buf[], int buflen, Boolean erase) {
@@ -886,7 +870,7 @@ enum pds ctlr_write(H3270 *hSession, unsigned char buf[], int buflen, Boolean er
 		paren = ",";
 		baddr = 0;
 		if (hSession->modified_sel)
-			ALL_CHANGED(hSession);
+			lib3270_screen_display(hSession);
 		do {
 			if (hSession->ea_buf[baddr].fa) {
 				mdt_clear(hSession,baddr);
@@ -2025,7 +2009,7 @@ void ctlr_clear(H3270 *session, Boolean can_snap) {
 	}
 
 	if(need_redraw) {
-		session->cbk.screen_erase(session);
+		screen_erase(session);
 	}
 
 	cursor_move(session,0);
@@ -2047,7 +2031,7 @@ static void ctlr_blanks(H3270 *session) {
 	session->buffer_addr = 0;
 	lib3270_unselect(session);
 	set_formatted(session,0);
-	ALL_CHANGED(session);
+	lib3270_screen_display(session);
 }
 
 void ctlr_add(H3270 *hSession, int baddr, unsigned char c, unsigned char cs) {
@@ -2160,7 +2144,7 @@ void ctlr_bcopy(H3270 *hSession, int baddr_from, int baddr_to, int count, int GN
 	debug("Moving %d characters from %d to %d",count,baddr_from,baddr_to);
 	if (memcmp((char *) &hSession->ea_buf[baddr_from],(char *) &hSession->ea_buf[baddr_to],count * sizeof(struct lib3270_ea))) {
 		(void) memmove(&hSession->ea_buf[baddr_to], &hSession->ea_buf[baddr_from],count * sizeof(struct lib3270_ea));
-		REGION_CHANGED(hSession,baddr_to, baddr_to + count);
+		screen_changed(hSession,baddr_to, baddr_to + count);
 	}
 	// XXX: What about move_ea?
 }
@@ -2171,7 +2155,7 @@ void ctlr_aclear(H3270 *hSession, int baddr, int count, int GNUC_UNUSED(clear_ea
 	           count * sizeof(struct lib3270_ea))) {
 		(void) memset((char *) &hSession->ea_buf[baddr], 0,
 		              count * sizeof(struct lib3270_ea));
-		REGION_CHANGED(hSession,baddr, baddr + count);
+		screen_changed(hSession,baddr, baddr + count);
 	}
 	/* XXX: What about clear_ea? */
 }
@@ -2190,7 +2174,7 @@ void ctlr_scroll(H3270 *hSession) {
 	/* Clear the last line. */
 	(void) memset((char *) &hSession->ea_buf[qty], 0, hSession->view.cols * sizeof(struct lib3270_ea));
 
-	ALL_CHANGED(hSession);
+	lib3270_screen_display(hSession);
 
 }
 #endif /*]*/
@@ -2207,7 +2191,7 @@ void ctlr_altbuffer(H3270 *session, int alt) {
 		session->is_altbuffer = alt;
 		lib3270_unselect(session);
 
-		ALL_CHANGED(session);
+		lib3270_screen_display(session);
 
 	}
 }
@@ -2219,7 +2203,7 @@ void mdt_set(H3270 *hSession, int baddr) {
 	if (faddr >= 0 && !(hSession->ea_buf[faddr].fa & FA_MODIFY)) {
 		hSession->ea_buf[faddr].fa |= FA_MODIFY;
 		if (hSession->modified_sel)
-			ALL_CHANGED(hSession);
+			lib3270_screen_display(hSession);
 	}
 }
 
@@ -2229,7 +2213,7 @@ void mdt_clear(H3270 *hSession, int baddr) {
 	if (faddr >= 0 && (hSession->ea_buf[faddr].fa & FA_MODIFY)) {
 		hSession->ea_buf[faddr].fa &= ~FA_MODIFY;
 		if (hSession->modified_sel)
-			ALL_CHANGED(hSession);
+			lib3270_screen_display(hSession);
 	}
 }
 

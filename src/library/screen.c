@@ -724,7 +724,23 @@ static void status_connect(H3270 *hSession, int connected, void *) {
 
 // }
 
+LIB3270_INTERNAL void screen_changed(H3270 *hSession, int baddr_from, int baddr_to) {
+
+	if(hSession->pending.from_addr != -1 && hSession->pending.from_addr < baddr_from) {
+		baddr_from = hSession->pending.from_addr;
+	}
+
+	if(hSession->pending.to_addr != -1 && hSession->pending.to_addr > baddr_to) {
+		baddr_to = hSession->pending.to_addr;
+	}
+
+	hSession->pending.from_addr = hSession->pending.to_addr = -1;
+	hSession->cbk.screen_changed(hSession, baddr_from, baddr_to);
+}
+
 LIB3270_EXPORT int lib3270_screen_display(H3270 *hSession) {
+	debug("-------------------- %s",__FUNCTION__);
+	hSession->pending.from_addr = hSession->pending.to_addr = -1;
 	hSession->cbk.screen_display(hSession);
 	return 0;
 }
@@ -843,7 +859,7 @@ LIB3270_EXPORT int lib3270_screen_display_pattern(H3270 *hSession) {
 		hSession->ea_buf[f].gr = gr[grpos];
 	}
 
-	hSession->cbk.screen_display(hSession);
+	lib3270_screen_display(hSession);
 
 	return 0;
 }

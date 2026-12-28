@@ -67,7 +67,7 @@ static void toggle_altscreen(H3270 *session, const struct lib3270_toggle *t, LIB
 
 static void toggle_redraw(H3270 *hSession, const struct lib3270_toggle GNUC_UNUSED(*t), LIB3270_TOGGLE_TYPE type) {
 	if(type != LIB3270_TOGGLE_TYPE_INITIAL) {
-		hSession->cbk.screen_display(hSession);
+		lib3270_screen_display(hSession);
 	}
 }
 

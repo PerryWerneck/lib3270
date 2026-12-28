@@ -187,7 +187,7 @@ LIB3270_EXPORT int lib3270_screen_display_charset(H3270 *hSession)
 
 	}
 
-	hSession->cbk.screen_display(hSession);
+	lib3270_screen_display(hSession);
 
 	return 0;
 }

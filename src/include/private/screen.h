@@ -97,3 +97,9 @@ LIB3270_INTERNAL int field_addr(const H3270 *hSession, int baddr);
 /// @return 0 if ok, non zero if not
 LIB3270_INTERNAL int screen_init(H3270 *session);
 LIB3270_INTERNAL void set_viewsize(H3270 *session, unsigned int rows, unsigned int cols);
+
+/// @brief Notify UI about changed region.
+/// @param hSession The TN3270 Session.
+/// @param from First modified address.
+/// @param to Last modified address.
+LIB3270_INTERNAL void screen_changed(H3270 *hSession, int from, int to);

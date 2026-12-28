@@ -524,6 +524,6 @@ LIB3270_EXPORT int lib3270_deleteword(H3270 *hSession) {
 		else
 			do_erase(hSession);
 	}
-	hSession->cbk.screen_display(hSession);
+	lib3270_screen_display(hSession);
 	return 0;
 }

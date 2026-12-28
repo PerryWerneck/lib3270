@@ -1157,7 +1157,7 @@ LIB3270_EXPORT int lib3270_dup(H3270 *hSession) {
 		return 0;
 #endif
 	if (key_Character(hSession, EBC_dup, False, False, NULL)) {
-		hSession->cbk.screen_display(hSession);
+		lib3270_screen_display(hSession);
 		cursor_move(hSession,lib3270_get_next_unprotected(hSession,hSession->cursor_addr));
 	}
 
@@ -1304,7 +1304,7 @@ LIB3270_EXPORT int lib3270_eraseeol(H3270 *hSession) {
 	(void) ctlr_dbcs_postprocess(hSession);
 #endif // X3270_DBCS
 
-	hSession->cbk.screen_display(hSession);
+	lib3270_screen_display(hSession);
 	return 0;
 }
 
@@ -1360,7 +1360,7 @@ LIB3270_EXPORT int lib3270_eraseeof(H3270 *hSession) {
 	(void) ctlr_dbcs_postprocess(hSession);
 #endif // X3270_DBCS
 
-	hSession->cbk.screen_display(hSession);
+	lib3270_screen_display(hSession);
 	return 0;
 }
 
@@ -1414,7 +1414,7 @@ LIB3270_EXPORT int lib3270_eraseinput(H3270 *hSession) {
 		ctlr_clear(hSession,True);
 		cursor_move(hSession,0);
 	}
-	hSession->cbk.screen_display(hSession);
+	lib3270_screen_display(hSession);
 	return 0;
 }
 
@@ -1458,7 +1458,7 @@ LIB3270_EXPORT int lib3270_deletefield(H3270 *hSession) {
 		ctlr_add(hSession,baddr, EBC_null, 0);
 		INC_BA(baddr);
 	}
-	hSession->cbk.screen_display(hSession);
+	lib3270_screen_display(hSession);
 	return 0;
 }
 
@@ -1622,7 +1622,7 @@ LIB3270_EXPORT const char * lib3270_keyboard_emulate_input(H3270 *hSession, cons
 			// Check for cursor wrap to top of screen.
 			if (hSession->cursor_addr < orig_addr) {
 				errno = EOVERFLOW;
-				screen_display(hSession); // FIX-ME: Draw only the changed region.
+				lib3270_screen_display(hSession); // FIX-ME: Draw only the changed region.
 				return input;
 			}
 

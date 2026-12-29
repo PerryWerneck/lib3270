@@ -5,9 +5,7 @@ lib3270 is the TN3270 library behind [pw3270](https://github.com/PerryWerneck/pw
 A session can use an ordinary TN3270 connection or a secure one, and it can speak TN3270E. The library keeps the screen, the cursor, the fields, and the status line. Commands and settings have names, so a menu, a keyboard shortcut, or a script can call the same action a person would.
 
 [![License: LGPL v3](https://img.shields.io/badge/License-LGPL%20v3-blue.svg)](https://www.gnu.org/licenses/lgpl-3.0)
-![CodeQL](https://github.com/PerryWerneck/lib3270/workflows/CodeQL/badge.svg)
 [![build result](https://build.opensuse.org/projects/home:PerryWerneck:pw3270/packages/lib3270/badge.svg?type=percent)](https://build.opensuse.org/package/show/home:PerryWerneck:pw3270/lib3270)
-[![Publish](https://github.com/PerryWerneck/lib3270/actions/workflows/publish.yml/badge.svg)](https://github.com/PerryWerneck/lib3270/actions/workflows/publish.yml)
 ![Downloads](https://img.shields.io/github/downloads/PerryWerneck/lib3270/total.svg)
 
 ## Guides

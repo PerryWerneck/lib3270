@@ -4,4 +4,5 @@ option('product_title', type: 'string', value: 'IBM 3270 Terminal emulator', des
 option('library_name', type: 'string', value: '3270', description: 'The library name')
 option('gtk_doc', type: 'feature', value: 'auto', description: 'Build API documentation with gtk-doc')
 option('doxygen', type: 'feature', value: 'auto', description: 'Build API documentation with Doxygen')
+option('introspection', type: 'feature', value: 'auto', description: 'Build the Tn3270Session GObject introspection typelib')
 

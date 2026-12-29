@@ -662,6 +662,42 @@ install_headers(
 )
 
 #
+# GObject introspection
+#
+introspection = get_option('introspection')
+if introspection.enabled() and not gobject.found()
+  error('introspection requires gobject-2.0')
+endif
+if introspection.enabled() and get_option('default_library') == 'static'
+  error('introspection requires a shared library')
+endif
+
+if introspection.allowed() and gobject.found() and get_option('default_library') != 'static'
+  girepository = dependency('gobject-introspection-1.0', required: introspection)
+  if girepository.found()
+    tn3270_gir_lib = lib3270_glib
+    if get_option('default_library') == 'both'
+      tn3270_gir_lib = lib3270_glib.get_shared_lib()
+    endif
+
+    gnome = import('gnome')
+    tn3270_gir = gnome.generate_gir(
+      tn3270_gir_lib,
+      sources: gobject_src + [ 'src/include/lib3270/glib.h' ],
+      nsversion: libversion,
+      namespace: 'Tn3270',
+      symbol_prefix: 'tn3270',
+      identifier_prefix: 'Tn3270',
+      includes: [ 'GObject-2.0' ],
+      header: 'lib3270/glib.h',
+      dependencies: [ gobject ],
+      include_directories: includes_dir,
+      install: true,
+    )
+  endif
+endif
+
+#
 # gtk-doc
 #
 gtk_doc = get_option('gtk_doc')

@@ -97,31 +97,47 @@ enum Tn3270SessionProperties {
  * session activity. Chain up to the parent implementation for every method
  * that publishes a #GObject property.
  */
+
+/* Private class data. These are named records so introspection can
+ * record vfunc offsets. The index member is uinteger because a field
+ * named uint is dropped by the scanner.
+ */
+typedef struct _Tn3270SessionPolkit Tn3270SessionPolkit;
+struct _Tn3270SessionPolkit {
+	void *authority;
+	void *subject;
+};
+
+typedef struct _Tn3270SessionPropertyIndex Tn3270SessionPropertyIndex;
+struct _Tn3270SessionPropertyIndex {
+	size_t boolean;
+	size_t integer;
+	size_t uinteger;
+	size_t str;
+};
+
+typedef struct _Tn3270SessionClassProperties Tn3270SessionClassProperties;
+struct _Tn3270SessionClassProperties {
+	size_t count;
+	/* Literals, not the enum counts: g-ir-scanner only records a fixed
+	 * array length for a numeric bound, and the vfunc offsets depend on it.
+	 */
+	GParamSpec *toggle[27];
+	GParamSpec *specs[10];
+	GParamSpec *timer;
+	Tn3270SessionPropertyIndex type;
+};
+
+G_STATIC_ASSERT(27 == LIB3270_TOGGLE_COUNT);
+G_STATIC_ASSERT(10 == TN3270_SESSION_PROPERTY_COUNT);
+
 struct _Tn3270SessionClass {
 
 	GObjectClass parent_class;
 
 	/*< private >*/
-	struct {
-		void *authority;
-		void *subject;
-	} polkit;
-
-	struct {
-
-		size_t count;
-		GParamSpec * toggle[LIB3270_TOGGLE_COUNT];
-		GParamSpec * specs[TN3270_SESSION_PROPERTY_COUNT];
-		GParamSpec * timer;
-
-		struct {
-			size_t boolean;
-			size_t integer;
-			size_t uint;
-			size_t str;
-		} type;
-
-	} properties;
+	Tn3270SessionPolkit polkit;
+	Tn3270SessionClassProperties properties;
 
 	/*< public >*/
 	void (*toggle_changed)(Tn3270Session *session, LIB3270_TOGGLE_ID id, unsigned char value, LIB3270_TOGGLE_TYPE reason, const char *name);
@@ -145,8 +161,6 @@ struct _Tn3270SessionClass {
 
 };
 
-GType tn3270_session_get_type(void);
-
 /**
  * tn3270_session_new:
  *
@@ -164,7 +178,7 @@ Tn3270Session * tn3270_session_new(void);
  *
  * Gets the lib3270 handle owned by @session.
  *
- * Returns: (transfer none) (nullable): the session handle, or %NULL if
+ * Returns: (transfer none) (nullable) (type gpointer): the session handle, or %NULL if
  * @session is not a #Tn3270Session
  */
 H3270 * tn3270_session_get_h3270(GObject *session);

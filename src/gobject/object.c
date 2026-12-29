@@ -226,7 +226,7 @@
 
 	// Setup unsigned int properties
 	{
-		klass->properties.type.uint = klass->properties.count;
+		klass->properties.type.uinteger = klass->properties.count;
 
 		const LIB3270_UINT_PROPERTY * props = lib3270_get_unsigned_properties_list();
 
@@ -373,10 +373,10 @@
 		return;
 	}
 
-	if(prop_id > klass->properties.type.uint)
+	if(prop_id > klass->properties.type.uinteger)
 	{
 		debug("Unsigned int property %s set to %u",pspec->name,g_value_get_uint(value));
-		prop_id -= klass->properties.type.uint;
+		prop_id -= klass->properties.type.uinteger;
 		(lib3270_get_unsigned_properties_list()+prop_id)->set(self->handler,g_value_get_uint(value));
 		return;
 	}
@@ -432,9 +432,9 @@
 		return;
 	}
 
-	if(prop_id > klass->properties.type.uint)
+	if(prop_id > klass->properties.type.uinteger)
 	{
-		prop_id -= klass->properties.type.uint;
+		prop_id -= klass->properties.type.uinteger;
 		g_value_set_uint(value,(lib3270_get_unsigned_properties_list()+prop_id)->get(self->handler));
 		debug("Unsigned int property %s get %u",pspec->name,g_value_get_uint(value));
 		return;

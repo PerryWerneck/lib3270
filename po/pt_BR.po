@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pw3270 5.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 11:28-0300\n"
+"POT-Creation-Date: 2026-12-28 22:48-0300\n"
 "PO-Revision-Date: 2023-04-21 08:40-0300\n"
 "Last-Translator: Perry Werneck <perry.werneck@gmail.com>\n"
 "Language-Team: Brazilian Portuguese <perry.werneck@gmail.com>\n"
@@ -1136,27 +1136,27 @@ msgstr "PA %d desconhecida"
 msgid "Unknown PF key %d"
 msgstr "PF %d desconhecida"
 
-#: src/library/keyboard/kybd.c:1797
+#: src/library/keyboard/kybd.c:1780
 #, c-format
 msgid "%s: Vertical tab not supported"
 msgstr "%s: Tabulação vertical não é suportada"
 
-#: src/library/keyboard/kybd.c:1854
+#: src/library/keyboard/kybd.c:1837
 #, c-format
 msgid "%s: Unknown character after \\p"
 msgstr "%s: Caractere desconhecido depois de \\p"
 
-#: src/library/keyboard/kybd.c:1871
+#: src/library/keyboard/kybd.c:1854
 #, c-format
 msgid "%s: Unknown character after \\pf"
 msgstr "%s: Caractere desconhecido depois de \\pf"
 
-#: src/library/keyboard/kybd.c:1898
+#: src/library/keyboard/kybd.c:1881
 #, c-format
 msgid "%s: Unknown character after \\pa"
 msgstr "%s: Caractere desconhecido depois de \\pa"
 
-#: src/library/keyboard/kybd.c:1927
+#: src/library/keyboard/kybd.c:1910
 #, c-format
 msgid "%s: Missing hex digits after \\x"
 msgstr "%s: Faltando dígitos hexadecimais após \\x"
@@ -2784,6 +2784,53 @@ msgstr ""
 msgid "The active network handler doesnt implements an except() call"
 msgstr ""
 
+#: src/library/ctlr.c:179 src/library/ctlr.c:189 src/library/ctlr.c:200
+#: src/library/ctlr.c:211
+msgid "Invalid oversize"
+msgstr "Valor inválido para 'oversize'"
+
+#: src/library/ctlr.c:180
+msgid "The oversize values are invalid."
+msgstr "Os valores para 'oversize' não são válidos."
+
+#: src/library/ctlr.c:181
+#, c-format
+msgid "%dx%d is negative or zero"
+msgstr "%dx%d é negativa ou zero"
+
+#: src/library/ctlr.c:190
+msgid "The oversize values are too big."
+msgstr "Os valores do 'oversize' são muito grandes."
+
+#: src/library/ctlr.c:191
+#, c-format
+msgid "%dx%d screen size is bigger than the maximum size"
+msgstr "Tela %dx%d é maior que o tamanho máximo"
+
+#: src/library/ctlr.c:201
+msgid "The oversize width is too small."
+msgstr "A largura do 'oversize' é muito pequena."
+
+#: src/library/ctlr.c:202
+#, c-format
+msgid "The width %d is less than model %d columns (%d)"
+msgstr "A largura %d é menor que a do modelo %d (%d)"
+
+#: src/library/ctlr.c:212
+msgid "The oversize height is too small."
+msgstr "A altura definida para 'oversize' é muito pequena."
+
+#: src/library/ctlr.c:213
+#, c-format
+msgid "The height %d is less than model %d rows (%d)"
+msgstr "A altura %d é menor que o número de linhas do modelo %d (%d)"
+
+#. unknown 3270 command
+#: src/library/ctlr.c:398
+#, c-format
+msgid "Unknown 3270 Data Stream command: 0x%X"
+msgstr "Unknown 3270 Data Stream command: 0x%X"
+
 #: src/library/script.c:64
 #, fuzzy
 msgid "Error initializing script"
@@ -2855,37 +2902,6 @@ msgstr "Ação falhou"
 #, fuzzy
 msgid "Unable to search on screen contents"
 msgstr "Não é possível conectar em servidores seguros"
-
-#: src/library/session.c:186
-msgid "Can't print"
-msgstr "Não é possível imprimir"
-
-#: src/library/session.c:186
-msgid "Unable to print"
-msgstr "Incapaz de imprimir"
-
-#: src/library/session.c:194
-#, fuzzy, c-format
-msgid "Cant save '%s'"
-msgstr "Não foi possível salvar arquivo %s"
-
-#: src/library/session.c:198 src/library/session.c:216
-#, fuzzy
-msgid "Unsupported call"
-msgstr "Unsupported RPQ term"
-
-#: src/library/session.c:200
-msgid "The save operation is not supported by this session."
-msgstr ""
-
-#: src/library/session.c:212
-#, fuzzy, c-format
-msgid "Cant load '%s'"
-msgstr "Não foi possível carregar %s"
-
-#: src/library/session.c:218
-msgid "The load operation is not supported by this session."
-msgstr ""
 
 #: src/library/tls/openssl/connected.c:121
 #: src/library/tls/openssl/connected.c:202
@@ -3492,53 +3508,6 @@ msgstr "O erro do sistema foi \"%s\" (rc=%d)"
 msgid "SSL verification failed"
 msgstr "Negociação SSL falhou"
 
-#: src/library/ctlr.c:161 src/library/ctlr.c:171 src/library/ctlr.c:182
-#: src/library/ctlr.c:193
-msgid "Invalid oversize"
-msgstr "Valor inválido para 'oversize'"
-
-#: src/library/ctlr.c:162
-msgid "The oversize values are invalid."
-msgstr "Os valores para 'oversize' não são válidos."
-
-#: src/library/ctlr.c:163
-#, c-format
-msgid "%dx%d is negative or zero"
-msgstr "%dx%d é negativa ou zero"
-
-#: src/library/ctlr.c:172
-msgid "The oversize values are too big."
-msgstr "Os valores do 'oversize' são muito grandes."
-
-#: src/library/ctlr.c:173
-#, c-format
-msgid "%dx%d screen size is bigger than the maximum size"
-msgstr "Tela %dx%d é maior que o tamanho máximo"
-
-#: src/library/ctlr.c:183
-msgid "The oversize width is too small."
-msgstr "A largura do 'oversize' é muito pequena."
-
-#: src/library/ctlr.c:184
-#, c-format
-msgid "The width %d is less than model %d columns (%d)"
-msgstr "A largura %d é menor que a do modelo %d (%d)"
-
-#: src/library/ctlr.c:194
-msgid "The oversize height is too small."
-msgstr "A altura definida para 'oversize' é muito pequena."
-
-#: src/library/ctlr.c:195
-#, c-format
-msgid "The height %d is less than model %d rows (%d)"
-msgstr "A altura %d é menor que o número de linhas do modelo %d (%d)"
-
-#. unknown 3270 command
-#: src/library/ctlr.c:380
-#, c-format
-msgid "Unknown 3270 Data Stream command: 0x%X"
-msgstr "Unknown 3270 Data Stream command: 0x%X"
-
 #: src/library/telnet.c:692
 msgid "Warning"
 msgstr "Alerta"
@@ -3663,21 +3632,52 @@ msgstr "Saindo"
 msgid "Charset"
 msgstr "Tabela de caracteres"
 
+#: src/library/session.c:185
+msgid "Can't print"
+msgstr "Não é possível imprimir"
+
+#: src/library/session.c:185
+msgid "Unable to print"
+msgstr "Incapaz de imprimir"
+
+#: src/library/session.c:193
+#, fuzzy, c-format
+msgid "Cant save '%s'"
+msgstr "Não foi possível salvar arquivo %s"
+
+#: src/library/session.c:197 src/library/session.c:215
+#, fuzzy
+msgid "Unsupported call"
+msgstr "Unsupported RPQ term"
+
+#: src/library/session.c:199
+msgid "The save operation is not supported by this session."
+msgstr ""
+
+#: src/library/session.c:211
+#, fuzzy, c-format
+msgid "Cant load '%s'"
+msgstr "Não foi possível carregar %s"
+
+#: src/library/session.c:217
+msgid "The load operation is not supported by this session."
+msgstr ""
+
 #: src/gobject/object.c:125
 msgid "Timer is enabled, usually activates when session is busy"
 msgstr ""
 
-#: src/gobject/callbacks.c:259
+#: src/gobject/callbacks.c:270
 #, fuzzy
 msgid "Initialization error"
 msgstr "Erro interno"
 
-#: src/gobject/callbacks.c:260
+#: src/gobject/callbacks.c:271
 #, fuzzy
 msgid "Version mismatch"
 msgstr "Divergência de versão GTK"
 
-#: src/gobject/callbacks.c:261 src/gobject/callbacks.c:267
+#: src/gobject/callbacks.c:272 src/gobject/callbacks.c:278
 #, c-format
 msgid "Unexpected callback table, the release %s of %s is invalid"
 msgstr ""

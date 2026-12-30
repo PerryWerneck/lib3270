@@ -105,3 +105,11 @@ These two commands are available only while you are disconnected. They replace t
 | --- | --- | --- |
 | `testpattern` | Test pattern | Show letters, lines, and colors so you can check that the display looks right. |
 | `charsettable` | Character set | Fill the screen with the letters, numbers, and symbols of the character set in use. |
+
+## Running a script
+
+A script is a plain text file of steps. The terminal runs them from the top of the file to the bottom, once.
+
+| Command | Name | What it does |
+| --- | --- | --- |
+| `script` | Script | Run the steps in a plain text file from the top to the bottom. Give the file name, for example `script(mvs-admin.script)`. If a script is already running, this one does not start. |

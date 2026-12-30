@@ -32,9 +32,13 @@
 #include <lib3270/cursor.h>
 #include <lib3270/screen.h>
 #include <lib3270/keyboard.h>
+#include <lib3270/script.h>
 #include <stdlib.h>
 
-/*---[ Implement ]------------------------------------------------------------------------------------------------------------*/
+static int default_activatable_state(const H3270 *hSession) {
+	return 1;
+}
+
 
 static int paste_file(H3270 *hSession, const char *arg) {
 	return lib3270_load(hSession,arg);
@@ -868,7 +872,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 		},
 
 		//
-		// Misc Actions
+		// PAKey Actions
 		//
 		{
 			.name = "pa",
@@ -929,16 +933,31 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.activatable = lib3270_keyboard_is_unlocked
 		},
 
+		//
+		// Misc Actions
+		//
+		{
+			.name = "script",
+			.type = LIB3270_ACTION_TYPE_GENERIC,
+
+			.label = N_("Script"),
+			.summary = N_( "Run a script file" ),
+			.description = N_( "Run the steps in a plain text file from the top to the bottom. Give the file name. If a script is already running, this one does not start." ),
+			.activate = lib3270_session_run_script_file,
+
+			.group = LIB3270_ACTION_GROUP_NONE,
+			.activatable = default_activatable_state
+		},
+
+		//
+		// End of list
+		//
 		{
 			.name = NULL,
 		}
 	};
 
 	return actions;
-}
-
-static int default_activatable_state(const H3270 *hSession) {
-	return 1;
 }
 
 LIB3270_EXPORT int lib3270_action_group_get_activatable(const H3270 *hSession, const LIB3270_ACTION_GROUP group) {

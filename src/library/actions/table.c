@@ -32,6 +32,7 @@
 #include <lib3270/cursor.h>
 #include <lib3270/screen.h>
 #include <lib3270/keyboard.h>
+#include <stdlib.h>
 
 /*---[ Implement ]------------------------------------------------------------------------------------------------------------*/
 
@@ -85,6 +86,24 @@ static int pa2(H3270 *hSession, const char GNUC_UNUSED(*arg)) {
 
 static int pa3(H3270 *hSession, const char GNUC_UNUSED(*arg)) {
 	return lib3270_pakey(hSession,3);
+}
+
+static int pfkey(H3270 *hSession, const char *arg) {
+
+	if(!(arg && *arg)) {
+		return errno = EINVAL;
+	}
+	return lib3270_pfkey(hSession,atoi(arg));
+
+}
+
+static int pakey(H3270 *hSession, const char *arg) {
+
+	if(!(arg && *arg)) {
+		return errno = EINVAL;
+	}
+	return lib3270_pakey(hSession,atoi(arg));
+
 }
 
 #define DEFINE_ACTION_ADAPTER(fn) \
@@ -589,7 +608,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.activate = lib3270_eraseinput_action,
 
 			.group = LIB3270_ACTION_GROUP_FORMATTED,
-			.activatable = lib3270_is_connected
+			.activatable = lib3270_keyboard_is_unlocked
 		},
 
 		{
@@ -617,7 +636,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.activate = lib3270_eraseeol_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
-			.activatable = lib3270_is_connected
+			.activatable = lib3270_keyboard_is_unlocked
 		},
 
 		{
@@ -632,7 +651,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.activate = lib3270_erase_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
-			.activatable = lib3270_is_connected
+			.activatable = lib3270_keyboard_is_unlocked
 		},
 
 		{
@@ -665,7 +684,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.activate = lib3270_enter_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
-			.activatable = lib3270_is_connected
+			.activatable = lib3270_keyboard_is_unlocked
 		},
 
 
@@ -697,7 +716,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.activate = lib3270_delete_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
-			.activatable = lib3270_is_connected
+			.activatable = lib3270_keyboard_is_unlocked
 		},
 
 		{
@@ -712,7 +731,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.activate = lib3270_dup_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
-			.activatable = lib3270_is_connected
+			.activatable = lib3270_keyboard_is_unlocked
 		},
 
 		{
@@ -727,7 +746,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.activate = lib3270_fieldmark_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
-			.activatable = lib3270_is_connected
+			.activatable = lib3270_keyboard_is_unlocked
 		},
 
 		{
@@ -740,7 +759,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.activate = lib3270_backspace_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
-			.activatable = lib3270_is_connected
+			.activatable = lib3270_keyboard_is_unlocked
 		},
 
 		{
@@ -798,7 +817,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.activate = lib3270_sysreq_action,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
-			.activatable = lib3270_is_connected
+			.activatable = lib3270_keyboard_is_unlocked
 		},
 
 		//
@@ -832,8 +851,39 @@ const LIB3270_ACTION * lib3270_get_actions() {
 		},
 
 		//
+		// PFKey actions
+		//
+		{
+			.name = "pf",
+			.type = LIB3270_ACTION_TYPE_GENERIC,
+
+			.icon = NULL,
+			.label = N_("PFKey"),
+			.summary = N_( "Send a program function key" ),
+			.description = N_( "Tell the host you pressed one of PF1 through PF24. Give the key number. What happens next depends on the application." ),
+			.activate = pfkey,
+
+			.group = LIB3270_ACTION_GROUP_ONLINE,
+			.activatable = lib3270_keyboard_is_unlocked
+		},
+
+		//
 		// Misc Actions
 		//
+		{
+			.name = "pa",
+			.type = LIB3270_ACTION_TYPE_GENERIC,
+
+			.icon = NULL,
+			.label = N_("PAKey"),
+			.summary = N_( "Send a program attention key" ),
+			.description = N_( "Tell the host you pressed one of PA1 through PA3. Give the key number. What happens next depends on the application." ),
+			.activate = pakey,
+
+			.group = LIB3270_ACTION_GROUP_ONLINE,
+			.activatable = lib3270_keyboard_is_unlocked
+		},
+
 		{
 			.name = "PA1",
 			.type = LIB3270_ACTION_TYPE_GENERIC,
@@ -846,7 +896,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.activate = pa1,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
-			.activatable = lib3270_is_connected
+			.activatable = lib3270_keyboard_is_unlocked
 		},
 
 		{
@@ -861,7 +911,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.activate = pa2,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
-			.activatable = lib3270_is_connected
+			.activatable = lib3270_keyboard_is_unlocked
 		},
 
 		{
@@ -876,7 +926,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.activate = pa3,
 
 			.group = LIB3270_ACTION_GROUP_ONLINE,
-			.activatable = lib3270_is_connected
+			.activatable = lib3270_keyboard_is_unlocked
 		},
 
 		{

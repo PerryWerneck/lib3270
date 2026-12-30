@@ -459,7 +459,7 @@ LIB3270_EXPORT int lib3270_pfkey(H3270 *hSession, int key) {
 	FAIL_IF_NOT_ONLINE(hSession)
 
 	if (key < 1 || key > PF_SZ)
-		return errno = EINVAL;
+		return errno = EOVERFLOW;
 
 	if (hSession->kybdlock & KL_OIA_MINUS)
 		return errno = EPERM;

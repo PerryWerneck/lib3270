@@ -94,8 +94,8 @@ If you try to change a locked field, the keyboard locks and the status line show
 | `PA1` | PA1 | Alt+1 | Tell the host you pressed PA1. What happens next depends on the application. |
 | `PA2` | PA2 | Alt+2 | Tell the host you pressed PA2. What happens next depends on the application. |
 | `PA3` | PA3 | Alt+3 | Tell the host you pressed PA3. What happens next depends on the application. |
-
-PF1 through PF24 are separate keys. What they do depends on the host program you are using.
+| `pa` | PAKey | | Tell the host you pressed one of PA1 through PA3. Give the key number, for example `pa(2)`. What happens next depends on the application. |
+| `pf` | PFKey | | Tell the host you pressed one of PF1 through PF24. Give the key number, for example `pf(3)`. What happens next depends on the application. |
 
 ## Checking the display
 

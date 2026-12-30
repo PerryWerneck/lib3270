@@ -273,6 +273,7 @@ const LIB3270_ACTION * lib3270_get_actions() {
 			.name = "previous-word",
 			.type = LIB3270_ACTION_TYPE_NAVIGATION,
 
+			.keys = "<Primary>Left",
 			.label = N_("Previous word"),
 			.summary = N_( "Move to the previous word" ),
 			.description = N_( "Move the cursor to the beginning of the previous word you can type in." ),

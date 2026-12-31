@@ -64,25 +64,6 @@ extern "C"
 	/// @param id		State change identifier.
 	LIB3270_EXPORT void lib3270_unregister_state_change(H3270 *hSession, LIB3270_STATE tx, const void *id);
 
-	/// @brief Restore the built-in session callbacks.
-	///
-	/// Clears the session callback table and installs the library defaults.
-	/// The popup handler is restored, and the session log and trace are closed.
-	/// Listeners registered with lib3270_register_state_change() stay in place.
-	///
-	/// Display, erase, and resume redraw the screen. A selection change redraws
-	/// that range. Print, save, and load report that the operation is unsupported.
-	/// An action name with no built-in action fails with ENOENT. Reconnection is
-	/// allowed, and a policy check returns the default value it was given.
-	///
-	/// lib3270_session_new() leaves the session in this state.
-	/// @param hSession	Session handle.
-	/// @see lib3270_get_session_callbacks
-	/// @see lib3270_register_state_change
-	/// @see lib3270_log_close
-	/// @see lib3270_trace_close
-	LIB3270_EXPORT void lib3270_session_reset_callbacks(H3270 *hSession);
-
 	/// @brief Connect to defined host.
 	/// This function starts the process of establishing a connection to remote
 	/// host without blocking the calling thread. It sets up necessary parameters

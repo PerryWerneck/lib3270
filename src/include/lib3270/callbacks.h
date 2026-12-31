@@ -111,7 +111,24 @@ typedef struct _lib3270_session_callbacks {
 /// @param revision	Expected lib3270 revision.
 /// @param sz		Expected lib3270_session_callbacks struct length.
 /// @return Callback table if ok, NULL if failed.
-LIB3270_EXPORT lib3270_session_callbacks * lib3270_get_session_callbacks(H3270 *hSession, const char *revision, unsigned short sz);
+LIB3270_EXPORT lib3270_session_callbacks * lib3270_session_callbacks_get(H3270 *hSession, const char *revision, unsigned short sz);
+
+/// @brief Restore the built-in session callbacks.
+///
+/// Clears the session callback table and installs the library defaults.
+/// The popup handler is restored, and the session log and trace are closed.
+/// Listeners registered with lib3270_register_state_change() stay in place.
+///
+/// Display, erase, and resume redraw the screen. A selection change redraws
+/// that range. Print, save, and load report that the operation is unsupported.
+/// An action name with no built-in action fails with ENOENT. Reconnection is
+/// allowed, and a policy check returns the default value it was given.
+///
+/// lib3270_session_new() leaves the session in this state.
+/// @param hSession	Session handle.
+/// @see lib3270_session_callbacks_get
+/// @see lib3270_register_state_change
+LIB3270_EXPORT void lib3270_session_callbacks_reset(H3270 *hSession);
 
 #ifdef __cplusplus
 }

@@ -392,7 +392,7 @@ static int def_popup(H3270 *hSession, const LIB3270_POPUP *popup) {
 	return ENOTSUP;
 }
 
-void lib3270_session_reset_callbacks(H3270 *hSession) {
+LIB3270_EXPORT void lib3270_session_callbacks_reset(H3270 *hSession) {
 	
 	// Default calls
 	memset(&hSession->cbk,0,sizeof(hSession->cbk));
@@ -463,16 +463,14 @@ void lib3270_session_reset_callbacks(H3270 *hSession) {
 
 	#pragma GCC diagnostic pop
 
-	lib3270_log_close(hSession);
-	lib3270_trace_close(hSession);
-
 }
 
 static void session_init(H3270 *hSession, const char *model, const char *display_charset, const char *host_charset) {
 	int f;
 
 	memset(hSession,0,sizeof(H3270));
-	lib3270_session_reset_callbacks(hSession);
+	lib3270_session_callbacks_reset(hSession);
+
 	hSession->ssl.download_crl = 1;
 
 	lib3270_set_charsets(hSession,display_charset,host_charset);
@@ -657,7 +655,7 @@ LIB3270_EXPORT char lib3270_session_get_id(H3270 *hSession) {
 	return hSession->id;
 }
 
-lib3270_session_callbacks * lib3270_get_session_callbacks(H3270 *hSession, const char *revision, unsigned short sz) {
+lib3270_session_callbacks * lib3270_session_callbacks_get(H3270 *hSession, const char *revision, unsigned short sz) {
 
 	#define REQUIRED_REVISION "20261201"
 

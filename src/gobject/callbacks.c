@@ -262,7 +262,7 @@
 	#error "RPQ_REVISION is not defined, please check your build environment"
 #endif // RPQ_REVISION
 
-	lib3270_session_callbacks *cbk = lib3270_get_session_callbacks(self->handler,RPQ_REVISION,sizeof(lib3270_session_callbacks));
+	lib3270_session_callbacks *cbk = lib3270_session_callbacks_get(self->handler,RPQ_REVISION,sizeof(lib3270_session_callbacks));
 	if(!cbk) {
 		lib3270_popup_dialog(
 			self->handler, 

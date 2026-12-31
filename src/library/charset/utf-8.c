@@ -435,15 +435,15 @@ LIB3270_INTERNAL int set_utf_8_charset(H3270 *hSession, const char *host_charset
 	debug("%s: Initializing UTF-8",__FUNCTION__);
 
 	static const char *symbols[LIB3270_SYMBOL_CUSTOM] = {
-		" ",	// LIB3270_SYMBOL_BLANK
-		"·",	// LIB3270_SYMBOL_FIELD_MARK
+		"\u00A0",	// LIB3270_SYMBOL_BLANK
+		"·",		// LIB3270_SYMBOL_FIELD_MARK
 
 		// Column 1 ([4]): Indicates an active physical/logical connection to a 3174/3274-style Control Unit (or TCP/IP host emulating one).
-		"④",	// LIB3270_SYMBOL_CONNECTED
+		"④",		// LIB3270_SYMBOL_CONNECTED
 		
 		// • Column 2 (A or B): Indicates the protocol mode (in TN3270 emulators, A = standard TN3270, B = TN3270E; on physical hardware, it denoted coax port group A or B).
-		"A",	// LIB3270_SYMBOL_TN3270	
-		"B",	// LIB3270_SYMBOL_TN3270E
+		"A",		// LIB3270_SYMBOL_TN3270	
+		"B",		// LIB3270_SYMBOL_TN3270E
 		
 		// Column 3 (∎, N, S, or ?): Indicates the session ownership/state:
 		//		∎ (solid rectangle): Active 3270 host application session (LU-LU mode).

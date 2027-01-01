@@ -189,6 +189,56 @@ LIB3270_EXPORT int lib3270_screen_set_field(H3270 *hSession, const char *text, i
 LIB3270_EXPORT int lib3270_translate_to_address(const H3270 *hSession, unsigned int row, unsigned int col);
 
 ///
+/// @brief Convert a buffer address to a screen row.
+///
+/// @a baddr counts cells from 0 at the top left of the current screen.
+/// The returned row is counted from 0, so address 0 is row 0. Each row
+/// holds as many cells as the screen is wide.
+///
+/// lib3270_cursor_get_position and lib3270_translate_to_address count that
+/// same first row as 1. Add 1 before passing this result to them.
+///
+/// A negative address, or an address past the last cell, returns
+/// -EOVERFLOW and sets @c errno to @c EOVERFLOW. The session does not
+/// have to be connected.
+///
+/// @param hSession	Session handle.
+/// @param baddr	Buffer address, from 0 through one less than the number of cells.
+///
+/// @return The row counted from 0, or a negative error code. 0 is the first row.
+///
+/// @retval -EOVERFLOW	@a baddr is outside the current screen.
+///
+/// @see lib3270_translate_to_column
+/// @see lib3270_translate_to_address
+LIB3270_EXPORT int lib3270_translate_to_row(const H3270 *hSession, int baddr);
+
+///
+/// @brief Convert a buffer address to a screen column.
+///
+/// @a baddr counts cells from 0 at the top left of the current screen.
+/// The returned column is counted from 0, so address 0 is column 0.
+/// The column goes back to 0 at the start of each row.
+///
+/// lib3270_cursor_get_position and lib3270_translate_to_address count that
+/// same first column as 1. Add 1 before passing this result to them.
+///
+/// A negative address, or an address past the last cell, returns
+/// -EOVERFLOW and sets @c errno to @c EOVERFLOW. The session does not
+/// have to be connected.
+///
+/// @param hSession	Session handle.
+/// @param baddr	Buffer address, from 0 through one less than the number of cells.
+///
+/// @return The column counted from 0, or a negative error code. 0 is the first column.
+///
+/// @retval -EOVERFLOW	@a baddr is outside the current screen.
+///
+/// @see lib3270_translate_to_row
+/// @see lib3270_translate_to_address
+LIB3270_EXPORT int lib3270_translate_to_column(const H3270 *hSession, int baddr);
+
+///
 /// @brief Check if the screen is formatted.
 ///
 /// @param hSession	Session handle.

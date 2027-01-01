@@ -535,6 +535,20 @@ void screen_update(H3270 *hSession, int bstart, int bend) {
 
 }
 
+LIB3270_EXPORT int lib3270_translate_to_row(const H3270 *hSession, int baddr) {
+	if(baddr < 0 || baddr >= (hSession->view.rows * hSession->view.cols))
+		return - (errno = EOVERFLOW);
+
+	return (baddr / hSession->view.cols);
+}
+
+LIB3270_EXPORT int lib3270_translate_to_column(const H3270 *hSession, int baddr) {
+	if(baddr < 0 || baddr >= (hSession->view.rows * hSession->view.cols))
+		return - (errno = EOVERFLOW);
+
+	return (baddr % hSession->view.cols);
+}
+
 LIB3270_EXPORT int lib3270_translate_to_address(const H3270 *hSession, unsigned int row, unsigned int col) {
 
 	row--;

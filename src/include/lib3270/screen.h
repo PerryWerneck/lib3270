@@ -209,9 +209,9 @@ LIB3270_EXPORT int lib3270_translate_to_address(const H3270 *hSession, unsigned 
 ///
 /// @retval -EOVERFLOW	@a baddr is outside the current screen.
 ///
-/// @see lib3270_translate_to_column
+/// @see lib3270_screen_addr_to_column
 /// @see lib3270_translate_to_address
-LIB3270_EXPORT int lib3270_translate_to_row(const H3270 *hSession, int baddr);
+LIB3270_EXPORT int lib3270_screen_addr_to_row(const H3270 *hSession, int baddr);
 
 ///
 /// @brief Convert a buffer address to a screen column.
@@ -234,9 +234,9 @@ LIB3270_EXPORT int lib3270_translate_to_row(const H3270 *hSession, int baddr);
 ///
 /// @retval -EOVERFLOW	@a baddr is outside the current screen.
 ///
-/// @see lib3270_translate_to_row
+/// @see lib3270_screen_addr_to_row
 /// @see lib3270_translate_to_address
-LIB3270_EXPORT int lib3270_translate_to_column(const H3270 *hSession, int baddr);
+LIB3270_EXPORT int lib3270_screen_addr_to_column(const H3270 *hSession, int baddr);
 
 ///
 /// @brief Check if the screen is formatted.
